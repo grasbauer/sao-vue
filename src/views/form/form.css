@@ -181,7 +181,6 @@
   line-height: 1.15;
 }
 
-.sao-form .form-status-bar,
 .sao-form .form-validation-strip {
   display: flex;
   flex-wrap: wrap;
@@ -195,7 +194,6 @@
   font-size: 0.8125rem;
 }
 
-.sao-form .form-status-bar__badge,
 .sao-form .form-notebook__error-count {
   padding: 0.1rem 0.4rem;
   border-radius: 1rem;
@@ -203,19 +201,6 @@
   color: var(--sao-muted);
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-.sao-form .form-status-bar__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-inline-start: auto;
-}
-
-.sao-form .form-status-bar__actions .sao-button {
-  min-block-size: 1.75rem;
-  padding: 0.2rem 0.5rem;
-  font-size: inherit;
 }
 
 .sao-form .form-validation-strip,

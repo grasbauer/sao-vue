@@ -1,11 +1,10 @@
 <script setup lang="ts">
 /* global Event, HTMLElement, MouseEvent */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
 import { CodeScannerController } from '../../features/scanner/controller'
 import CodeScannerDialog from '../../features/scanner/CodeScannerDialog.vue'
 import { english } from '../../i18n/locale'
-import type { ScreenController } from '../../screens/controller'
 import SaoIcon from '../../shell/SaoIcon.vue'
 import type { IconName } from '../../shell/assets'
 import type { ViewScreen, WidgetRendererRegistry } from '../registry'
@@ -37,58 +36,7 @@ const scanner = shallowRef<CodeScannerController>()
 const scanState = computed(() => activeController.scanButtonState())
 const scanLabel = computed(() => activeController.ports.gettext?.('Scan') ?? 'Scan')
 const locale = activeController.ports.locale ?? english
-const record = computed(() => {
-  void activeController.revision
-  return activeController.record
-})
-const recordName = computed(() => {
-  void activeController.revision
-  const name = record.value?.values.rec_name
-  return typeof name === 'string' ? name : ''
-})
-const isDirty = computed(() => {
-  void activeController.revision
-  return Boolean(record.value && (record.value.modified || activeController.modified))
-})
 const invalidEntries = computed(() => activeController.invalidFieldEntries())
-const screen = props.screen as Partial<ScreenController> & ViewScreen
-const showSaveActions = computed(() => {
-  void activeController.revision
-  const current = record.value
-  if (!current || !rootRef.value || activeController.screenReadonly || current.readonly) return false
-  if (props.view.type !== 'form' || rootRef.value.closest('form, .form-to-many') || current.group.parent) return false
-  if (typeof screen.saveCurrent !== 'function' || typeof screen.reload !== 'function') return false
-  const access = screen.group?.modelAccess?.get(current.model.name)
-  return !access || (current.id < 0 ? access.create : access.write)
-})
-const containerKey = ref(0)
-const pending = ref(false)
-const actionError = ref('')
-watch(record, () => { actionError.value = '' })
-
-async function changeRecord(action: 'save' | 'discard'): Promise<void> {
-  if (!showSaveActions.value || pending.value || !record.value) return
-  pending.value = true
-  actionError.value = ''
-  try {
-    if (action === 'save') {
-      if (!await screen.saveCurrent?.()) return
-    } else {
-      if (screen.cancelCurrent) await screen.cancelCurrent()
-      else await screen.reload?.([record.value.id])
-      containerKey.value += 1
-    }
-    await nextTick()
-    await activeController.focus()
-  } catch {
-    actionError.value = action === 'save'
-      ? locale.gettext('Could not save changes.')
-      : locale.gettext('Could not discard changes.')
-  } finally {
-    pending.value = false
-  }
-}
-
 function openScanner(): void {
   const mode = activeController.scanCodeMode
   if (!mode || scanState.value.disabled) return
@@ -178,44 +126,6 @@ defineExpose({
     @keydown.capture="clearPointerFocus"
   >
     <div
-      v-if="isDirty"
-      class="form-status-bar"
-    >
-      <strong v-if="recordName">{{ recordName }}</strong>
-      <span
-        class="form-status-bar__badge"
-        role="status"
-      >{{ locale.gettext('Unsaved changes') }}</span>
-      <div
-        v-if="showSaveActions"
-        class="form-status-bar__actions"
-      >
-        <button
-          class="sao-button sao-button--link"
-          type="button"
-          :disabled="pending"
-          @click="void changeRecord('discard')"
-        >
-          {{ locale.gettext('Discard') }}
-        </button>
-        <button
-          class="sao-button sao-button--primary"
-          type="button"
-          :disabled="pending"
-          @click="void changeRecord('save')"
-        >
-          {{ activeController.ports.gettext?.('Save') ?? 'Save' }}
-        </button>
-      </div>
-    </div>
-    <p
-      v-if="actionError"
-      class="form-validation-strip"
-      role="alert"
-    >
-      {{ actionError }}
-    </p>
-    <div
       v-if="invalidEntries.length"
       class="form-validation-strip"
       role="alert"
@@ -238,7 +148,6 @@ defineExpose({
       </button>
     </div>
     <FormContainer
-      :key="containerKey"
       :columns="view.columns"
       :children="view.children"
     />
