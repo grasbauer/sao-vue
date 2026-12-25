@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import type { Component } from 'vue'
 import type { DataRecordLike } from '../data/types'
-import type { FormField, TreeField, ViewOf, ViewType } from './schema'
+import type { FormField, TreeField } from './schema'
 
 export interface ViewScreen {
   readonly currentRecord: DataRecordLike | null
@@ -16,15 +16,6 @@ export interface ViewScreen {
     readonly change?: unknown
     readonly confirm?: string
   }): void | Promise<void>
-}
-
-export interface ViewRendererProps<T extends ViewType> {
-  readonly view: ViewOf<T>
-  readonly screen: ViewScreen
-}
-
-export type ViewRendererRegistry = {
-  readonly [T in ViewType]?: Component<ViewRendererProps<T>>
 }
 
 interface WidgetNodes {
