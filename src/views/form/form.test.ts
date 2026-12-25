@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 import type { PropType } from 'vue'
 import { describe, expect, test, vi } from 'vitest'
@@ -610,7 +610,7 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
 
     expect(wrapper.find('.custom-float').text()).toBe('float:42')
     expect(controller.modified).toBe(true)
-    expect(wrapper.get('.form-status-bar__badge').text()).toBe('Unsaved changes')
+    expect(wrapper.find('.form-status-bar').exists()).toBe(false)
     await controller.commit()
     expect(committed).toHaveBeenCalledOnce()
 
@@ -638,21 +638,10 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
     const input = wrapper.get<HTMLInputElement>('input[name="name"]')
     input.element.value = 'Local draft'
     await input.trigger('input')
-    expect(wrapper.get('.form-status-bar__badge').text()).toBe('Unsaved changes')
-    const [discardButton, saveButton] = wrapper.findAll('.form-status-bar__actions button')
-    const save = vi.spyOn(screen, 'saveCurrent').mockRejectedValueOnce(new Error('Offline'))
-    expect(saveButton.text()).toBe('Save')
-    await saveButton.trigger('click')
-    await flushPromises()
-    expect(save).toHaveBeenCalledExactlyOnceWith()
-    expect(wrapper.get('.form-validation-strip').text()).toBe('Could not save changes.')
-    const discard = vi.spyOn(screen, 'cancelCurrent').mockResolvedValueOnce()
-    await discardButton.trigger('click')
-    await flushPromises()
-    expect(discard).toHaveBeenCalledExactlyOnceWith()
-    expect(wrapper.get<HTMLInputElement>('input[name="name"]').element.value).toBe('First Record')
+    expect((wrapper.vm as unknown as { controller: FormViewController }).controller.modified || record.modified).toBeTruthy()
     expect(wrapper.find('.form-status-bar').exists()).toBe(false)
-    expect(wrapper.find('.form-validation-strip').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Unsaved changes')
+    expect(wrapper.findAll('button')).toHaveLength(0)
 
     await screen.selectRecord(second)
     await new Promise(resolve => setTimeout(resolve, 0))
