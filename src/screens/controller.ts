@@ -642,6 +642,7 @@ export class ScreenController implements ViewScreen {
     const record = group.newRecord()
     if (defaults !== false) await record.defaultGet(defaults)
     group.add(record, this.#newPosition)
+    await record.settleEdits()
     this.#setRecord(record)
     await applyDefaults?.(record)
     if (display) {
