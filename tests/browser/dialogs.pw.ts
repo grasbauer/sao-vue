@@ -280,6 +280,37 @@ test('record search filters, returns the selected modal choice, and restores foc
 })
 
 
+test('search dialog aligns its headline with the content and pages below the results', async ({ page }) => {
+  await page.goto('/tests/browser/dialogs.html')
+  await page.locator('[data-action="open-search"]').click()
+  const dialog = page.getByRole('dialog', { name: 'Search Record' })
+  await expect(dialog.getByRole('row', { name: 'Alpha' })).toBeVisible()
+  const textStart = (selector: string) => dialog.locator(selector).first().evaluate(element => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect().x
+  })
+  const left = (await dialog.getByRole('searchbox', { name: 'Search' }).boundingBox())!.x
+  expect(await textStart('h2')).toBeCloseTo(left, 0)
+  expect(await textStart('th')).toBeCloseTo(left, 0)
+  expect(await textStart('td')).toBeCloseTo(left, 0)
+
+  const toolbar = dialog.locator('.sao-window-search__toolbar')
+  await expect(toolbar.getByRole('button')).toHaveText(['Find'])
+  const table = (await dialog.getByRole('table').boundingBox())!
+  const next = (await dialog.getByRole('button', { name: 'Next' }).boundingBox())!
+  expect(next.y).toBeGreaterThanOrEqual(table.y + table.height)
+  await expect(dialog.getByRole('status')).toHaveText('1–1 of 2')
+  await dialog.getByRole('button', { name: 'Next' }).click()
+  await expect(dialog.getByRole('status')).toHaveText('2–2 of 2')
+
+  await dialog.getByRole('searchbox', { name: 'Search' }).fill('missing')
+  await dialog.getByRole('button', { name: 'Find' }).click()
+  await expect(dialog.getByRole('button', { name: 'Next' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Previous' })).toHaveCount(0)
+})
+
+
 test('an opening search failure stays visible and can be retried', async ({ page }) => {
   await page.goto('/tests/browser/dialogs.html?failSearch=1')
   const opener = page.locator('[data-action="open-search"]')
