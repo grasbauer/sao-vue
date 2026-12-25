@@ -107,11 +107,11 @@ const treeController = computed(() => controller.value instanceof TreeViewContro
 
 .sao-screen-tab__inset {
   inline-size: auto;
-  margin: 0.875rem;
+  margin: 0.875rem var(--sao-workspace-padding-inline, 1.5rem);
 }
 
 .sao-screen-tab > :deep(.search-panel) {
-  padding: 0.625rem 0.875rem;
+  padding: 0.625rem var(--sao-workspace-padding-inline, 1.5rem);
   border: 0;
   border-block-end: 1px solid var(--sao-border);
   border-radius: 0;
@@ -124,8 +124,16 @@ const treeController = computed(() => controller.value instanceof TreeViewContro
   border-radius: 0;
 }
 
+.sao-screen-tab > :deep(.tree-container > .treeview > table.tree :is(th, td):first-child) {
+  padding-inline-start: var(--sao-workspace-padding-inline, 1.5rem);
+}
+
+.sao-screen-tab > :deep(.tree-container > .treeview > table.tree :is(th, td):last-child) {
+  padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
+}
+
 .sao-screen-tab > :deep(.tree-container > .tree-controls) {
-  padding: 0.4rem 0.875rem;
+  padding: 0.4rem var(--sao-workspace-padding-inline, 1.5rem);
   border-block-end: 1px solid var(--sao-border);
 }
 
