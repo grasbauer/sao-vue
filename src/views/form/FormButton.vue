@@ -35,6 +35,10 @@ const state = computed(() => {
 })
 
 const disabled = computed(() => pendingDisabled.value || state.value.disabled)
+const destructive = computed(() =>
+  state.value.icon === 'tryton-cancel' || state.value.icon === 'tryton-delete'
+  || name.value === 'cancel' || name.value === 'delete',
+)
 
 const badgeTitle = computed(() => {
   if (!clickUsers.value.length) return ''
@@ -108,7 +112,7 @@ async function onClick() {
     v-show="!state.invisible"
     type="button"
     class="sao-button btn btn-horizontal btn-default form-button"
-    :class="widgetClasses"
+    :class="[widgetClasses, { 'form-button--destructive': destructive }]"
     :name="name"
     :title="help || label"
     :accesskey="keyHint"
