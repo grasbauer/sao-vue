@@ -68,6 +68,10 @@
   .sao-form .form-container:not(.form-hcontainer) > :is(.form-item--stacked, .form-item--inline) {
     margin-block-start: 3px;
   }
+
+  .sao-form .form-item--align-field-bottom:not(.yfill) {
+    align-self: end;
+  }
 }
 
 .sao-form .form-item.form-item--stacked {
