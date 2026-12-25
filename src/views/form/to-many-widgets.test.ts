@@ -273,6 +273,105 @@ describe('to-many form widgets', () => {
     wrapper.unmount()
   })
 
+  test('adds multiple lines without closing the modal', async () => {
+    const { calls, handler } = lineRpc()
+    const setup = await createRecordSetup(
+      { lines: lineField({ views: { tree: treeDefinition, form: formDefinition } }) },
+      {},
+      { rpc: handler },
+    )
+    const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    await wrapper.get('.form-to-many__new').trigger('click')
+    await settle()
+
+    const dialog = wrapper.get<HTMLDialogElement>('dialog.sao-window-form')
+    const input = () => dialog.get<HTMLInputElement>('input[type="text"]')
+    const action = () => dialog.findAll('.sao-dialog-actions button').find(button => button.text() === 'Add and New')
+    for (const name of ['First', 'Second']) {
+      expect(dialog.element.open).toBe(true)
+      expect(input().element.value).toBe('')
+      await input().setValue(name)
+      await action()!.trigger('click')
+      await settle()
+      expect(wrapper.get('dialog.sao-window-form').element).toBe(dialog.element)
+    }
+
+    expect(dialog.element.open).toBe(true)
+    expect(input().element.value).toBe('')
+    expect(action()).toBeDefined()
+    await dialog.get('.sao-dialog-actions .sao-button--link').trigger('click')
+    await settle()
+    expect(wrapper.find('dialog.sao-window-form').exists()).toBe(false)
+    expect(collectionPayload(setup)).toEqual([['create', [{ name: 'First' }, { name: 'Second' }]]])
+    expect(calls.some(({ method }) => method.endsWith('.create'))).toBe(false)
+    wrapper.unmount()
+  })
+
+  test('keeps the current draft when Add and New fails validation', async () => {
+    const form = {
+      ...formDefinition,
+      fields: { name: { ...formDefinition.fields.name, required: true } },
+    }
+    const setup = await createRecordSetup(
+      { lines: lineField({ views: { tree: treeDefinition, form } }) },
+      {},
+      { rpc: lineRpc().handler },
+    )
+    const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    await wrapper.get('.form-to-many__new').trigger('click')
+    await settle()
+
+    const dialog = wrapper.get<HTMLDialogElement>('dialog.sao-window-form')
+    const lines = setup.record.values.lines as Group
+    const [draft] = lines.records
+    const action = dialog.findAll('.sao-dialog-actions button').find(button => button.text() === 'Add and New')!
+    await action.trigger('click')
+    await settle()
+
+    expect(dialog.element.open).toBe(true)
+    expect(dialog.text()).toContain('"Name" is required.')
+    expect(lines.records).toHaveLength(1)
+    expect(lines.records[0]).toBe(draft)
+
+    await dialog.get('input[type="text"]').setValue('Valid')
+    await action.trigger('click')
+    await settle()
+    expect(dialog.element.open).toBe(true)
+    expect(dialog.text()).not.toContain('"Name" is required.')
+    expect(lines.records).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  test('offers Add and New only while another line fits', async () => {
+    const setup = await createRecordSetup(
+      { lines: lineField({ size: 3, views: { tree: treeDefinition, form: formDefinition } }) },
+      {},
+      { rpc: lineRpc().handler },
+    )
+    await setLines(setup, [7])
+    const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    const newButton = wrapper.get<HTMLButtonElement>('.form-to-many__new')
+    await newButton.trigger('click')
+    await settle()
+
+    const dialog = wrapper.get<HTMLDialogElement>('dialog.sao-window-form')
+    const action = () => dialog.findAll('.sao-dialog-actions button').find(button => button.text() === 'Add and New')
+    await dialog.get('input[type="text"]').setValue('Second')
+    await action()!.trigger('click')
+    await settle()
+
+    expect(dialog.element.open).toBe(true)
+    expect(action()).toBeUndefined()
+    expect(dialog.get('button[type="submit"]').text()).toBe('Add')
+    await dialog.get('input[type="text"]').setValue('Third')
+    await dialog.get('form').trigger('submit')
+    await settle()
+    expect(wrapper.find('dialog.sao-window-form').exists()).toBe(false)
+    expect(newButton.element.disabled).toBe(true)
+    expect(collectionPayload(setup)).toEqual([['create', [{ name: 'Second' }, { name: 'Third' }]]])
+    wrapper.unmount()
+  })
+
   test('adds existing records through the chooser and emits a link payload', async () => {
     const { calls, handler } = lineRpc()
     const setup = await createRecordSetup(
@@ -453,6 +552,7 @@ describe('to-many form widgets', () => {
     expect(dialog.exists()).toBe(true)
     const input = dialog.find('input[type="text"]')
     expect((input.element as HTMLInputElement).value).toBe('Alpha')
+    expect(dialog.find('.sao-dialog-actions').text()).not.toContain('Add and New')
 
     await dialog.find('.sao-dialog-actions button[type="button"]').trigger('click')
     await settle()

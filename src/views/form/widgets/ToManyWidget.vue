@@ -320,13 +320,14 @@ const listedRecords = computed(() => {
   void revision.value
   return screen.listedRecords
 })
-const sizeLimit = computed(() => {
+const remainingSlots = computed(() => {
   void revision.value
   const evaluated = props.record.exprEval(props.field.attributes.size)
-  if (evaluated === null || evaluated === undefined) return false
+  if (evaluated === null || evaluated === undefined) return Infinity
   const size = Number(evaluated)
-  return Number.isFinite(size) && size >= 0 && currentIds().length >= size
+  return Number.isFinite(size) && size >= 0 ? Math.max(0, Math.ceil(size) - currentIds().length) : Infinity
 })
+const sizeLimit = computed(() => remainingSlots.value === 0)
 const positionLabel = computed(() => {
   const { position: current, size } = position.value
   let name = '_'
@@ -626,11 +627,11 @@ async function newRecord(defaults: RpcObject = {}): Promise<void> {
       await screen.newRecord(initial)
       await applySequence()
     } else {
-      const size = Number(props.record.exprEval(props.field.attributes.size) || -1) - currentIds().length
       await presentForm(screen, {
         new: true,
         defaults: initial,
-        many: Number.isFinite(size) ? size : 0,
+        many: Number.isFinite(remainingSlots.value) ? Math.max(0, remainingSlots.value - 1) : -1,
+        canCreateAnother: () => canNew.value,
       })
     }
     entry.value = ''
