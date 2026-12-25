@@ -62,6 +62,10 @@ function close(value?: CommonDialogResult): void {
 function cancel(): void {
   const current = active.value
   if (!current) return
+  if (current.request.kind === 'message') {
+    close('ok')
+    return
+  }
   closeNative()
   props.dialogs.cancel(current)
 }
