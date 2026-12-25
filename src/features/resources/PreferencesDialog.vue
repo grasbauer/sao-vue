@@ -6,6 +6,7 @@ import { english } from '../../i18n/locale'
 import type { Locale } from '../../i18n/locale'
 import { SaoForm, FormViewController } from '../../views/form'
 import type { FormDescriptor } from '../../views/form'
+import DialogHeader from '../../window/DialogHeader.vue'
 import type { PreferencesController } from './preferences'
 
 const props = withDefaults(defineProps<{
@@ -37,6 +38,11 @@ const unsubscribeController = props.controller.subscribe(() => {
 const descriptor = computed(() => {
   void revision.value
   return props.controller.screen.currentView
+})
+
+const errorMessage = computed(() => {
+  void revision.value
+  return props.controller.error
 })
 
 watchEffect(() => {
@@ -99,7 +105,7 @@ onBeforeUnmount(() => {
 <template>
   <dialog
     ref="modal"
-    class="sao-dialog sao-preferences-dialog"
+    class="sao-dialog sao-dialog-sheet sao-preferences-dialog"
     :aria-label="locale.gettext('Preferences')"
     @cancel.prevent="cancel"
     @close="restore"
@@ -108,29 +114,35 @@ onBeforeUnmount(() => {
       novalidate
       @submit.prevent="void save()"
     >
-      <h2>{{ locale.gettext('Preferences') }}</h2>
-      <p
-        v-if="loading"
-        role="status"
-      >
-        {{ locale.gettext('Loading...') }}
-      </p>
-      <template v-else>
+      <DialogHeader
+        :title="locale.gettext('Preferences')"
+        :close-label="locale.gettext('Close dialog')"
+        @close="cancel"
+      />
+      <div class="preferences-body sao-dialog-sheet__body">
         <p
-          v-if="controller.error"
-          role="alert"
+          v-if="loading"
+          role="status"
         >
-          {{ controller.error }}
+          {{ locale.gettext('Loading...') }}
         </p>
-        <SaoForm
-          v-if="formDescriptor"
-          :key="`${formDescriptor.view.type}:${formDescriptor.view.id}`"
-          :view="formDescriptor.view"
-          :screen="controller.screen"
-          :controller="formDescriptor.controller"
-        />
-      </template>
-      <div class="sao-dialog-actions">
+        <template v-else>
+          <p
+            v-if="errorMessage"
+            role="alert"
+          >
+            {{ errorMessage }}
+          </p>
+          <SaoForm
+            v-if="formDescriptor"
+            :key="`${formDescriptor.view.type}:${formDescriptor.view.id}`"
+            :view="formDescriptor.view"
+            :screen="controller.screen"
+            :controller="formDescriptor.controller"
+          />
+        </template>
+      </div>
+      <div class="sao-dialog-actions sao-dialog-sheet__footer">
         <button
           class="sao-button sao-button--link"
           type="button"
@@ -151,10 +163,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.sao-preferences-dialog {
-  inline-size: min(54rem, calc(100vw - 2rem));
-}
-
 form {
   display: grid;
   gap: 0.75rem;
@@ -165,5 +173,25 @@ form {
   display: flex;
   gap: 0.5rem;
   justify-content: end;
+}
+
+@media (min-width: 768px) {
+  .sao-preferences-dialog {
+    inline-size: min(54rem, calc(100vw - 2rem));
+  }
+
+  .preferences-body {
+    display: contents;
+  }
+}
+
+@media (max-width: 767px) {
+  .preferences-body {
+    padding: 0.75rem 1rem;
+  }
+
+  .preferences-body :deep(.sao-form) {
+    block-size: auto;
+  }
 }
 </style>

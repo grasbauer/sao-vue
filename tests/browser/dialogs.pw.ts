@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 test('modal choice dialogs resolve their choices and restore focus to the opener', async ({ page }) => {
   await page.goto('/tests/browser/dialogs.html')
@@ -32,6 +33,8 @@ test('confirmation dialog aligns its message and separates primary from quiet ca
   await page.goto('/tests/browser/dialogs.html')
   await page.locator('[data-action="open-choice"]').click()
   const dialog = page.getByRole('dialog', { name: 'Confirmation' })
+  await expect(dialog.locator('kbd')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeHidden()
   await expect(dialog.getByRole('alert').locator('p')).toHaveCSS('text-align', 'start')
   const primary = dialog.getByRole('button', { name: 'Yes' })
   await expect(primary).toHaveCSS('background-color', 'rgb(24, 24, 27)')
@@ -42,6 +45,119 @@ test('confirmation dialog aligns its message and separates primary from quiet ca
   const cancel = dialog.getByRole('button', { name: 'Cancel' })
   await expect(cancel).toHaveCSS('text-decoration-line', 'none')
   await expect(cancel).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
+})
+
+async function expectMobileSheet(dialog: Locator) {
+  const box = (await dialog.boundingBox())!
+  expect(box.width).toBe(390)
+  expect(box.height).toBeCloseTo(844 * 0.92, 0)
+  expect(box.y + box.height).toBe(844)
+  const close = dialog.getByRole('button', { name: 'Close dialog' })
+  expect((await close.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await expect(close).toHaveText('×')
+}
+
+async function expectOnlyBodyScrolls(dialog: Locator) {
+  const header = dialog.getByRole('heading', { level: 2 })
+  const footer = dialog.getByRole('button', { name: 'Cancel' })
+  const before = await Promise.all([header.boundingBox(), footer.boundingBox()])
+  const body = dialog.locator('.sao-dialog-sheet__body')
+  expect(await body.evaluate(element => {
+    element.scrollTop = element.scrollHeight
+    return element.scrollTop
+  })).toBeGreaterThan(0)
+  expect(await Promise.all([header.boundingBox(), footer.boundingBox()])).toEqual(before)
+}
+
+test.describe('mobile dialogs', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test('filter dates share a row and both picker bounds remain editable', async ({ page }) => {
+    await page.goto('/tests/browser/dialogs.html')
+    const opener = page.getByRole('button', { name: 'Open Filters' })
+    await opener.focus()
+    await opener.tap()
+    const dialog = page.getByRole('dialog', { name: 'Filters' })
+    await expectMobileSheet(dialog)
+    const start = dialog.getByRole('group', { name: 'Start Date' })
+    const from = start.getByRole('textbox', { name: 'From', exact: true })
+    const to = start.getByRole('textbox', { name: 'To', exact: true })
+    const fromBox = (await from.boundingBox())!
+    const toBox = (await to.boundingBox())!
+    expect(fromBox.y).toBe(toBox.y)
+    expect(fromBox.x + fromBox.width).toBeLessThan(toBox.x)
+    for (const bound of [from, to]) await expect(bound).toBeEmpty()
+    const fromPicker = start.getByLabel('Open the calendar — From')
+    const pickerBox = (await fromPicker.boundingBox())!
+    expect(pickerBox.y).toBe(fromBox.y)
+    expect(pickerBox.x + pickerBox.width).toBe(fromBox.x + fromBox.width)
+    await fromPicker.fill('2026-03-01')
+    await expect(from).toHaveValue('2026-03-01')
+    await expect(to).toHaveValue('2026-03-01')
+    await to.fill('2026-03-31')
+    await dialog.getByRole('button', { name: 'Find' }).tap()
+    const result = page.getByTestId('event-log')
+    await expect(result).toHaveText('"Start Date": 2026-03-01..2026-03-31')
+    await expect(opener).toBeFocused()
+    await opener.tap()
+    await dialog.getByRole('button', { name: 'Cancel' }).tap()
+    await expect(dialog).toBeHidden()
+    await expect(result).toHaveText('"Start Date": 2026-03-01..2026-03-31')
+  })
+
+  test('preferences keep the name visible and tabs in one scrollable strip', async ({ page }) => {
+    await page.goto('/tests/browser/dialogs.html')
+    const opener = page.getByRole('button', { name: 'Open Preferences' })
+    await opener.focus()
+    await opener.tap()
+    const dialog = page.getByRole('dialog', { name: 'Preferences' })
+    await expectMobileSheet(dialog)
+    const name = dialog.getByRole('textbox', { name: 'Name' })
+    await expect(name).toHaveValue('Demo User')
+    await expect(dialog.locator('label', { hasText: 'Name' })).toBeInViewport({ ratio: 1 })
+    await expectOnlyBodyScrolls(dialog)
+    await name.scrollIntoViewIfNeeded()
+    const tabs = dialog.getByRole('tablist')
+    const coordinates = await tabs.getByRole('tab').evaluateAll(elements =>
+      elements.map(element => element.getBoundingClientRect().top))
+    expect(new Set(coordinates).size).toBe(1)
+    expect(await tabs.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
+    const last = tabs.getByRole('tab', { name: 'Advanced Settings' })
+    await tabs.getByRole('tab').first().press('End')
+    await expect(last).toBeFocused()
+    await expect(last).toHaveAttribute('aria-selected', 'true')
+    expect(await tabs.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    await name.fill('')
+    await dialog.getByRole('button', { name: 'OK' }).tap()
+    await expect(dialog.getByRole('alert').filter({ hasText: 'Invalid record' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Close dialog' }).tap()
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+  })
+
+  test('confirmation and message sheets keep actions available and close with a tap', async ({ page }) => {
+    await page.goto('/tests/browser/dialogs.html')
+    const choice = page.getByRole('button', { name: 'Open Choice' })
+    await choice.focus()
+    await choice.tap()
+    const confirmation = page.getByRole('dialog', { name: 'Confirmation' })
+    await expectMobileSheet(confirmation)
+    await expect(confirmation.locator('kbd')).toBeHidden()
+    await confirmation.getByRole('button', { name: 'Close dialog' }).tap()
+    const result = page.getByTestId('event-log')
+    await expect(result).toHaveText('choice:cancel')
+    await expect(choice).toBeFocused()
+
+    const message = page.getByRole('button', { name: 'Open Message' })
+    await message.focus()
+    await message.tap()
+    const information = page.getByRole('dialog', { name: 'Information' })
+    await expectMobileSheet(information)
+    await expectOnlyBodyScrolls(information)
+    await information.getByRole('button', { name: 'OK' }).tap()
+    await expect(result).toHaveText('message:ok')
+    await expect(message).toBeFocused()
+  })
 })
 
 test('error dialog shows details and returns focus when closed', async ({ page }) => {

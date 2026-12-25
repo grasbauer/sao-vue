@@ -5,6 +5,7 @@ import { computed, useTemplateRef } from 'vue'
 import { dateFormat, momentFormat } from '../core/values/temporal-format'
 import { Decoder } from '../domain/pyson'
 import type { Locale } from '../i18n/locale'
+import SaoIcon from '../shell/SaoIcon.vue'
 
 const props = defineProps<{
   id: string
@@ -73,21 +74,24 @@ function selectDate(event: Event) {
       :id="id"
       ref="entry"
       v-model="value"
-      class="sao-input"
+      class="sao-input date-input__entry"
       type="text"
       :aria-label="label"
       :placeholder="label"
       @keydown="keyboard"
       @change="emit('change', value)"
     >
-    <input
-      class="sao-input"
-      :type="type"
-      :value="nativeValue"
-      :step="type === 'date' ? undefined : 1"
-      :aria-label="locale.gettext('Open the calendar') + ' — ' + label"
-      @change="selectDate"
-    >
+    <span class="date-input__picker">
+      <SaoIcon name="tryton-date" />
+      <input
+        class="sao-input"
+        :type="type"
+        :value="nativeValue"
+        :step="type === 'date' ? undefined : 1"
+        :aria-label="locale.gettext('Open the calendar') + ' — ' + label"
+        @change="selectDate"
+      >
+    </span>
   </span>
 </template>
 
@@ -103,5 +107,62 @@ function selectDate(event: Event) {
 .date-input input {
   min-inline-size: 0;
   max-inline-size: 100%;
+}
+
+.date-input__picker {
+  display: contents;
+}
+
+.date-input__picker .sao-icon {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .date-input {
+    position: relative;
+    min-block-size: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .date-input .date-input__entry {
+    padding-inline-end: 2.75rem;
+  }
+
+  .date-input__picker {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .date-input__picker .sao-icon {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .date-input__picker:focus-within {
+    outline: 2px solid var(--sao-focus);
+    outline-offset: -2px;
+  }
+
+  .date-input__picker input {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .date-input__picker input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    cursor: pointer;
+  }
 }
 </style>
