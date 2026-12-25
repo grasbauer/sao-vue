@@ -125,4 +125,13 @@ test('readonly rich text and HTML widgets disable editing and hide the render li
   await expect(page.locator('.form-richtext__editor')).toHaveAttribute('contenteditable', 'false')
   await expect(page.locator('.form-richtext__toolbar button').first()).toBeDisabled()
   await expect(page.locator('a.form-html__link')).toBeHidden()
+
+  const editor = page.locator('.form-richtext__editor')
+  await editor.focus()
+  await expect(editor).toBeFocused()
+  await expect(editor).toHaveCSS('outline-style', 'solid')
+  await editor.getByText('Hello').click()
+  await expect(editor).toHaveCSS('outline-style', 'none')
+  await expect(editor).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)')
+  await expect(editor).toHaveCSS('cursor', 'default')
 })
