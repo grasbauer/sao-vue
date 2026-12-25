@@ -34,6 +34,7 @@ export interface FormWindowOptions {
   readonly saveCurrent?: boolean
   readonly saveBeforeClose?: boolean
   readonly many?: number
+  readonly canCreateAnother?: () => boolean
   readonly domain?: unknown
   readonly context?: RpcObject | null
   readonly access?: ModelAccessProvider
@@ -181,6 +182,13 @@ export class FormWindowController {
     return this.saveCurrent && !this.readonly ? this.locale.gettext('Save and New') : this.locale.gettext('Add and New')
   }
 
+  get canAddAndNew(): boolean {
+    return this.isNew && this.viewType === 'form' && this.many !== 0 &&
+      !this.screen.readonly && this.screen.creatable && Boolean(this.screen.currentRecord) &&
+      (!this.access || Boolean(this.access.get(this.screen.model.name)?.create)) &&
+      (this.options.canCreateAnother?.() ?? true)
+  }
+
   get hasSearchPort(): boolean {
     return Boolean(this.options.openSearch)
   }
@@ -277,27 +285,28 @@ export class FormWindowController {
 
   async response(response: FormWindowResponse, adapter: FormWindowViewAdapter = {}): Promise<boolean> {
     if (this.destroyed || this.#responding) return false
+    if (response === 'RESPONSE_ACCEPT' && !this.canAddAndNew) return false
     this.#responding = true
     try {
       await adapter.commit?.()
+      if (response === 'RESPONSE_ACCEPT' && !this.canAddAndNew) return false
       const readonly = this.screen.group.readonly
       if ((response === 'RESPONSE_OK' || response === 'RESPONSE_ACCEPT') && !readonly && this.screen.currentRecord) {
-        let closed = false
         try {
-          closed = await this.#saveOrValidate(adapter)
+          if (!await this.#saveOrValidate(adapter)) {
+            await this.redisplay(adapter)
+            return false
+          }
+          if (response === 'RESPONSE_ACCEPT') {
+            if (this.canAddAndNew && await this.screen.newRecord()) {
+              if (this.many > 0) this.many -= 1
+              this.#changed()
+              await this.redisplay(adapter)
+            }
+            return false
+          }
         } catch (error) {
           await this.#handleError(error, adapter)
-          return false
-        }
-        if (!closed) {
-          await this.redisplay(adapter)
-          return false
-        }
-        if (response === 'RESPONSE_ACCEPT') {
-          await this.screen.newRecord(this.options.defaults ?? null)
-          this.many -= 1
-          this.#changed()
-          await this.redisplay(adapter)
           return false
         }
         this.finish(true)
@@ -369,7 +378,7 @@ export class FormWindowController {
 
   async newRecord(): Promise<void> {
     await this.screen.newRecord()
-    this.many -= 1
+    if (this.many > 0) this.many -= 1
     this.#changed()
   }
 
