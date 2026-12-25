@@ -25,6 +25,7 @@ function shellSession(
   menuRows: RpcValue = [],
   childMenuRows: RpcValue = [],
   keywordActions: Readonly<Record<number, RpcValue>> = {},
+  startupActions: readonly number[] = [],
 ) {
   const calls: RpcRequest[] = []
   let retrySearch = false
@@ -39,7 +40,7 @@ function shellSession(
         return {}
       case 'model.res.user.get_preferences':
         return request.params?.[0] === false
-          ? { status_bar: 'Demo User', actions: [], pyson_menu: menuAction }
+          ? { status_bar: 'Demo User', actions: [...startupActions], pyson_menu: menuAction }
           : { language: 'en' }
       case 'model.ir.ui.menu.search_read':
         return menuRows
@@ -96,6 +97,12 @@ function shellSession(
           limit: null,
         }
       case 'model.party.party.fields_view_get':
+        if (request.params?.[0] === 29 || (request.params?.[0] === null && request.params[1] === 'form')) {
+          return {
+            type: 'form', view_id: 29, arch: '<form><field name="name"/></form>',
+            fields: { name: { name: 'name', type: 'char', string: 'Name' } },
+          }
+        }
         return {
           type: 'tree', view_id: 17, arch: '<tree><field name="name"/></tree>',
           fields: { name: { name: 'name', type: 'char', string: 'Name' } },
@@ -104,6 +111,8 @@ function shellSession(
         return [4]
       case 'model.party.party.read':
         return [{ id: 4, name: 'Example Party', rec_name: 'Example Party' }]
+      case 'model.party.party.default_get':
+        return {}
       case 'model.ir.model.access.get_access':
         return Object.fromEntries((request.params?.[0] as string[]).map(model => [model, {
           read: true, write: true, create: true, delete: true,
@@ -172,6 +181,152 @@ beforeEach(() => {
 
 afterEach(() => {
   window.location.hash = ''
+  window.localStorage.clear()
+})
+
+describe('AuthenticatedShell workspace persistence', () => {
+  function mountShell(session: SessionController) {
+    mockMatchMedia()
+    return mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+  }
+
+  const key = 'sao_workspace_tabs_fixture_12'
+  const listPath = '#fixture/model/party.party;name=%22Parties%22&views=%5B17%2C29%5D'
+  const recordPath = '#fixture/model/party.party/4;name=%22Saved%20Party%22&views=%5B29%2C17%5D'
+
+  it('restores open tabs and their selection instead of running startup actions', async () => {
+    window.location.hash = listPath
+    const wrapper = mountShell(shellSession().session)
+    await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toBe('Parties'))
+    window.location.hash = recordPath
+    await vi.waitFor(() => expect(wrapper.findAll('[role="tab"]').map(tab => tab.text()))
+      .toEqual(['Parties', 'Saved Party']))
+    await wrapper.findAll('[role="tab"]')[0].trigger('click')
+    wrapper.unmount()
+
+    const { session, calls } = shellSession([], [], {}, [42])
+    const reloaded = mountShell(session)
+    await vi.waitFor(() => {
+      expect(reloaded.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Parties', 'Saved Party'])
+      expect(reloaded.get('[role="tab"][aria-selected="true"]').text()).toBe('Parties')
+    })
+    expect(calls.some(call => call.method === 'model.ir.action.get_action_value')).toBe(false)
+    reloaded.unmount()
+  })
+
+  it('preserves saved tabs when loading the menu temporarily fails', async () => {
+    const saved = JSON.stringify({
+      version: 1,
+      tabs: [listPath, recordPath].map(path => path.slice('#fixture/'.length)),
+      activeIndex: 1,
+    })
+    localStorage.setItem(key, saved)
+    const { session } = shellSession()
+    const call = session.call
+    const request = vi.fn(async (request: RpcRequest) => {
+      if (request.method === 'model.res.user.get_preferences' || request.method.startsWith('model.party.party.')) {
+        throw new RpcError({ kind: 'network' })
+      }
+      return call(request)
+    })
+    session.call = request
+    const wrapper = mountShell(session)
+    try {
+      await vi.waitFor(() => {
+        expect(wrapper.get('.sao-menu [role="alert"]').text()).toBe('The action failed.')
+        expect(window.location.hash).toBe('#fixture')
+      })
+      expect(request).not.toHaveBeenCalledWith(expect.objectContaining({ method: 'model.party.party.fields_view_get' }))
+      expect(wrapper.findAll('[role="tab"]')).toHaveLength(0)
+      expect(localStorage.getItem(key)).toBe(saved)
+
+      await wrapper.findAll('.sao-user-menu [role="menuitem"]').find(button => button.text() === 'Logout')!.trigger('click')
+      await vi.waitFor(() => expect(wrapper.emitted('logout')).toHaveLength(1))
+      expect(localStorage.getItem(key)).toBe(saved)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('keeps the workspace after logout and resumes saving after a cancelled logout', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    const logout = '.sao-user-menu [role="menuitem"]'
+    window.location.hash = listPath
+    const wrapper = mountShell(shellSession().session)
+    try {
+      await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toBe('Parties'))
+      const logoutButton = wrapper.findAll(logout).find(button => button.text() === 'Logout')!
+      await logoutButton.trigger('click')
+      expect(confirm).toHaveBeenCalledOnce()
+      expect(wrapper.emitted('logout')).toBeUndefined()
+      window.location.hash = recordPath
+      await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(key)!).activeIndex).toBe(1))
+      const saved = localStorage.getItem(key)
+      await logoutButton.trigger('click')
+      await vi.waitFor(() => expect(wrapper.emitted('logout')).toHaveLength(1))
+      expect(wrapper.findAll('[role="tab"]')).toHaveLength(0)
+      expect(localStorage.getItem(key)).toBe(saved)
+    } finally {
+      wrapper.unmount()
+      confirm.mockRestore()
+    }
+
+    const loggedIn = mountShell(shellSession().session)
+    await vi.waitFor(() => {
+      expect(loggedIn.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Parties', 'Saved Party'])
+      expect(loggedIn.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party')
+    })
+    loggedIn.unmount()
+  })
+
+  it('drops a deleted active record silently and restores the remaining list', async () => {
+    window.location.hash = listPath
+    const wrapper = mountShell(shellSession().session)
+    await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toBe('Parties'))
+    window.location.hash = recordPath
+    await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
+    wrapper.unmount()
+
+    const { session } = shellSession()
+    const call = session.call
+    session.call = async request => {
+      if (request.method === 'model.party.party.read') return []
+      return call(request)
+    }
+    const reloaded = mountShell(session)
+    await vi.waitFor(() => {
+      expect(window.location.hash).toBe(listPath)
+      expect(reloaded.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Parties'])
+    })
+    expect(reloaded.find('dialog[open]').exists()).toBe(false)
+    expect(reloaded.text()).not.toContain('The action failed.')
+    expect(JSON.parse(localStorage.getItem(key)!).tabs).toHaveLength(1)
+    reloaded.unmount()
+  })
+
+  it('does not reopen an unsaved form from the workspace URL after reload', async () => {
+    window.location.hash = '#fixture/model/party.party;name=%22New%20Party%22&views=%5B29%5D'
+    const wrapper = mountShell(shellSession().session)
+    await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toContain('Unsaved changes'))
+    expect(localStorage.getItem(key)).toBeNull()
+    wrapper.unmount()
+
+    const reloaded = mountShell(shellSession().session)
+    await vi.waitFor(() => expect(window.location.hash).toBe('#fixture'))
+    expect(reloaded.findAll('[role="tab"]')).toHaveLength(0)
+    reloaded.unmount()
+  })
 })
 
 describe('AuthenticatedShell sidebar', () => {

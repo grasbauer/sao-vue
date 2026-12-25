@@ -51,12 +51,15 @@ export class WorkspaceRouter {
 
   get window(): Window { return this.ports.window }
 
-  start(): void {
+  start(restoreSelection = false): void {
     if (this.#listening) return
     this.#listening = true
     this.#unsubscribeWorkspace = this.workspace.subscribe(() => this.syncCurrent())
     this.window.addEventListener('hashchange', this.onHashChange)
-    this.onHashChange()
+    const { location, history } = this.window
+    if (restoreSelection && (history.state?.saoWorkspaceHash === location.hash
+      || !splitWorkspaceHash(location.hash)?.path)) this.syncCurrent()
+    else this.onHashChange()
   }
 
   dispose(): void {
@@ -83,6 +86,10 @@ export class WorkspaceRouter {
         } finally {
           this.#changing = false
         }
+      }
+      const { history } = this.window
+      if (history.state?.saoWorkspaceHash !== hash) {
+        history.replaceState({ ...history.state, saoWorkspaceHash: hash }, '')
       }
     }
     this.setTitle(name)
