@@ -30,6 +30,8 @@ function preferences(contextOnly: boolean, language = 'en') {
   }
   return contextOnly ? base : {
     ...base,
+    company: 1,
+    company_filter: 'current',
     status_bar: 'Demo User',
     actions: [],
     pyson_menu: menuAction,
@@ -125,8 +127,17 @@ async function tryton(context: BrowserContext, options: {
           type: 'form',
           view_id: 60,
           model: 'res.user',
-          arch: '<form><label name="language"/><field name="language" widget="selection"/></form>',
+          arch: `<form>
+            <label name="language"/><field name="language" widget="selection"/><newline/>
+            <label name="company"/>
+            <group id="company" col="-1">
+              <field name="company" widget="selection"/>
+              <label name="company_filter"/><field name="company_filter"/>
+            </group>
+          </form>`,
           fields: {
+            company: { type: 'selection', string: 'Current Company', selection: [[1, 'Dunder Mifflin']] },
+            company_filter: { type: 'selection', string: 'Company Filter', selection: [['current', 'Current']] },
             language: {
               context: '{}',
               loading: 'eager',
@@ -470,6 +481,26 @@ test('preferences follow and change the user language', async ({ page, context }
   expect(saved?.body.params[0]).toMatchObject({ language: 'en' })
   const reloadedMenu = requests.filter(({ body }) => body.method === 'model.ir.ui.menu.search_read').at(-1)
   expect(reloadedMenu?.body.params.at(-1)).toMatchObject({ language: 'en' })
+})
+
+test('preferences align inline and stacked company selects', async ({ page, context }) => {
+  await tryton(context)
+  await page.goto('/')
+  await startLogin(page)
+  await answerChallenges(page)
+  await expectAuthenticatedShell(page)
+  await page.locator('.sao-user-menu__summary').click()
+  await page.getByRole('menuitem', { name: 'Preferences...' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Preferences' })
+  const company = dialog.getByRole('combobox', { name: 'Current Company:' })
+  const filter = dialog.getByRole('combobox', { name: 'Company Filter' })
+  await expect(company).toHaveValue('1')
+  await expect(filter).toHaveValue('"current"')
+  const companyBox = (await company.boundingBox())!
+  const filterBox = (await filter.boundingBox())!
+  expect(companyBox.x + companyBox.width).toBeLessThanOrEqual(filterBox.x)
+  expect(Math.abs(companyBox.y + companyBox.height - filterBox.y - filterBox.height)).toBeLessThanOrEqual(1)
 })
 
 test('denied login leaves the deep-linked form usable when listing databases is forbidden', async ({ page, context }) => {
