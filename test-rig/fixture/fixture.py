@@ -231,6 +231,15 @@ def probe(database, mode):
                         "--report", str(root / ".artifacts/fixture/production-smoke-report.json"),
                     ],
                     check=True, timeout=60)
+            elif mode == "invoices":
+                root = Path(__file__).resolve().parents[2]
+                subprocess.run(
+                    [
+                        "node", str(root / "test-rig/fixture/invoices-e2e.mjs"),
+                        str(root / ".artifacts/fixture/invoices-dist"),
+                        base_url, database, FIXTURE_PASSWORD,
+                    ],
+                    check=True, timeout=120)
             else:
                 check_rpc(f"{base_url}/{database}", mode == "mutate")
         finally:
@@ -309,7 +318,7 @@ def main():
     copy.add_argument("destination", type=Path)
     check = commands.add_parser("probe")
     check.add_argument("database")
-    check.add_argument("mode", nargs="?", choices=["mutate", "handshake", "csv", "email", "production-smoke"])
+    check.add_argument("mode", nargs="?", choices=["mutate", "handshake", "csv", "email", "production-smoke", "invoices"])
     args = parser.parse_args()
 
     match args.command:
