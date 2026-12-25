@@ -345,8 +345,7 @@
   white-space: nowrap;
 }
 
-.sao-record-toolbar__title--short,
-.sao-workspace-tabs__name--short {
+.sao-record-toolbar__title--short {
   display: none;
 }
 
@@ -570,13 +569,11 @@
 }
 
 @media (max-width: 991px) {
-  .sao-record-toolbar__title--long,
-  .sao-workspace-tabs__name--long {
+  .sao-record-toolbar__title--long {
     display: none;
   }
 
-  .sao-record-toolbar__title--short,
-  .sao-workspace-tabs__name--short {
+  .sao-record-toolbar__title--short {
     display: inline;
   }
 

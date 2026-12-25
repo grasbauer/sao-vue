@@ -32,7 +32,7 @@ test('tabs can be reordered by dragging and shortcuts run commands and close tab
 
   const party = page.getByRole('tab', { name: 'party.party' })
   await party.dragTo(page.getByRole('tab', { name: 'sale.sale' }))
-  await expect(page.locator('.sao-workspace-tabs__name--long')).toHaveText(['product.product', 'sale.sale', 'party.party'])
+  await expect(page.locator('.sao-workspace-tabs__name')).toHaveText(['product.product', 'sale.sale', 'party.party'])
 
   await party.click()
   await page.keyboard.press('Control+s')
@@ -103,7 +103,7 @@ test('the tab context menu closes groups of tabs and dismisses with Escape or an
     await openDeepLink(page, `model/${model}`)
     await expect(page.getByRole('tab', { name: model })).toHaveCount(1)
   }
-  const names = page.locator('.sao-workspace-tabs__name--long')
+  const names = page.locator('.sao-workspace-tabs__name')
   const menu = page.getByRole('menu', { name: 'product.product' })
   const product = page.getByRole('tab', { name: 'product.product' })
 
