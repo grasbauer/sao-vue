@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
         </p>
         <SaoForm
           v-else-if="formController && descriptor && (descriptor.type === 'form' || descriptor.type === 'list-form')"
-          :key="`${descriptor.type}:${descriptor.id}`"
+          :key="`${descriptor.type}:${descriptor.id}:${currentRecord?.id}`"
           :view="descriptor"
           :screen="screen"
           :controller="formController"

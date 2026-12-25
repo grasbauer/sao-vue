@@ -281,6 +281,7 @@ describe('to-many form widgets', () => {
       { rpc: handler },
     )
     const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    const tree = wrapper.get('.form-to-many__content .tree-container').element
     await wrapper.get('.form-to-many__new').trigger('click')
     await settle()
 
@@ -289,6 +290,7 @@ describe('to-many form widgets', () => {
     const action = () => dialog.findAll('.sao-dialog-actions button').find(button => button.text() === 'Add and New')
     for (const name of ['First', 'Second']) {
       expect(dialog.element.open).toBe(true)
+      expect(wrapper.get('.form-to-many__content .tree-container').element).toBe(tree)
       expect(input().element.value).toBe('')
       await input().setValue(name)
       await action()!.trigger('click')
@@ -330,6 +332,7 @@ describe('to-many form widgets', () => {
 
     expect(dialog.element.open).toBe(true)
     expect(dialog.text()).toContain('"Name" is required.')
+    expect(wrapper.find('.form-to-many__content .tree-container').exists()).toBe(true)
     expect(lines.records).toHaveLength(1)
     expect(lines.records[0]).toBe(draft)
 
@@ -537,19 +540,22 @@ describe('to-many form widgets', () => {
   })
 
   test('opens the nested form view for the selected record', async () => {
+    const { calls, handler } = lineRpc()
     const setup = await createRecordSetup(
       { lines: lineField() },
       {},
-      { rpc: lineRpc().handler },
+      { rpc: handler },
     )
     await setLines(setup, [7])
     const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
     await showAllRows(wrapper)
+    const tree = wrapper.get('.form-to-many__content .tree-container').element
 
     await wrapper.get('.form-to-many__open').trigger('click')
     await settle()
     const dialog = wrapper.find('.sao-window-form')
     expect(dialog.exists()).toBe(true)
+    expect(wrapper.get('.form-to-many__content .tree-container').element).toBe(tree)
     const input = dialog.find('input[type="text"]')
     expect((input.element as HTMLInputElement).value).toBe('Alpha')
     expect(dialog.find('.sao-dialog-actions').text()).not.toContain('Add and New')
@@ -557,6 +563,27 @@ describe('to-many form widgets', () => {
     await dialog.find('.sao-dialog-actions button[type="button"]').trigger('click')
     await settle()
     expect(wrapper.find('.sao-window-form').exists()).toBe(false)
+
+    await wrapper.get('.form-to-many__open').trigger('click')
+    await settle()
+    const reopened = wrapper.get('.sao-window-form')
+    await reopened.get('input[type="text"]').setValue('Updated')
+    await reopened.get('form').trigger('submit')
+    await settle()
+    expect(wrapper.find('.sao-window-form').exists()).toBe(false)
+    expect(wrapper.get('.form-to-many__content .tree-container').element).toBe(tree)
+    expect(rowTexts(wrapper)).toEqual(['Updated'])
+    expect(collectionPayload(setup)).toEqual([['add', [7]], ['write', [7], { name: 'Updated' }]])
+    expect(calls.some(({ method }) => method.endsWith('.write'))).toBe(false)
+
+    const switchButton = wrapper.get('.form-to-many__toolbar button[aria-label="Switch"]')
+    await switchButton.trigger('click')
+    await settle()
+    expect(wrapper.find('.form-to-many__content .tree-container').exists()).toBe(false)
+    expect(wrapper.get<HTMLInputElement>('.form-to-many__content input[type="text"]').element.value).toBe('Updated')
+    await switchButton.trigger('click')
+    await settle()
+    expect(rowTexts(wrapper)).toEqual(['Updated'])
     wrapper.unmount()
   })
 
