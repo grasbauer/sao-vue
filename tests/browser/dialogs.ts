@@ -1,9 +1,14 @@
 import { createApp, h, ref, shallowRef } from 'vue'
 import { Group, Model } from '../../src/data'
 import type { FieldDescription } from '../../src/data'
+import { DomainParser } from '../../src/domain'
+import { PreferencesController } from '../../src/features/resources/preferences'
+import PreferencesDialog from '../../src/features/resources/PreferencesDialog.vue'
+import { english } from '../../src/i18n/locale'
 import type { RpcObject, RpcValue } from '../../src/protocol/codec'
 import type { RpcRequest } from '../../src/protocol/transport'
 import { ScreenController } from '../../src/screens/controller'
+import SearchFilters from '../../src/search/SearchFilters.vue'
 import { CommonDialogs } from '../../src/window/common'
 import { FormWindowController } from '../../src/window/form'
 import { SearchWindowController } from '../../src/window/search'
@@ -17,6 +22,15 @@ const failSave = params.get('failSave') === '1'
 const failSearch = params.get('failSearch') === '1'
 let searchFailed = false
 const log = ref('')
+const filters = ref<InstanceType<typeof SearchFilters>>()
+const preferences = shallowRef<PreferencesController>()
+const filterParser = new DomainParser({
+  start: { name: 'start', type: 'date', string: 'Start Date' },
+  end: { name: 'end', type: 'date', string: 'End Date' },
+  created: { name: 'created', type: 'datetime', string: 'Created At' },
+  time: { name: 'time', type: 'time', string: 'Start Time' },
+  quantity: { name: 'quantity', type: 'integer', string: 'Quantity' },
+}, { date_format: '%Y-%m-%d' })
 const requests: RpcRequest[] = []
 ;(window as unknown as { rpcRequests: RpcRequest[] }).rpcRequests = requests
 
@@ -84,6 +98,31 @@ async function call(request: RpcRequest): Promise<RpcValue> {
   }
   if (method.endsWith('.search_count')) return 2
   throw new Error(`Unexpected RPC: ${method}`)
+}
+
+async function openPreferences() {
+  const tabs = ['General Settings', 'Regional Settings', 'Notifications', 'Access Rights', 'Advanced Settings']
+  const extra = Array.from({ length: 14 }, (_, index) => `option_${index}`)
+  const fields = Object.fromEntries(['name', ...extra].map((name, index) =>
+    [name, { name, type: 'char', string: index ? `Option ${index}` : 'Name', required: index === 0 }]))
+  const pair = (name: string) => `<label name="${name}"/><field name="${name}"/><newline/>`
+  preferences.value = await PreferencesController.create({
+    context: { language: 'en' },
+    async call(request) {
+      if (request.method.endsWith('.get_preferences_fields_view')) return {
+        type: 'form',
+        view_id: 60,
+        arch: `<form>${pair('name')}<notebook>${tabs.map((title, index) =>
+          `<page string="${title}">${(index ? extra.slice(index, index + 1) : extra).map(pair).join('')}</page>`
+        ).join('')}</notebook></form>`,
+        fields,
+      }
+      if (request.method.endsWith('.get_preferences')) return { name: 'Demo User' }
+      if (request.method.endsWith('.read')) return [{ id: 1, name: 'Demo User', _write: true }]
+      if (request.method.endsWith('.set_preferences')) return null
+      throw new Error(`Unexpected RPC: ${request.method}`)
+    },
+  }, 1)
 }
 
 const context = { language: 'en' }
@@ -167,6 +206,14 @@ function openError() {
   void dialogs.error(new Error('fixture failure')).then(() => writeLog('error:closed'))
 }
 
+function openMessage() {
+  writeLog('')
+  void dialogs.message('Your records have been updated.\n'.repeat(40)).then(
+    value => writeLog(`message:${String(value)}`),
+    () => writeLog('message:cancelled'),
+  )
+}
+
 createApp({
   render() {
     return h('main', { class: 'sao-shell', style: 'padding: 16px;' }, [
@@ -179,6 +226,16 @@ createApp({
         h('button', { type: 'button', 'data-action': 'open-error', onClick: openError }, 'Open Error'),
       ]),
       h('output', { 'data-testid': 'event-log' }, log.value),
+      h('div', { style: 'display: flex; gap: 8px;' }, [
+        h('button', { type: 'button', onClick: () => void filters.value?.open(true) }, 'Open Filters'),
+        h('button', { type: 'button', onClick: () => void openPreferences() }, 'Open Preferences'),
+        h('button', { type: 'button', onClick: openMessage }, 'Open Message'),
+      ]),
+      h(SearchFilters, { ref: filters, parser: filterParser, locale: english, onSubmit: writeLog }),
+      preferences.value ? h(PreferencesDialog, {
+        controller: preferences.value,
+        onClosed: () => { preferences.value = undefined },
+      }) : null,
       h(CommonDialogHost, { dialogs }),
       formController.value ? h(FormDialog, {
         controller: formController.value,
