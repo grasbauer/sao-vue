@@ -118,6 +118,12 @@ test('the phone drawer covers the header and closes from its backdrop', async ({
   await expect(page.locator('.sao-navbar__search-hint')).toBeHidden()
 
   await toggle.click()
+  await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
+  for (let press = 0; press < 12; press++) {
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.sao-navbar, .sao-workspace')))).toBe(false)
+  }
+
   const bounds = (await menu.boundingBox())!
   expect(bounds.y).toBe(0)
   expect(bounds.height).toBe(844)

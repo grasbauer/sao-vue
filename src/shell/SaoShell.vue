@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* global Element, Event, HTMLButtonElement, HTMLDetailsElement, document, window */
-import { onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
 import SaoIcon from './SaoIcon.vue'
@@ -47,8 +47,11 @@ const {
 } = useShellControls()
 const query = ref('')
 const menuToggle = ref<HTMLButtonElement>()
+const menuClose = ref<HTMLButtonElement>()
+const drawerOpen = computed(() => Boolean(slots.menu) && compact.value && menuOpen.value)
 const brandIconUrl = `${import.meta.env.BASE_URL}images/tryton-icon.png`
 watch(query, value => emit('searchInput', value))
+watch(drawerOpen, open => { if (open) menuClose.value?.focus() }, { flush: 'post' })
 
 function submitSearch() {
   if (query.value.trim()) emit('search', query.value.trim())
@@ -64,8 +67,9 @@ function dismissSearch() {
   else searchEntry.value?.blur()
 }
 
-function closeDrawer() {
+async function closeDrawer() {
   closeMenu()
+  await nextTick()
   menuToggle.value?.focus()
 }
 
@@ -94,7 +98,10 @@ defineExpose({ clearSearch, openHelp, closeMenu })
     :lang="locale.language"
     :dir="locale.direction"
   >
-    <header class="sao-navbar">
+    <header
+      class="sao-navbar"
+      :inert="drawerOpen"
+    >
       <button
         v-if="slots.menu"
         ref="menuToggle"
@@ -203,6 +210,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           <div class="sao-menu__header">
             <span>{{ locale.gettext('Menu') }}</span>
             <button
+              ref="menuClose"
               class="sao-button"
               type="button"
               :aria-label="locale.gettext('Close menu')"
@@ -245,12 +253,15 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         </div>
       </nav>
       <div
-        v-if="slots.menu && compact && menuOpen"
+        v-if="drawerOpen"
         class="sao-menu-scrim"
         aria-hidden="true"
         @click="closeDrawer"
       />
-      <main class="sao-workspace">
+      <main
+        class="sao-workspace"
+        :inert="drawerOpen"
+      >
         <slot />
       </main>
     </div>
