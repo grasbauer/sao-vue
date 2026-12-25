@@ -181,7 +181,9 @@ export class ScreenController implements ViewScreen {
     const current = this.currentView
     const record = this.currentRecord
     let viewIds = this.viewIds
-    if (current?.type === 'form' && record && record.id > -1) viewIds = rotateViewIds(viewIds, current.id)
+    if (current && (current.type !== 'form' || (record?.id ?? -1) >= 0)) {
+      viewIds = rotateViewIds(viewIds, current.id)
+    }
     return encodeModelPath({
       model: this.model.name,
       domain: this.attributes.domain,

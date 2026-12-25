@@ -80,5 +80,10 @@ describe('screen route generation', () => {
     const decoded = decodeLegacyPath(path)
     if (decoded?.type !== 'model') throw new Error('Expected a model link')
     expect(decoded.attributes.view_ids).toEqual([29, 17])
+
+    await screen.switchView({ type: 'tree' })
+    expect(decodeLegacyPath(screen.getUrl('Parties'))).toMatchObject({
+      attributes: { view_ids: [17, 29] },
+    })
   })
 })
