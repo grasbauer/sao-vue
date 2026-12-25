@@ -176,6 +176,7 @@ function openForm(saveCurrent: boolean) {
     writeLog(`form:${result}`)
   }, {
     title: 'Order',
+    breadcrumb: ['SO-2026-0418', 'Order'],
     saveCurrent,
   })
 }

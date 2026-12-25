@@ -195,6 +195,30 @@ test('error dialog shows details and returns focus when closed', async ({ page }
   await expect(opener).toBeFocused()
 })
 
+test('form dialog aligns its headline and fits desktop and narrow viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/tests/browser/dialogs.html')
+  await page.locator('[data-action="open-save"]').click()
+  const dialog = page.getByRole('dialog', { name: 'Order' })
+  const breadcrumb = dialog.getByText('SO-2026-0418 › Order')
+  const heading = dialog.getByRole('heading', { name: 'Order' })
+  const input = dialog.locator('input[name="name"]')
+  const textStart = (locator: Locator) => locator.evaluate(element => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect().x
+  })
+
+  await expect(input).toBeVisible()
+  const left = (await input.boundingBox())!.x
+  expect(await textStart(breadcrumb)).toBeCloseTo(left, 0)
+  expect(await textStart(heading)).toBeCloseTo(left, 0)
+  expect((await dialog.boundingBox())!.width).toBe(640)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect((await dialog.boundingBox())!.width).toBe(358)
+})
+
 test('form dialog saves edits, reports success, and restores focus', async ({ page }) => {
   await page.goto('/tests/browser/dialogs.html')
   const opener = page.locator('[data-action="open-save"]')
