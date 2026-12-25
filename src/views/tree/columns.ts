@@ -251,6 +251,14 @@ export class TextTreeColumn extends TreeColumn {
 export class IntegerTreeColumn extends TreeColumn {
   override readonly className: string = 'column-integer'
 
+  override async load(record: DataRecord): Promise<void> {
+    await super.load(record)
+    const field = this.field as FieldAdapter & {
+      loadDigits?(record: DataRecord, factor?: number): Promise<unknown>
+    } | undefined
+    await field?.loadDigits?.(record, Number(attribute(this.attributes, 'factor') ?? 1))
+  }
+
   override textualValue(record: DataRecord): string {
     const factor = Number(attribute(this.attributes, 'factor') ?? 1)
     const grouping = Boolean(integerAttribute(this.attributes, 'grouping', 1))
