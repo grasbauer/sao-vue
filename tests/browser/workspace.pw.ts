@@ -205,7 +205,7 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
 
   const root = page.locator('.sao-workspace-tabs')
   const rootBox = (await root.boundingBox())!
-  const firstTabText = (await page.locator('.sao-workspace-tabs__tab .sao-workspace-tabs__name--long').first().boundingBox())!
+  const firstTabText = (await page.locator('.sao-workspace-tabs__tab .sao-workspace-tabs__name').first().boundingBox())!
   const headingText = (await page.locator('.sao-record-toolbar__title--long').first().boundingBox())!
   const fieldLabel = (await page.locator('.sao-form label.form-label').first().boundingBox())!
   const notebookTabText = (await page.locator('.sao-form .form-notebook > .nav-tabs > li:not([hidden]) > button > span').first().boundingBox())!
