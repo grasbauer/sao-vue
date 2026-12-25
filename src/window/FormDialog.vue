@@ -80,9 +80,9 @@ const title = computed(() => {
   void revision.value
   return props.controller.title || props.controller.modelName
 })
-const manyLeft = computed(() => {
+const canAddAndNew = computed(() => {
   void revision.value
-  return props.controller.many
+  return props.controller.canAddAndNew
 })
 
 watchEffect(() => {
@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
           {{ controller.cancelLabel }}
         </button>
         <button
-          v-if="controller.isNew && manyLeft > 0"
+          v-if="canAddAndNew"
           class="sao-button"
           type="button"
           :disabled="loading"
