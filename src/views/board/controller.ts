@@ -11,14 +11,11 @@ import type { RpcObject, RpcValue } from '../../protocol/codec'
 import { ScreenController } from '../../screens/controller'
 import type { ScreenCommandPorts, ScreenOptions } from '../../screens/controller'
 import type { ScreenView } from '../../screens/view'
+import { createScreenView } from '../../screens/view-factory'
+import { decodeSearchTabs } from '../../search/controller'
 import type { ModelAccessProvider } from '../../services/metadata'
-import { CalendarController } from '../calendar/controller'
-import { FormViewController } from '../form/controller'
-import type { FormActionPorts, FormDescriptor } from '../form/state'
-import { GraphController } from '../graph/controller'
-import { ListFormViewController } from '../list-form/controller'
-import { TreeViewController } from '../tree/controller'
-import type { CalendarView, GraphView, ListFormView, TreeView, ViewDescriptor, ViewId, ViewType } from '../schema'
+import type { FormActionPorts } from '../form/state'
+import type { ViewDescriptor, ViewId, ViewType } from '../schema'
 import { FormWindowController } from '../../window/form'
 import type { ActionValue } from '../../actions/action'
 import { boardActionNodes, parseBoard } from './parser'
@@ -74,35 +71,6 @@ function viewRows(value: unknown): readonly [ViewId, ViewType][] {
       ? [[id, type as ViewType] as [ViewId, ViewType]]
       : []
   })
-}
-
-function searchTabs(value: RpcValue | undefined) {
-  if (!Array.isArray(value)) return []
-  return value.flatMap(entry => {
-    if (!Array.isArray(entry) || typeof entry[0] !== 'string') return []
-    return [{ label: entry[0], domain: (entry[1] ?? []) as Domain, count: entry[2] !== false }]
-  })
-}
-
-export function createBoardScreenView(view: ViewDescriptor, screen: ScreenController): ScreenView {
-  switch (view.type) {
-    case 'tree':
-      return new TreeViewController(view as TreeView, screen)
-    case 'form':
-      return new FormViewController(view as FormDescriptor, screen)
-    case 'list-form':
-      return new ListFormViewController(view as ListFormView, screen)
-    case 'calendar':
-      return new CalendarController(view as CalendarView, screen)
-    case 'graph':
-      return new GraphController(view as GraphView, screen, {
-        openKeyword: (keyword, data, context, warning) => screen.openKeyword(keyword, data, context, warning),
-      })
-    default: {
-      const exhaustive: never = view
-      throw new TypeError(`Unsupported board view type: ${JSON.stringify(exhaustive)}`)
-    }
-  }
 }
 
 function userId(options: BoardControllerOptions): number | null | undefined {
@@ -306,7 +274,7 @@ export class BoardActionController {
         tabDomain: params.tabDomain,
         searchValue: params.searchValue,
         viewport: this.options.viewport,
-        createView: this.options.createView ?? createBoardScreenView,
+        createView: this.options.createView ?? createScreenView,
         rowActivate: this.options.rowActivate ?? (current => this.activateRow(current)),
         commands: this.options.commands,
         recordModified: () => this.board.recordMessage(),
@@ -319,7 +287,7 @@ export class BoardActionController {
           initialDomain: params.searchValue as Domain | undefined,
           contextDomain: params.contextDomain,
           contextModel: params.contextModel,
-          tabs: searchTabs(params.tabDomain),
+          tabs: decodeSearchTabs(params.tabDomain),
           limit: params.limit,
           order: params.order,
         },

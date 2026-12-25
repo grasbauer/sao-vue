@@ -14,7 +14,8 @@ import { TreeViewController } from '../views/tree/controller'
 import { Many2OneTreeColumn } from '../views/tree/columns'
 import { parseView } from '../views/parser'
 import type { CalendarView, GraphView, TreeView } from '../views/schema'
-import { createFormWorkspaceTab, createScreenView, screenOptionsFor, treeOpenRecordTabAttributes } from './screen-tab'
+import { createScreenView } from '../screens/view-factory'
+import { createFormWorkspaceTab, screenOptionsFor, treeOpenRecordTabAttributes } from './screen-tab'
 import type { CreateFormWorkspaceTabOptions } from './screen-tab'
 
 const tree = {
@@ -66,6 +67,9 @@ describe('screen workspace tab factory', () => {
       contextDomain: '[["company", "=", 1]]', contextModel: 'company.company', limit: 50,
     })
     expect(mapped.search?.tabs).toEqual([{ label: 'Open', domain: [['state', '=', 'open']], count: false }])
+    expect(screenOptionsFor({ tab_domain: [[null], 'invalid', ['All']] }, options()).search?.tabs)
+      .toEqual([{ label: 'All', domain: [], count: true }])
+    expect(screenOptionsFor({}, options()).search?.tabs).toEqual([])
   })
 
   it('passes the session locale date format and UI locale to search parsing', () => {
