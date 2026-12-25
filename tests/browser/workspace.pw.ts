@@ -170,11 +170,15 @@ test('the unsaved marker stays visible when a long tab title is truncated', asyn
   for (const model of ['party.party', 'product.product', 'sale.sale', 'purchase.purchase', 'stock.move']) {
     await openDeepLink(page, `model/${model}`)
   }
-  for (const width of [1280, 800, 390]) {
+  for (const width of [1280, 800]) {
     await page.setViewportSize({ width, height: 720 })
     await marker.scrollIntoViewIfNeeded()
     expect(await visible(), `${width}px`).toBe(true)
   }
+
+  await tab.click()
+  await page.setViewportSize({ width: 390, height: 720 })
+  await expect(page.locator('.sao-record-toolbar__mobile-title .sao-workspace-tabs__modified:visible')).toBeVisible()
 })
 
 test('the toolbar copies the tab link and the tab picker switches tabs', async ({ page }) => {
@@ -223,4 +227,36 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
   expect(Math.abs((rightEdge - (pickerButton.x + pickerButton.width)) - expectedGutter)).toBeLessThanOrEqual(1)
   expect(Math.abs((rightEdge - (viewSwitchEnd.x + viewSwitchEnd.width)) - expectedGutter)).toBeLessThanOrEqual(1)
   expect(Math.abs((rightEdge - (totalBox.x + totalBox.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+})
+
+test('phones merge the tab strip and record heading into one bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tests/browser/workspace.html?form=1')
+  const toolbar = page.locator('.sao-record-toolbar:visible')
+  const picker = page.locator('.sao-workspace-tabs__picker > summary')
+
+  await expect(page.locator('.sao-workspace-tabs__list')).toBeHidden()
+  await expect(toolbar.locator('.sao-record-toolbar__mobile-close')).toBeHidden()
+  await expect(toolbar.getByRole('button', { name: 'List' })).toBeVisible()
+  await expect(toolbar.locator('.sao-record-toolbar__title-menu > summary')).toBeVisible()
+  const bar = (await toolbar.boundingBox())!
+  const count = (await picker.boundingBox())!
+  const more = (await toolbar.locator('.sao-record-toolbar__title-menu > summary').boundingBox())!
+  expect(bar.height).toBeLessThanOrEqual(53)
+  expect(count.y).toBeGreaterThanOrEqual(bar.y)
+  expect(count.y + count.height).toBeLessThanOrEqual(bar.y + bar.height)
+  expect(more.x + more.width).toBeLessThanOrEqual(count.x)
+
+  await picker.click()
+  await page.locator('.sao-workspace-tabs__picker').getByRole('button', { name: 'Parteien' }).click()
+  await expect(toolbar.locator('.sao-record-toolbar__mobile-title')).toContainText('Parteien')
+})
+
+test('phones offer Save next to the heading only while the record is modified', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tests/browser/workspace.html?dirty=1')
+  await expect(page.locator('.sao-workspace-tabs__picker')).toBeHidden()
+  await expect(page.locator('.sao-record-toolbar__mobile-save')).toBeVisible()
+  await openDeepLink(page, 'model/party.party')
+  await expect(page.locator('.sao-record-toolbar:visible .sao-record-toolbar__mobile-save')).toHaveCount(0)
 })

@@ -108,3 +108,21 @@ test('the shipped app declares English LTR when an RTL browser locale has no cat
     await page.close()
   }
 })
+
+test('the phone drawer covers the header and closes from its backdrop', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tests/browser/shell.html')
+  const menu = page.getByRole('navigation', { includeHidden: true })
+  const toggle = page.getByRole('button', { name: 'Menu' })
+  expect((await page.locator('.sao-navbar').boundingBox())!.height).toBeLessThanOrEqual(53)
+  await expect(page.locator('.sao-navbar__search-hint')).toBeHidden()
+
+  await toggle.click()
+  const bounds = (await menu.boundingBox())!
+  expect(bounds.y).toBe(0)
+  expect(bounds.height).toBe(844)
+
+  await page.locator('.sao-menu-scrim').click({ position: { x: 370, y: 20 } })
+  await expect(menu).toBeHidden()
+  await expect(toggle).toBeFocused()
+})

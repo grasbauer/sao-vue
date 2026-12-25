@@ -2,6 +2,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 export function useShellControls() {
   const compact = ref(false)
+  const phone = ref(false)
   const menuPreference = ref<boolean>()
   const menuOpen = computed(() => menuPreference.value ?? !compact.value)
   const menuCollapsed = computed(() => !compact.value && !menuOpen.value)
@@ -47,23 +48,28 @@ export function useShellControls() {
   }
 
   let breakpoint: MediaQueryList
+  let phoneBreakpoint: MediaQueryList
   function updateBreakpoint() {
     compact.value = breakpoint.matches
+    phone.value = phoneBreakpoint.matches
   }
 
   onMounted(() => {
     breakpoint = window.matchMedia('(max-width: 991px)')
+    phoneBreakpoint = window.matchMedia('(max-width: 767px)')
     updateBreakpoint()
     breakpoint.addEventListener('change', updateBreakpoint)
+    phoneBreakpoint.addEventListener('change', updateBreakpoint)
     window.addEventListener('keydown', onShortcut)
   })
   onUnmounted(() => {
     breakpoint.removeEventListener('change', updateBreakpoint)
+    phoneBreakpoint.removeEventListener('change', updateBreakpoint)
     window.removeEventListener('keydown', onShortcut)
   })
 
   return {
-    compact, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
+    compact, phone, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
     searchEntry, searchOpen, searchToggle, showAccessKeys, toggleSearch,
   }
 }

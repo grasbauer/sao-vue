@@ -42,7 +42,7 @@ const globalShortcuts = shortcutDefinitions.filter(definition => !definition.id)
 const slots = useSlots()
 const id = useId()
 const {
-  compact, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
+  compact, phone, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
   searchEntry, searchOpen, searchToggle, showAccessKeys, toggleSearch,
 } = useShellControls()
 const query = ref('')
@@ -172,8 +172,12 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           :query="query"
         />
       </form>
-      <slot name="toolbar" />
+      <slot
+        name="toolbar"
+        :phone="phone"
+      />
       <button
+        v-if="!phone || !slots.toolbar"
         class="sao-button sao-navbar__button sao-navbar__help"
         type="button"
         :aria-label="locale.gettext('Show this help')"
@@ -240,6 +244,12 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           </button>
         </div>
       </nav>
+      <div
+        v-if="slots.menu && compact && menuOpen"
+        class="sao-menu-scrim"
+        aria-hidden="true"
+        @click="closeDrawer"
+      />
       <main class="sao-workspace">
         <slot />
       </main>

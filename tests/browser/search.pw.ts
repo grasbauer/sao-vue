@@ -201,3 +201,14 @@ test('bookmarks load, respect accessibility flags, and can be saved, applied and
     ['model.ir.ui.view_search.unset', [9, context]],
   ])
 })
+
+test('phone filter tabs stay on one horizontally scrollable row', async ({ page }) => {
+  await page.setViewportSize({ width: 200, height: 844 })
+  await openSearch(page)
+  const strip = page.getByRole('group', { name: 'Filters' })
+  await expect(strip).toHaveCSS('flex-wrap', 'nowrap')
+  await expect(strip).toHaveCSS('overflow-x', 'auto')
+  const tops = await strip.getByRole('button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top))
+  expect(new Set(tops).size).toBe(1)
+  expect(await strip.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
+})
