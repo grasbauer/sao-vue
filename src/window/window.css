@@ -125,6 +125,7 @@
 
 .sao-button.sao-button--primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--sao-primary) 85%, #000);
+  color: #fff;
 }
 
 .sao-button.sao-button--primary .sao-icon {
