@@ -274,6 +274,14 @@ async function tryton(context: BrowserContext, options: {
       }
       case 'model.party.party.search':
         return result([4])
+      case 'model.ir.lang.search_read':
+        return result([{ code: 'en', name: 'English' }])
+      case 'model.party.party.fields_get':
+        return result({
+          name: { name: 'name', type: 'char', string: 'Name', translate: true },
+        })
+      case 'model.ir.export.get':
+        return result([])
       case 'model.party.party.read':
         return result((body.params[0] as number[]).map(id => ({
           id, name: 'Example Party', rec_name: 'Example Party', _timestamp: '2024-01-01T00:00:00', _write: true, _delete: true,
@@ -584,6 +592,40 @@ test('menu, favorites and global search open shared workspace URLs', async ({ pa
   await expect(page.getByRole('option', { name: 'Example Party' })).toBeVisible()
   await page.getByRole('option', { name: 'Example Party' }).click()
   await expect(page).toHaveURL(/#fixture\/model\/party\.party\/4/)
+})
+
+test('workspace commands open the wired CSV import and export dialogs', async ({ page, context }) => {
+  const { requests } = await tryton(context)
+  await page.goto('/#fixture')
+  await startLogin(page)
+  await answerChallenges(page)
+  await expectAuthenticatedShell(page)
+
+  await page.getByRole('button', { name: /Expand/ }).click()
+  await page.getByRole('treeitem').nth(1).getByRole('button', { name: 'Parties', exact: true }).click()
+  await expect(page.getByRole('tab', { name: /Parties/ })).toBeVisible()
+
+  const titleMenu = page.locator('.sao-record-toolbar__title-menu')
+  await titleMenu.locator('summary').click()
+  await titleMenu.getByRole('menuitem', { name: 'Import...' }).click()
+  const importDialog = page.getByRole('dialog', { name: 'CSV Import: Parties' })
+  await expect(importDialog).toBeVisible()
+  await expect(importDialog.locator('.sao-csv-panel').first()).toContainText('Name')
+  await importDialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(importDialog).toBeHidden()
+
+  await titleMenu.locator('summary').click()
+  await titleMenu.getByRole('menuitem', { name: 'Export...' }).click()
+  const exportDialog = page.getByRole('dialog', { name: 'CSV Export: Parties' })
+  await expect(exportDialog).toBeVisible()
+  await expect(exportDialog.locator('.sao-csv-selected-list')).toContainText('Name')
+  await exportDialog.getByRole('button', { name: 'Close' }).click()
+  await expect(exportDialog).toBeHidden()
+
+  const methods = requests.map(({ body }) => body.method)
+  expect(methods).toContain('model.ir.lang.search_read')
+  expect(methods).toContain('model.party.party.fields_get')
+  expect(methods).toContain('model.ir.export.get')
 })
 
 test('a board menu action opens its linked pane in the authenticated shell', async ({ page, context }) => {

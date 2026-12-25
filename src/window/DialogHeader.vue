@@ -18,8 +18,12 @@ defineProps<{
       <p
         v-if="breadcrumb"
         class="sao-dialog-breadcrumb"
-      >{{ breadcrumb }}</p>
-      <h2 :id="titleId">{{ title }}</h2>
+      >
+        {{ breadcrumb }}
+      </p>
+      <h2 :id="titleId">
+        {{ title }}
+      </h2>
     </div>
     <kbd
       class="sao-dialog-esc-hint"

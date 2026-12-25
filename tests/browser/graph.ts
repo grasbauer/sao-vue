@@ -5,8 +5,9 @@ import type { DataSession, FieldDescription } from '../../src/data'
 import type { GraphType } from '../../src/views/schema'
 import { parseView } from '../../src/views/parser'
 import type { GraphView } from '../../src/views/schema'
-import { GraphController, SaoGraph } from '../../src/views/graph'
-import type { GraphActionData } from '../../src/views/graph'
+import SaoGraph from '../../src/views/graph/GraphView.vue'
+import { GraphController } from '../../src/views/graph/controller'
+import type { GraphActionData } from '../../src/views/graph/controller'
 import type { RpcObject } from '../../src/protocol/codec'
 
 const session: DataSession = {

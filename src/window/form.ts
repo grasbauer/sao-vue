@@ -263,7 +263,7 @@ export class FormWindowController {
     else await this.screen.focus()
   }
 
-  async #saveOrValidate(response: FormWindowResponse, adapter: FormWindowViewAdapter): Promise<boolean> {
+  async #saveOrValidate(adapter: FormWindowViewAdapter): Promise<boolean> {
     const record = this.screen.currentRecord
     const valid = await this.validate(adapter)
     if (!valid) {
@@ -284,7 +284,7 @@ export class FormWindowController {
       if ((response === 'RESPONSE_OK' || response === 'RESPONSE_ACCEPT') && !readonly && this.screen.currentRecord) {
         let closed = false
         try {
-          closed = await this.#saveOrValidate(response, adapter)
+          closed = await this.#saveOrValidate(adapter)
         } catch (error) {
           await this.#handleError(error, adapter)
           return false

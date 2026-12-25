@@ -3,7 +3,6 @@
 import { ActionDispatcher } from '../actions/action'
 import type { ActionValue } from '../actions/action'
 import { Decoder } from '../domain/pyson'
-import type { Domain } from '../domain'
 import type { RpcObject, RpcValue } from '../protocol/codec'
 import type { WorkspaceTabAttributes } from '../workspace/route'
 
@@ -296,8 +295,4 @@ export function globalSearchTabAttributes(
 
 export function menuKeywordData(menuModel: string, recordId: number): RpcObject {
   return { model: menuModel, id: recordId } as RpcObject
-}
-
-export function menuRootDomain(attributes: WorkspaceTabAttributes): Domain {
-  return (attributes.domain ?? []) as Domain
 }

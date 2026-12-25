@@ -61,11 +61,32 @@ describe('metadata caches (sao/src/common.js)', () => {
     })
     expect(calls).toHaveLength(2)
 
-    // refresh=true preserves cached access; refresh=false clears it
-    await access.loadModels(true)
+    await access.load('a.unknown')
     expect(access.get('a.m3')).toBeDefined()
+
+    // refresh=true clears cached access; refreshing only the model list preserves it
     await access.loadModels(false)
+    expect(access.get('a.m3')).toBeDefined()
+    await access.loadModels(true)
     expect(access.get('a.m3')).toBeUndefined()
+
+    let releaseModels!: (models: string[]) => void
+    const pendingModels = new Promise<string[]>(resolve => { releaseModels = resolve })
+    const { transport: concurrentTransport, calls: concurrentCalls } = createMockTransport(request => {
+      if (request.method === 'model.ir.model.list_models') return pendingModels
+      if (request.method === 'model.ir.model.access.get_access') {
+        return { 'party.party': { read: true, write: true, create: true, delete: true } }
+      }
+      throw new Error(`Unexpected method: ${request.method}`)
+    })
+    const concurrentAccess = new ModelAccess(concurrentTransport)
+    const preload = concurrentAccess.loadModels()
+    const lookup = concurrentAccess.load('party.party')
+    releaseModels(['party.party'])
+    await preload
+    await lookup
+    expect(concurrentAccess.get('party.party')).toMatchObject({ create: true })
+    expect(concurrentCalls.filter(call => call.method === 'model.ir.model.list_models')).toHaveLength(1)
   })
 
   it('falls back to read-only access when get_access fails', async () => {

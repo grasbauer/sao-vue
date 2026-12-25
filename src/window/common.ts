@@ -78,9 +78,6 @@ class CommonDialogCancel extends Error {
   }
 }
 
-export function isCommonDialogCancel(error: unknown): boolean {
-  return error instanceof CommonDialogCancel
-}
 
 export class CommonDialogs {
   readonly #queue: ActiveCommonDialog[] = []

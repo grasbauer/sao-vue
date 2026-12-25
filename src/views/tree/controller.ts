@@ -95,7 +95,6 @@ export interface TreeSummary {
   readonly text: string
 }
 
-export type TreeColumnState = Record<string, Array<number | boolean | null>>
 export const treeColumnWidthState: Record<string, Record<string, Array<number | null>>> = {}
 export const treeColumnOptionalState: Record<string | number, Record<string, boolean[]>> = {}
 

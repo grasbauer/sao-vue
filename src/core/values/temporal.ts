@@ -3,21 +3,21 @@ import type { Moment } from 'moment'
 import { systemClock } from './clock'
 import type { Clock } from './clock'
 
-export interface DateParts {
+interface DateParts {
   year: number
   /** Zero-based, like Sao and Moment. */
   month: number
   day: number
 }
 
-export interface TimeParts {
+interface TimeParts {
   hour?: number
   minute?: number
   second?: number
   millisecond?: number
 }
 
-export type DateTimeParts = DateParts & TimeParts
+type DateTimeParts = DateParts & TimeParts
 
 function dateParts(value: Moment): DateParts {
   return { year: value.year(), month: value.month(), day: value.date() }

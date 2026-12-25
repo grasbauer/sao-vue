@@ -22,7 +22,7 @@ import type { CalendarView, GraphView, ListFormView, TreeView, ViewDescriptor, V
 import { FormWindowController } from '../../window/form'
 import type { ActionValue } from '../../actions/action'
 import { boardActionNodes, parseBoard } from './parser'
-import type { BoardActionNode, BoardNode, BoardView, BoardViewDefinition } from './parser'
+import type { BoardActionNode, BoardView, BoardViewDefinition } from './parser'
 
 export interface BoardSession extends DataSession {
   readonly userId?: number | null
@@ -443,7 +443,7 @@ export class BoardController {
   constructor(
     definition: BoardViewDefinition | string,
     context: RpcObject = {},
-    private readonly options: BoardControllerOptions,
+    options: BoardControllerOptions,
   ) {
     this.context = { ...context }
     this.view = parseBoard(typeof definition === 'string' ? { arch: definition } : definition)
@@ -495,8 +495,4 @@ export class BoardController {
   recordMessage(): void {
     for (const action of this.actions) action.propagate(this.actions)
   }
-}
-
-export function boardNodeKey(node: BoardNode): string {
-  return `${node.type}:${node.type === 'action' ? node.name : ''}:${String(node.attributes.name ?? '')}`
 }
