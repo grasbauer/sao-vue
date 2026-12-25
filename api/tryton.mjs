@@ -19,7 +19,8 @@ export default async function handler(incoming, outgoing) {
   return proxy(incoming, outgoing)
 }
 
-export async function proxy(incoming, outgoing, session) {
+/** @param {import('node:https').Agent} [agent] */
+export async function proxy(incoming, outgoing, session, agent) {
   const url = new URL(incoming.url, 'http://localhost')
   const route = incoming.query?.path ?? url.searchParams.get('path')
   const pathname = typeof route === 'string' ? `/${route}` : url.pathname
@@ -60,7 +61,7 @@ export async function proxy(incoming, outgoing, session) {
     for (const [name, value] of url.searchParams) {
       if (name !== 'path') target.searchParams.append(name, value)
     }
-    const upstream = request(target, { method, headers }, response => {
+    const upstream = request(target, { method, headers, ...(agent && { agent }) }, response => {
       for (const name of ['content-type', 'set-cookie', 'retry-after', 'x-tryton-cache']) {
         if (name === 'set-cookie' && session) {
           session.update(response.headers[name])
@@ -86,7 +87,10 @@ export async function proxy(incoming, outgoing, session) {
       resolve()
     })
     incoming.once('aborted', () => upstream.destroy())
-    outgoing.once('close', () => { upstream.destroy(); resolve() })
+    outgoing.once('close', () => {
+      if (!outgoing.writableFinished) upstream.destroy()
+      resolve()
+    })
     // Vercel parses JSON bodies; a plain Node server provides the request stream instead.
     if (body !== undefined) upstream.end(body)
     else incoming.pipe(upstream)
