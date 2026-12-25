@@ -271,6 +271,7 @@ const {
 
 .sao-auth__submit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--sao-primary) 85%, #000);
+  color: #fff;
 }
 
 .sao-auth--authenticated {
