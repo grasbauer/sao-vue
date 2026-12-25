@@ -347,14 +347,19 @@ const last = computed(() => {
 })
 const hasSelection = computed(() => selectedRecords.value.length > 0)
 const searchableRecords = computed(() => listedRecords.value.every(record => record.id >= 0))
-const removable = computed(() => screen.group.records.some(record => !record.deleted && !record.removed) &&
-  (hasSelection.value || searchableRecords.value))
+const removable = computed(() => {
+  void revision.value
+  return screen.group.records.some(record => !record.deleted && !record.removed) &&
+    (hasSelection.value || searchableRecords.value)
+})
 const restorable = computed(() => selectedRecords.value.some(record => record.deleted || record.removed))
 const canSwitch = computed(() => Boolean(props.record && (position.value.position || view.value?.type === 'form') &&
   screen.numberOfViews > 1))
 const canNew = computed(() => Boolean(!readonly.value && props.record && createAccess.value && !sizeLimit.value))
-const canDelete = computed(() => Boolean(!readonly.value && props.record && deleteAccess.value &&
-  screen.deletable && removable.value))
+const canDelete = computed(() => {
+  void revision.value
+  return Boolean(!readonly.value && props.record && deleteAccess.value && screen.deletable && removable.value)
+})
 const canUndelete = computed(() => Boolean(!readonly.value && props.record && !sizeLimit.value &&
   restorable.value && position.value.position))
 const canOpen = computed(() => Boolean(props.record && position.value.position && readAccess.value && hasFormMode.value))
