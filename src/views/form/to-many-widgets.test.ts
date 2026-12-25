@@ -3,10 +3,10 @@
 /* global HTMLDialogElement, Event */
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Group, Model } from '../../data'
 import type { DataSession, FieldDescription } from '../../data'
-import { Encoder, Equal, Eval } from '../../domain/pyson'
+import { Encoder, Equal, Eval, Not } from '../../domain/pyson'
 import type { RpcObject, RpcValue } from '../../protocol/codec'
 import { ScreenController } from '../../screens/controller'
 import { parseView } from '../parser'
@@ -768,5 +768,112 @@ describe('to-many form widgets', () => {
     await settle()
     expect(collectionPayload(setup, 'tags')).toEqual([['add', [9]], ['remove', [7]]])
     wrapper.unmount()
+  })
+
+  test('settles parent on_change_with so many2one search icon and live completion work in line modal', async () => {
+    vi.useFakeTimers()
+    try {
+      const lineFormWithProduct = {
+        type: 'form',
+        view_id: null,
+        arch: '<form cursor="product"><field name="sale"/><field name="product"/><field name="description"/></form>',
+        fields: {
+          sale: { name: 'sale', type: 'many2one', relation: 'test.doc', string: 'Sale' },
+          sale_state: {
+            name: 'sale_state',
+            type: 'selection',
+            string: 'Sale State',
+            selection: [['draft', 'Draft'], ['confirmed', 'Confirmed']],
+            on_change_with: ['_parent_sale.state', 'sale', 'id'],
+          },
+          product: {
+            name: 'product',
+            type: 'many2one',
+            relation: 'test.product',
+            string: 'Product',
+            on_change: ['product'],
+            states: pyson({
+              readonly: new Not(new Equal(new Eval('sale_state', ''), 'draft')),
+            }),
+          },
+          description: { name: 'description', type: 'char', string: 'Description' },
+        },
+      } as const
+
+      const calls: { method: string; params: readonly RpcValue[] }[] = []
+      const setup = await createRecordSetup(
+        {
+          state: { type: 'selection', selection: [['draft', 'Draft'], ['confirmed', 'Confirmed']] },
+          lines: lineField({
+            relation_field: 'sale',
+            views: { tree: treeDefinition, form: lineFormWithProduct },
+          }),
+        },
+        { state: 'draft' },
+        {
+          rpc: async (method, params): Promise<RpcValue> => {
+            calls.push({ method, params })
+            if (method === 'model.test.line.default_get') return {}
+            if (method === 'model.test.doc.read') return [{ id: 1, rec_name: '(126)' }]
+            if (method === 'model.test.line.on_change_with_sale_state') {
+              const args = params[0] as RpcObject
+              return { sale_state: args['_parent_sale.state'] ?? null }
+            }
+            if (method === 'model.test.product.autocomplete') {
+              return [{ id: 5, name: 'Paper A4', defaults: null }]
+            }
+            if (method === 'model.test.line.on_change_product') {
+              return { description: 'Paper A4' }
+            }
+            return []
+          },
+        },
+      )
+      const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+
+      await wrapper.get('.form-to-many__new').trigger('click')
+      await settle()
+
+      const dialog = wrapper.get('dialog.sao-window-form')
+      const productHost = dialog.get('[data-field-name="product"]')
+      expect(productHost.classes()).not.toContain('readonly')
+
+      const input = productHost.get('input[name="product"]')
+      expect((input.element as HTMLInputElement).readOnly).toBe(false)
+      expect(productHost.find('.icon-secondary button[aria-label="Search a record"]').exists()).toBe(true)
+
+      ;(input.element as HTMLInputElement).value = 'Paper'
+      await input.trigger('input')
+      vi.advanceTimersByTime(300)
+      await flushPromises()
+      await nextTick()
+
+      const autocomplete = calls.find(call => call.method === 'model.test.product.autocomplete')
+      expect(autocomplete?.params[0]).toBe('Paper')
+      const entry = productHost.find('.dropdown-completion li.completion a')
+      expect(entry.exists()).toBe(true)
+      expect(entry.text()).toBe('Paper A4')
+
+      await entry.trigger('click')
+      await settle()
+
+      const description = dialog.get('input[name="description"]').element as HTMLInputElement
+      expect(description.value).toBe('Paper A4')
+
+      const addAndNew = dialog.findAll('button').find(button => button.text() === 'Add and New')
+      expect(addAndNew).toBeDefined()
+      await addAndNew!.trigger('click')
+      await settle()
+
+      const secondProductHost = dialog.get('[data-field-name="product"]')
+      expect(secondProductHost.classes()).not.toContain('readonly')
+      const secondInput = secondProductHost.get('input[name="product"]')
+      expect((secondInput.element as HTMLInputElement).readOnly).toBe(false)
+      expect(secondProductHost.find('.icon-secondary button[aria-label="Search a record"]').exists()).toBe(true)
+
+      wrapper.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
