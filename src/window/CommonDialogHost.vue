@@ -62,6 +62,10 @@ function close(value?: CommonDialogResult): void {
 function cancel(): void {
   const current = active.value
   if (!current) return
+  if (current.request.kind === 'message') {
+    close('ok')
+    return
+  }
   closeNative()
   props.dialogs.cancel(current)
 }
@@ -130,7 +134,7 @@ function restore() {
   <dialog
     v-if="active && request"
     ref="modal"
-    class="sao-dialog sao-common-dialog"
+    class="sao-dialog sao-dialog-sheet sao-common-dialog"
     :class="`sao-common-dialog--${request.kind}`"
     :aria-labelledby="titleId"
     @cancel.prevent="cancel"
@@ -142,11 +146,13 @@ function restore() {
         :title-id="titleId"
         :tone="request.kind === 'error' ? 'danger' : ['warning', 'user-warning'].includes(request.kind) ? 'warning' : undefined"
         :escape-label="locale.gettext('Esc')"
+        :close-label="locale.gettext('Close dialog')"
+        @close="cancel"
       />
 
       <label
         v-if="request.kind === 'ask'"
-        class="sao-dialog-field"
+        class="sao-dialog-field sao-dialog-sheet__body"
       >
         <span>{{ request.question }}</span>
         <input
@@ -159,7 +165,7 @@ function restore() {
       </label>
       <div
         v-else
-        class="sao-message"
+        class="sao-message sao-dialog-sheet__body"
         :class="{
           'sao-message--warning': ['warning', 'user-warning', 'concurrency'].includes(request.kind),
           'sao-message--danger': request.kind === 'error',
@@ -210,7 +216,7 @@ function restore() {
         </div>
       </div>
 
-      <div class="sao-dialog-actions">
+      <div class="sao-dialog-actions sao-dialog-sheet__footer">
         <a
           v-if="request.kind === 'error'"
           class="sao-button sao-button--link"
@@ -219,8 +225,9 @@ function restore() {
           rel="noreferrer noopener"
         >{{ locale.gettext('Report Bug') }}</a>
         <button
-          v-if="['sur', 'sur-3b', 'ask', 'user-warning', 'concurrency'].includes(request.kind)"
+          v-if="request.kind !== 'error'"
           class="sao-button sao-button--link"
+          :class="{ 'sao-dialog-sheet__mobile': request.kind === 'message' || request.kind === 'warning' }"
           type="button"
           @click="cancel"
         >

@@ -3,6 +3,7 @@
 import { computed, nextTick, reactive, useId, useTemplateRef } from 'vue'
 import type { DomainParser } from '../domain'
 import type { Locale } from '../i18n/locale'
+import DialogHeader from '../window/DialogHeader.vue'
 import { filterChoices, filterText, numericFilter, selectionFilter, temporalFilterType } from './filters'
 import type { FilterRange, FilterValue } from './filters'
 import SearchDateInput from './SearchDateInput.vue'
@@ -64,122 +65,130 @@ defineExpose({ open })
 <template>
   <dialog
     ref="modal"
-    class="sao-dialog"
+    class="sao-dialog sao-dialog-sheet"
     :aria-labelledby="title"
   >
-    <h2 :id="title">
-      {{ locale.gettext('Filters') }}
-    </h2>
     <form
-      class="filters"
+      class="filter-dialog-form"
       @submit.prevent="submit"
     >
-      <template
-        v-for="field in fields"
-        :key="field.name"
-      >
-        <h3
-          v-if="field.name === firstRelation"
-          class="related-heading"
+      <DialogHeader
+        :title="locale.gettext('Filters')"
+        :title-id="title"
+        :close-label="locale.gettext('Close dialog')"
+        @close="modal?.close()"
+      />
+      <div class="filters sao-dialog-sheet__body">
+        <template
+          v-for="field in fields"
+          :key="field.name"
         >
-          {{ locale.gettext('Related fields') }}
-        </h3>
-        <template v-if="field.name in values">
-          <label
-            :id="title + field.name + '-label'"
-            :for="title + field.name"
-          >{{ field.string }}</label>
-          <span
-            v-if="field.temporal || field.numeric"
-            class="range"
-            role="group"
-            :aria-labelledby="title + field.name + '-label'"
+          <h3
+            v-if="field.name === firstRelation"
+            class="related-heading"
           >
-            <template
-              v-for="bound in bounds"
-              :key="bound"
+            {{ locale.gettext('Related fields') }}
+          </h3>
+          <template v-if="field.name in values">
+            <label
+              :id="title + field.name + '-label'"
+              :for="title + field.name"
+            >{{ field.string }}</label>
+            <span
+              v-if="field.temporal || field.numeric"
+              class="range"
+              :class="{ 'range--temporal': field.temporal }"
+              role="group"
+              :aria-labelledby="title + field.name + '-label'"
             >
-              <span
-                v-if="bound === 'to'"
-                aria-hidden="true"
-              >..</span>
-              <SearchDateInput
-                v-if="field.temporal"
-                :id="title + field.name + (bound === 'from' ? '' : '-to')"
-                v-model="(values[field.name] as FilterRange)[bound]"
-                :label="locale.gettext(bound === 'from' ? 'From' : 'To')"
-                :locale="locale"
-                :type="field.temporal"
-                :date-pattern="datePattern"
-                :locale-date-format="localeDateFormat"
-                :time-pattern="field.format"
-                @change="bound === 'from' && ((values[field.name] as FilterRange).to = $event)"
-              />
-              <input
-                v-else
-                :id="title + field.name + (bound === 'from' ? '' : '-to')"
-                :value="(values[field.name] as FilterRange)[bound]"
-                class="sao-input"
-                type="number"
-                step="any"
-                :aria-label="locale.gettext(bound === 'from' ? 'From' : 'To')"
-                :placeholder="locale.gettext(bound === 'from' ? 'From' : 'To')"
-                @input="setNumericBound($event, field.name, bound)"
-                @change="bound === 'from' && ((values[field.name] as FilterRange).to = (values[field.name] as FilterRange).from)"
+              <template
+                v-for="bound in bounds"
+                :key="bound"
               >
-            </template>
-          </span>
-          <select
-            v-else-if="field.selectionWidget"
-            :id="title + field.name"
-            v-model="values[field.name]"
-            class="sao-input"
-            multiple
-            :size="field.choices.length || 1"
-            @mousedown="toggleChoice($event, field.name)"
-          >
-            <option
-              v-for="choice in field.choices"
-              :key="choice"
-              :value="choice"
+                <span
+                  v-if="bound === 'to'"
+                  class="range-divider"
+                  aria-hidden="true"
+                >..</span>
+                <SearchDateInput
+                  v-if="field.temporal"
+                  :id="title + field.name + (bound === 'from' ? '' : '-to')"
+                  v-model="(values[field.name] as FilterRange)[bound]"
+                  :label="locale.gettext(bound === 'from' ? 'From' : 'To')"
+                  :locale="locale"
+                  :type="field.temporal"
+                  :date-pattern="datePattern"
+                  :locale-date-format="localeDateFormat"
+                  :time-pattern="field.format"
+                  @change="bound === 'from' && ((values[field.name] as FilterRange).to = $event)"
+                />
+                <input
+                  v-else
+                  :id="title + field.name + (bound === 'from' ? '' : '-to')"
+                  :value="(values[field.name] as FilterRange)[bound]"
+                  class="sao-input"
+                  type="number"
+                  step="any"
+                  :aria-label="locale.gettext(bound === 'from' ? 'From' : 'To')"
+                  :placeholder="locale.gettext(bound === 'from' ? 'From' : 'To')"
+                  @input="setNumericBound($event, field.name, bound)"
+                  @change="bound === 'from' && ((values[field.name] as FilterRange).to = (values[field.name] as FilterRange).from)"
+                >
+              </template>
+            </span>
+            <select
+              v-else-if="field.selectionWidget"
+              :id="title + field.name"
+              v-model="values[field.name]"
+              class="sao-input"
+              multiple
+              :size="field.choices.length || 1"
+              @mousedown="toggleChoice($event, field.name)"
             >
-              {{ choice }}
-            </option>
-          </select>
-          <select
-            v-else-if="field.type === 'boolean'"
-            :id="title + field.name"
-            v-model="values[field.name]"
-            class="sao-input"
-          >
-            <option value="" />
-            <option :value="locale.gettext('True')">
-              {{ locale.gettext('True') }}
-            </option>
-            <option :value="locale.gettext('False')">
-              {{ locale.gettext('False') }}
-            </option>
-          </select>
-          <input
-            v-else
-            :id="title + field.name"
-            v-model="values[field.name]"
-            class="sao-input"
-            type="text"
-            dir="auto"
-          >
+              <option
+                v-for="choice in field.choices"
+                :key="choice"
+                :value="choice"
+              >
+                {{ choice }}
+              </option>
+            </select>
+            <select
+              v-else-if="field.type === 'boolean'"
+              :id="title + field.name"
+              v-model="values[field.name]"
+              class="sao-input"
+            >
+              <option value="" />
+              <option :value="locale.gettext('True')">
+                {{ locale.gettext('True') }}
+              </option>
+              <option :value="locale.gettext('False')">
+                {{ locale.gettext('False') }}
+              </option>
+            </select>
+            <input
+              v-else
+              :id="title + field.name"
+              v-model="values[field.name]"
+              class="sao-input"
+              type="text"
+              dir="auto"
+            >
+          </template>
         </template>
-      </template>
-      <div class="actions">
+      </div>
+      <div class="actions sao-dialog-sheet__footer">
         <button
           class="sao-button"
           type="button"
           @click="modal?.close()"
         >
-          {{ locale.gettext('Close') }}
+          <span class="sao-dialog-sheet__desktop">{{ locale.gettext('Close') }}</span>
+          <span class="sao-dialog-sheet__mobile">{{ locale.gettext('Cancel') }}</span>
         </button>
         <button
-          class="sao-button"
+          class="sao-button filter-submit"
           type="submit"
         >
           {{ locale.gettext('Find') }}
@@ -190,8 +199,8 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.sao-dialog {
-  inline-size: min(46rem, calc(100% - 2rem));
+.sao-dialog > .filter-dialog-form {
+  padding: 0;
 }
 
 .filters {
@@ -199,6 +208,7 @@ defineExpose({ open })
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: .75rem;
+  padding: 1rem;
   text-align: start;
 }
 
@@ -218,15 +228,44 @@ defineExpose({ open })
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr);
+.actions {
+  justify-content: end;
+}
+
+@media (min-width: 768px) {
+  .sao-dialog {
+    inline-size: min(46rem, calc(100% - 2rem));
+  }
+
+  .actions {
+    padding: 0 1rem 1rem;
   }
 }
 
-.actions {
-  grid-column: 1 / -1;
-  justify-content: end;
+@media (max-width: 767px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .range--temporal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .range--temporal .range-divider {
+    display: none;
+  }
+
+  .filter-submit:not(:disabled) {
+    border-color: transparent;
+    background: var(--sao-primary);
+    color: #fff;
+  }
+
+  .filter-submit:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--sao-primary) 85%, #000);
+  }
 }
 
 .related-heading {
