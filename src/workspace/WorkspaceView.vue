@@ -281,7 +281,10 @@ watch(current, async tab => {
     :lang="locale.language"
     :dir="locale.direction"
   >
-    <div class="sao-workspace-tabs__bar">
+    <div
+      class="sao-workspace-tabs__bar"
+      :class="{ 'sao-workspace-tabs__bar--single': tabs.length < 2 }"
+    >
       <ul
         class="sao-workspace-tabs__list"
         role="tablist"
@@ -339,8 +342,8 @@ watch(current, async tab => {
         @toggle="positionPicker"
         @keydown="keydownPicker"
       >
-        <summary>
-          {{ locale.gettext('All tabs (%1)', tabs.length) }}
+        <summary :data-count="tabs.length">
+          <span class="sao-workspace-tabs__picker-label">{{ locale.gettext('All tabs (%1)', tabs.length) }}</span>
           <span
             class="sao-chevron-down"
             aria-hidden="true"

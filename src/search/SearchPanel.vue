@@ -350,7 +350,7 @@ onMounted(() => {
     </div>
     <div
       v-if="controller.tabs.length"
-      class="toolbar"
+      class="toolbar search-panel__tabs"
       role="group"
       :aria-label="locale.gettext('Filters')"
     >
@@ -564,5 +564,20 @@ onMounted(() => {
   background: var(--sao-primary-soft);
   color: var(--sao-primary-strong, var(--sao-primary));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sao-primary) 28%, transparent);
+}
+
+@media (max-width: 767px) {
+  .search-panel__tabs {
+    contain: inline-size;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .search-panel__tabs > * {
+    flex-shrink: 0;
+  }
 }
 </style>
