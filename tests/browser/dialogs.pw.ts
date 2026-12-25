@@ -27,6 +27,11 @@ test('modal choice dialogs resolve their choices and restore focus to the opener
   await page.getByRole('button', { name: 'OK' }).click()
   await expect(page.getByTestId('event-log')).toHaveText('ask:ABC')
   await expect(ask).toBeFocused()
+
+  await ask.click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('event-log')).toHaveText('ask:rejected')
+  await expect(ask).toBeFocused()
 })
 
 test('confirmation dialog aligns its message and separates primary from quiet cancel', async ({ page }) => {
@@ -157,6 +162,19 @@ test.describe('mobile dialogs', () => {
     await information.getByRole('button', { name: 'OK' }).tap()
     await expect(result).toHaveText('message:ok')
     await expect(message).toBeFocused()
+
+    for (const name of ['Close dialog', 'Cancel']) {
+      await message.tap()
+      await expect(result).toBeEmpty()
+      await information.getByRole('button', { name }).tap()
+      await expect(result).toHaveText('message:ok')
+      await expect(message).toBeFocused()
+    }
+
+    await message.tap()
+    await expect(result).toBeEmpty()
+    await page.keyboard.press('Escape')
+    await expect(result).toHaveText('message:ok')
   })
 })
 

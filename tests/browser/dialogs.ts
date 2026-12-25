@@ -207,6 +207,7 @@ function openError() {
 }
 
 function openMessage() {
+  writeLog('')
   void dialogs.message('Your records have been updated.\n'.repeat(40)).then(
     value => writeLog(`message:${String(value)}`),
     () => writeLog('message:cancelled'),
