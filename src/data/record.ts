@@ -565,6 +565,10 @@ export class DataRecord implements DataRecordLike {
     return edits
   }
 
+  settleEdits(): Promise<void> {
+    return this.#settleEdits()
+  }
+
   async #settleEdits(edits = this.#collectEdits()): Promise<void> {
     while (edits.length) {
       await Promise.all(edits)

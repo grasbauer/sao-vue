@@ -265,11 +265,10 @@ export class Group implements GroupLike, Iterable<DataRecord> {
   }
 
   recordModified(): void | Promise<void> {
-    if (!this.parent) {
-      for (const screen of this.screens) {
-        screen.recordModified?.()
-      }
-    } else {
+    for (const screen of this.screens) {
+      screen.recordModified?.()
+    }
+    if (this.parent) {
       const parent = this.parent
       parent.modifiedFields[this.childName] = true
       const finish = () => {
