@@ -403,17 +403,19 @@ async function reloadMenu() {
 }
 
 async function initialize() {
+  let menuLoaded = false
   try {
     await Promise.all([
       modelAccess.loadModels().catch(() => []),
       modelHistory.loadHistory().catch(() => []),
       modelName.loadNames().catch(() => ({})),
     ])
-    const menuLoaded = await reloadMenu().then(() => true, () => false)
+    await reloadMenu()
+    menuLoaded = true
     if (!mounted) return
     const restored = await workspacePersistence.restore(workspace, () => mounted)
     const currentPreferences = preferences.value
-    if (mounted && menuLoaded && !restored && currentPreferences) {
+    if (mounted && !restored && currentPreferences) {
       for (const action of startupActionIds(currentPreferences)) {
         await dispatcher.execute(action, {}, {})
       }
@@ -422,8 +424,8 @@ async function initialize() {
     // reloadMenu already reports the failure in the shell.
   } finally {
     if (mounted) {
-      initialized = true
-      if (!loggingOut) workspacePersistence.save(workspace)
+      initialized = menuLoaded
+      if (initialized && !loggingOut) workspacePersistence.save(workspace)
       router?.start(true)
     }
   }
@@ -661,7 +663,7 @@ async function requestLogout() {
   try {
     await initialization
     if (!mounted) return
-    workspacePersistence.save(workspace)
+    if (initialized) workspacePersistence.save(workspace)
     closed = await workspace.closeAll(() => window.confirm(props.locale.gettext('Close all tabs?')))
     if (closed) emit('logout')
   } finally {
