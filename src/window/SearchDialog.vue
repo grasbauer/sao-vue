@@ -8,6 +8,7 @@ import type { DataRecord } from '../data'
 import { applicationError } from './common'
 import type { SearchWindowController } from './search'
 import DialogHeader from './DialogHeader.vue'
+import SaoIcon from '../shell/SaoIcon.vue'
 import './window.css'
 
 const props = withDefaults(defineProps<{
@@ -42,6 +43,13 @@ const selectedRecords = computed(() => records.value.filter(record => selected.v
 const page = computed(() => {
   void revision.value
   return screen.page
+})
+const range = computed(() => {
+  const { ids, offset, count } = page.value
+  if (!ids.length) return props.locale.gettext('0 of 0')
+  const format = new Intl.NumberFormat(props.locale.language)
+  return props.locale.gettext('%1–%2 of %3', format.format(offset + 1),
+    format.format(offset + ids.length), format.format(count))
 })
 
 const unsubscribeScreen = screen.subscribe(() => {
@@ -178,14 +186,6 @@ onBeforeUnmount(() => {
         :escape-label="locale.gettext('Esc')"
       />
       <div class="sao-window-search__toolbar">
-        <button
-          class="sao-button"
-          type="button"
-          :disabled="loading || !page.hasPrevious"
-          @click="void goPage('previous')"
-        >
-          {{ locale.gettext('Previous') }}
-        </button>
         <input
           ref="entry"
           v-model="text"
@@ -197,14 +197,6 @@ onBeforeUnmount(() => {
           :placeholder="locale.gettext('Search records…')"
           :readonly="loading"
         >
-        <button
-          class="sao-button"
-          type="button"
-          :disabled="loading || !page.hasNext"
-          @click="void goPage('next')"
-        >
-          {{ locale.gettext('Next') }}
-        </button>
         <button
           class="sao-button"
           type="button"
@@ -270,6 +262,33 @@ onBeforeUnmount(() => {
           </tr>
         </tbody>
       </table>
+
+      <div
+        v-if="page.hasPrevious || page.hasNext"
+        class="sao-window-search__pager"
+      >
+        <span role="status">{{ range }}</span>
+        <button
+          class="sao-button sao-button--icon"
+          type="button"
+          :disabled="loading || !page.hasPrevious"
+          :title="locale.gettext('Previous')"
+          :aria-label="locale.gettext('Previous')"
+          @click="void goPage('previous')"
+        >
+          <SaoIcon name="tryton-back" />
+        </button>
+        <button
+          class="sao-button sao-button--icon"
+          type="button"
+          :disabled="loading || !page.hasNext"
+          :title="locale.gettext('Next')"
+          :aria-label="locale.gettext('Next')"
+          @click="void goPage('next')"
+        >
+          <SaoIcon name="tryton-forward" />
+        </button>
+      </div>
 
       <div class="sao-dialog-actions">
         <button
