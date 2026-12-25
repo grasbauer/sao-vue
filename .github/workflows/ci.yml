@@ -97,6 +97,7 @@ jobs:
       - run: bash test-rig/fixture/run.sh email
       - run: npx playwright install --with-deps chromium
       - run: bash test-rig/fixture/run.sh production-smoke
+      - run: bash test-rig/fixture/run.sh sales
       - name: Stage fixture evidence
         run: |
           mkdir -p .artifacts/evidence-fixture

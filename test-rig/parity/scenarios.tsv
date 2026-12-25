@@ -863,6 +863,7 @@ fixture/csv	fixture	passed	csv	Tryton fixture csv
 fixture/email	fixture	passed	email	Tryton fixture email
 fixture/smoke	fixture	passed	smoke	Tryton fixture smoke
 fixture/production-smoke	fixture	passed	production-smoke	Tryton fixture production-smoke
+fixture/sales	fixture	passed	sales	Tryton fixture sales
 deployment/artifact	deployment	passed	artifact-report.json	production artifact contents
 deployment/package	deployment	passed	package-report.json	deployment package manifest
 deployment/smoke	deployment	passed	smoke-report.json	production subpath browser smoke

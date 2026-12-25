@@ -3,11 +3,11 @@ set -euo pipefail
 
 rig_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 revision=$(<"$rig_dir/tryton-revision")
-component=${1:?usage: fetch-tryton.sh sao|trytond destination}
-destination=${2:?usage: fetch-tryton.sh sao|trytond destination}
+component=${1:?usage: fetch-tryton.sh sao|trytond|modules destination}
+destination=${2:?usage: fetch-tryton.sh sao|trytond|modules destination}
 
 case "$component" in
-    sao|trytond) ;;
+    sao|trytond|modules) ;;
     *) printf 'Unsupported Tryton component: %s\n' "$component" >&2; exit 1 ;;
 esac
 [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
@@ -24,7 +24,7 @@ trap 'rm -rf -- "$work_dir"' EXIT
 archive="$work_dir/$filename"
 if [[ -n "${TRYTON_ARCHIVE_DIR:-}" && -f "$TRYTON_ARCHIVE_DIR/$filename" ]]; then
     cp -- "$TRYTON_ARCHIVE_DIR/$filename" "$archive"
-elif [[ "${TRYTON_ARCHIVE_SOURCE:-}" != heptapod ]] && command -v gh >/dev/null; then
+elif [[ "$component" != modules && "${TRYTON_ARCHIVE_SOURCE:-}" != heptapod ]] && command -v gh >/dev/null; then
     repo=${TRYTON_ARCHIVE_REPO:-${GITHUB_REPOSITORY:-grasbauer/sao-vue}}
     gh release download "tryton-upstream-$revision" --repo "$repo" --pattern "$filename" --output "$archive"
 else

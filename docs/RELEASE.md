@@ -100,6 +100,7 @@ bash test-rig/fixture/run.sh handshake
 bash test-rig/fixture/run.sh csv
 bash test-rig/fixture/run.sh email
 bash test-rig/fixture/run.sh production-smoke
+bash test-rig/fixture/run.sh sales
 npm run test:matrix:release
 ```
 
