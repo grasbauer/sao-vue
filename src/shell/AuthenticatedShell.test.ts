@@ -225,6 +225,40 @@ describe('AuthenticatedShell workspace persistence', () => {
     reloaded.unmount()
   })
 
+  it('preserves saved tabs when loading the menu temporarily fails', async () => {
+    const saved = JSON.stringify({
+      version: 1,
+      tabs: [listPath, recordPath].map(path => path.slice('#fixture/'.length)),
+      activeIndex: 1,
+    })
+    localStorage.setItem(key, saved)
+    const { session } = shellSession()
+    const call = session.call
+    const request = vi.fn(async (request: RpcRequest) => {
+      if (request.method === 'model.res.user.get_preferences' || request.method.startsWith('model.party.party.')) {
+        throw new RpcError({ kind: 'network' })
+      }
+      return call(request)
+    })
+    session.call = request
+    const wrapper = mountShell(session)
+    try {
+      await vi.waitFor(() => {
+        expect(wrapper.get('.sao-menu [role="alert"]').text()).toBe('The action failed.')
+        expect(window.location.hash).toBe('#fixture')
+      })
+      expect(request).not.toHaveBeenCalledWith(expect.objectContaining({ method: 'model.party.party.fields_view_get' }))
+      expect(wrapper.findAll('[role="tab"]')).toHaveLength(0)
+      expect(localStorage.getItem(key)).toBe(saved)
+
+      await wrapper.findAll('.sao-user-menu [role="menuitem"]').find(button => button.text() === 'Logout')!.trigger('click')
+      await vi.waitFor(() => expect(wrapper.emitted('logout')).toHaveLength(1))
+      expect(localStorage.getItem(key)).toBe(saved)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('keeps the workspace after logout and resumes saving after a cancelled logout', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
     const logout = '.sao-user-menu [role="menuitem"]'
