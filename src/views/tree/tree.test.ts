@@ -731,6 +731,24 @@ describe('tree editable rows, column state and reorder', () => {
 })
 
 describe('tree renderer', () => {
+  it('fades the right edge only while more columns remain off screen', async () => {
+    const { group } = setup()
+    loadRows(group, { 1: { id: 1, name: 'One', amount: 10 } })
+    const view = treeView('<tree><field name="name"/><field name="amount"/></tree>')
+    const wrapper = mount(TreeViewRenderer, { props: { view, screen: makeScreen(group) } })
+    await flushPromises()
+    const scroll = wrapper.get('.treeview')
+    expect(scroll.classes()).not.toContain('tree-more-columns')
+
+    Object.defineProperties(scroll.element, { scrollWidth: { value: 600 }, clientWidth: { value: 390 } })
+    for (const [scrollLeft, more] of [[0, true], [210, false], [-100, true], [-210, false]] as const) {
+      scroll.element.scrollLeft = scrollLeft
+      await scroll.trigger('scroll')
+      expect(scroll.classes().includes('tree-more-columns')).toBe(more)
+    }
+    wrapper.unmount()
+  })
+
   it('places the column menu before selection in a flat tree', async () => {
     const { group } = setup()
     loadRows(group, { 1: { id: 1, name: 'One', amount: 10 } })

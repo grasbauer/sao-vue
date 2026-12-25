@@ -1,6 +1,7 @@
 <script setup lang="ts">
+/* global HTMLElement */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { computed, onBeforeUnmount, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
 import SearchPanel from '../search/SearchPanel.vue'
@@ -40,10 +41,20 @@ const unsubscribe = (screen.value as { subscribe?(listener: () => void): () => v
 onBeforeUnmount(() => unsubscribe?.())
 
 const treeController = computed(() => controller.value instanceof TreeViewController ? controller.value : undefined)
+
+const root = ref<HTMLElement>()
+// The tab panel scrolls for every view, so a new view would inherit the offset of the previous one.
+watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
+  const panel = root.value?.closest('[role="tabpanel"]')
+  if (panel) panel.scrollTop = panel.scrollLeft = 0
+}, { flush: 'post' })
 </script>
 
 <template>
-  <div class="sao-screen-tab">
+  <div
+    ref="root"
+    class="sao-screen-tab"
+  >
     <SearchPanel
       v-if="searchable"
       :controller="screen"
@@ -130,6 +141,12 @@ const treeController = computed(() => controller.value instanceof TreeViewContro
 
 .sao-screen-tab > :deep(.tree-container > .treeview > table.tree :is(th, td):last-child) {
   padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
+}
+
+@media (max-width: 767px) {
+  .sao-screen-tab > :deep(.tree-container > .treeview > table.tree .tree-utility:first-child) {
+    padding-inline-start: 0;
+  }
 }
 
 .sao-screen-tab > :deep(.tree-container > .tree-controls) {

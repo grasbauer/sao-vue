@@ -44,3 +44,33 @@ it('uses inline List editing for new records', async () => {
   await wrapper.get('td.edited input').trigger('keydown', { key: 'Escape' })
   await flushPromises()
 })
+
+it('scrolls the tab panel back to the origin when the view changes', async () => {
+  const model = new Model('fixture.tree.scroll', { context: {}, call: vi.fn() })
+  const field = { name: { name: 'name', type: 'char' as const, string: 'Name' } }
+  const screen = new ScreenController(new Group(model), {
+    mode: ['form', 'tree'],
+    viewsPreload: {
+      form: { type: 'form', view_id: 2, arch: '<form><field name="name"/></form>', fields: field },
+      tree: { type: 'tree', view_id: 1, arch: '<tree><field name="name"/></tree>', fields: field },
+    },
+    createView: (view, screen) => view.type === 'tree' ? new TreeViewController(view, screen) : {},
+  })
+  await screen.switchView()
+  const panel = document.body.appendChild(document.createElement('div'))
+  panel.setAttribute('role', 'tabpanel')
+  const tab = new FormWorkspaceTab(screen, { model: model.name })
+  mount(ScreenTabPanel, {
+    attachTo: panel.appendChild(document.createElement('div')),
+    props: { tab },
+    global: { stubs: { SearchPanel: true, SaoForm: true } },
+  })
+  await flushPromises()
+  panel.scrollTop = 430
+  panel.scrollLeft = 120
+  await screen.switchView()
+  await flushPromises()
+  expect(screen.currentView?.type).toBe('tree')
+  expect([panel.scrollTop, panel.scrollLeft]).toEqual([0, 0])
+  panel.remove()
+})
