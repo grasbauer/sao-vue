@@ -860,6 +860,17 @@ describe('to-many form widgets', () => {
       const description = dialog.get('input[name="description"]').element as HTMLInputElement
       expect(description.value).toBe('Paper A4')
 
+      const addAndNew = dialog.findAll('button').find(button => button.text() === 'Add and New')
+      expect(addAndNew).toBeDefined()
+      await addAndNew!.trigger('click')
+      await settle()
+
+      const secondProductHost = dialog.get('[data-field-name="product"]')
+      expect(secondProductHost.classes()).not.toContain('readonly')
+      const secondInput = secondProductHost.get('input[name="product"]')
+      expect((secondInput.element as HTMLInputElement).readOnly).toBe(false)
+      expect(secondProductHost.find('.icon-secondary button[aria-label="Search a record"]').exists()).toBe(true)
+
       wrapper.unmount()
     } finally {
       vi.useRealTimers()
