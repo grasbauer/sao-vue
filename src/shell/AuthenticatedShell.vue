@@ -15,6 +15,8 @@ import WizardManagerHost from '../wizards/WizardManagerHost.vue'
 import type { WizardReloadScreen } from '../wizards'
 import { exportPredefinedCsv } from '../features/csv/controller'
 import type { CsvToolbarExport } from '../features/csv/controller'
+import CsvDialogHost from '../features/csv/CsvDialogHost.vue'
+import { CsvDialogs, workspaceCsvPorts } from '../features/csv/dialogs'
 import EmailDialogHost from '../features/email/EmailDialogHost.vue'
 import { EmailDialogs, workspaceEmailPorts } from '../features/email/dialogs'
 import { english } from '../i18n/locale'
@@ -102,6 +104,15 @@ const emailDialogs = new EmailDialogs({
   locale: props.locale,
   error: async error => { await dialogs.error(error) },
 })
+const csvDialogs = new CsvDialogs({
+  locale: props.locale,
+  warning: async (message, title) => { await dialogs.warning(message, title) },
+  message: async message => { await dialogs.message(message) },
+  ask: async (question, name) => await dialogs.ask(question, name),
+  confirm: async message => await dialogPorts.confirm?.(message) ?? false,
+})
+const csvWorkspaceCommand = workspaceCsvPorts(csvDialogs).command
+const emailWorkspaceCommand = workspaceEmailPorts(emailDialogs, selectEmailTemplate).command
 const icons = new IconFactory(props.session)
 const modelAccess = new ModelAccess(props.session)
 const modelHistory = new ModelHistory(props.session)
@@ -219,7 +230,10 @@ workspace = new Workspace(async attributes => {
       },
       ports: {
         ...dialogPorts,
-        ...workspaceEmailPorts(emailDialogs, selectEmailTemplate),
+        command: async (id, tab) => {
+          await csvWorkspaceCommand?.(id, tab)
+          await emailWorkspaceCommand?.(id, tab)
+        },
         modelAccess,
         locale: props.locale,
         openAttachments,
@@ -892,6 +906,11 @@ onBeforeUnmount(() => {
 
     <EmailDialogHost
       :dialogs="emailDialogs"
+      :locale="locale"
+    />
+
+    <CsvDialogHost
+      :dialogs="csvDialogs"
       :locale="locale"
     />
 

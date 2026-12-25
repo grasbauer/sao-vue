@@ -44,6 +44,7 @@ export class ModelAccess implements ModelAccessProvider {
   readonly batchSize: number
   #models: string[] = []
   #access = new Map<string, ModelAccessRights>()
+  #loadingModels: Promise<readonly string[]> | null = null
 
   constructor(private readonly transport: RpcTransport, batchSize = 100) {
     this.batchSize = batchSize
@@ -67,19 +68,30 @@ export class ModelAccess implements ModelAccessProvider {
   }
 
   async loadModels(refresh = false): Promise<readonly string[]> {
-    if (!refresh) {
+    if (this.#loadingModels) return this.#loadingModels
+    // Access is preloaded asynchronously in this port, so refreshing the model
+    // list must not drop rights already used by open screens.
+    if (refresh) {
       this.#access.clear()
     }
+    const loading = (async () => {
+      try {
+        const result = await this.transport.call({
+          method: 'model.ir.model.list_models',
+          params: [],
+        })
+        this.#models = toStringArray(result)
+      } catch {
+        // Matches Sao.common.ModelAccess.load_models: swallow RPC failure and keep previous list.
+      }
+      return this.#models
+    })()
+    this.#loadingModels = loading
     try {
-      const result = await this.transport.call({
-        method: 'model.ir.model.list_models',
-        params: [],
-      })
-      this.#models = toStringArray(result)
-    } catch {
-      // Matches Sao.common.ModelAccess.load_models: swallow RPC failure and keep previous list.
+      return await loading
+    } finally {
+      if (this.#loadingModels === loading) this.#loadingModels = null
     }
-    return this.#models
   }
 
   async load(model: string): Promise<ModelAccessRights> {
