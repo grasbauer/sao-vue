@@ -542,4 +542,43 @@ describe('relational form widgets', () => {
 
     wrapper.unmount()
   })
+
+  test('completion selection keeps the chosen record when focusout fires during async on_change', async () => {
+    vi.useFakeTimers()
+    let resolveOnChange!: (value: RpcObject) => void
+    const onChangeCalls: RpcValue[] = []
+    const { handler } = relationRpc({
+      'model.test.doc.on_change_party': params => {
+        onChangeCalls.push(params[0])
+        return new Promise(resolve => {
+          resolveOnChange = resolve
+        })
+      },
+    })
+    const setup = await createRecordSetup(
+      { party: partyField({ on_change: ['party'] }) },
+      { party: null, 'party.': { rec_name: '' } },
+      { rpc: handler },
+    )
+    const { wrapper } = await mountRelationalForm('<form><field name="party"/></form>', setup)
+    const input = wrapper.get('input[name="party"]')
+    ;(input.element as HTMLInputElement).value = 'Al'
+    await input.trigger('input')
+    vi.advanceTimersByTime(300)
+    await flushPromises()
+    await nextTick()
+
+    const option = wrapper.get('.dropdown-completion li.completion a')
+    await option.trigger('click')
+    await wrapper.get('.form-relational').trigger('focusout', { relatedTarget: null })
+    resolveOnChange({})
+    await flushPromises()
+    await nextTick()
+
+    expect(setup.record.values.party).toBe(7)
+    expect((input.element as HTMLInputElement).value).toBe('Alpha')
+    expect(onChangeCalls).toHaveLength(1)
+    expect((onChangeCalls[0] as RpcObject).party).toBe(7)
+    wrapper.unmount()
+  })
 })
