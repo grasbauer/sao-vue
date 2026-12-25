@@ -295,6 +295,7 @@
 .sao-form .form-separator label {
   display: block;
   margin-top: 10px;
+  padding-inline: 0;
 }
 
 .sao-form .form-separator hr {

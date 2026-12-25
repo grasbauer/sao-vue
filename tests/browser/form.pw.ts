@@ -110,6 +110,23 @@ test('stacked totals align currency suffixes flush with their captions', async (
   await checkAlignment()
 })
 
+test('separator headings are flush with field labels', async ({ page }) => {
+  await page.goto('/tests/browser/form.html?sale-totals=1')
+
+  const root = page.locator('.sao-form > .form-container')
+  const textLeft = (locator: typeof root) => locator.evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return range.getBoundingClientRect().left
+  })
+  for (const width of [1280, 640]) {
+    await page.setViewportSize({ width, height: 800 })
+    const heading = await textLeft(root.getByText('Sale #42', { exact: true }))
+    const label = await textLeft(root.getByText('Status', { exact: true }))
+    expect(Math.abs(heading - label)).toBeLessThanOrEqual(1)
+  }
+})
+
 test('relate links are borderless while action buttons keep their border', async ({ page }) => {
   await page.goto('/tests/browser/form.html')
   await page.addScriptTag({ type: 'module', content: "import '/src/shell/theme.css'" })

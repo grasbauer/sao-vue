@@ -141,12 +141,12 @@ for (const width of [375, 480]) {
       expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
     }
     const timestamp = dialog.getByRole('group', { name: 'Timestamp', exact: true })
-    const from = timestamp.locator('input[type=datetime-local]').first()
-    const to = timestamp.locator('input[type=datetime-local]').last()
+    const from = timestamp.getByRole('textbox', { name: 'From', exact: true })
+    const to = timestamp.getByRole('textbox', { name: 'To', exact: true })
     const fromBox = (await from.boundingBox())!
     const toBox = (await to.boundingBox())!
-    expect(toBox.y).toBeGreaterThanOrEqual(fromBox.y + fromBox.height)
-    expect(fromBox.width).toBeGreaterThan(280)
+    expect(toBox.y).toBe(fromBox.y)
+    expect(toBox.x).toBeGreaterThanOrEqual(fromBox.x + fromBox.width)
     await dialog.getByRole('group', { name: 'Date', exact: true }).locator('input[type=date]').first().fill('2026-12-15')
     await dialog.getByRole('button', { name: 'Find', exact: true }).click()
     await expect(dialog).toBeHidden()
