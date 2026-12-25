@@ -300,7 +300,7 @@ export class GraphController implements ScreenView {
     if (this.view.chart === 'pie') {
       const labels = data.columns[0].slice(1)
       const series = data.columns.at(-1)?.slice(1) ?? []
-      columns = labels.map((label, index) => [index, series[index] ?? null])
+      columns = labels.map((_label, index) => [index, series[index] ?? null])
       names = Object.fromEntries(labels.map((label, index) => [index, this.pieLabel(label)]))
       dataConfig.columns = columns as PrimitiveArray[]
       dataConfig.names = names as Record<string, string>

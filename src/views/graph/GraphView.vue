@@ -19,7 +19,6 @@ const props = withDefaults(defineProps<{
   locale?: Locale
 }>(), { controller: undefined, locale: () => english })
 
-const rootRef = useTemplateRef('rootRef')
 const chartRef = useTemplateRef('chartRef')
 const error = shallowRef<Error | null>(null)
 const activeController = props.controller ?? new GraphController(
@@ -80,7 +79,6 @@ defineExpose({
 
 <template>
   <div
-    ref="rootRef"
     class="graph sao-graph"
     :style="dimensions"
   >

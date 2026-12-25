@@ -117,11 +117,3 @@ export async function uploadAttachments(
   })
   return Array.isArray(ids) ? ids.filter((id): id is number => typeof id === 'number') : []
 }
-
-export async function deleteAttachment(record: ResourceRecord, id: number): Promise<void> {
-  await record.model.session.call({
-    method: 'model.ir.attachment.delete',
-    params: [[id]],
-    context: record.getContext(),
-  })
-}

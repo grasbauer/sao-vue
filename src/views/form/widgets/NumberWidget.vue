@@ -29,7 +29,6 @@ interface NumberInputElement {
   checkValidity(): boolean
 }
 
-const formattedInput = ref<NumberInputElement | null>(null)
 const numberInput = ref<NumberInputElement | null>(null)
 const editing = ref(false)
 
@@ -189,7 +188,6 @@ defineExpose({ commit, modified })
       <input
         v-show="!editing"
         :id="controlId"
-        ref="formattedInput"
         v-model="formattedDraft.value"
         type="text"
         class="form-control input-sm mousetrap sao-input form-number__text"

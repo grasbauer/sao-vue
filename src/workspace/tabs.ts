@@ -302,9 +302,6 @@ export class Workspace {
   nextTab(): void { this.move(1) }
 }
 
-export interface WorkspaceScreenViewLike {
-  readonly type?: ViewType
-}
 
 export interface WorkspaceRecordLike {
   readonly id: number
@@ -371,7 +368,7 @@ export interface WorkspaceScreenLike {
 export type ModifiedChoice = 'save' | 'discard' | 'cancel'
 export type ModifiedResult = 'clean' | 'saved' | 'discarded' | 'discarded-new'
 
-export class WorkspaceCommandError extends Error {}
+class WorkspaceCommandError extends Error {}
 
 export interface FormTabPorts {
   readonly modelAccess?: ModelAccessProvider

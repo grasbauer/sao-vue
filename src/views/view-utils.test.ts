@@ -1,41 +1,11 @@
 // @vitest-environment jsdom
 
-import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import { expect, test } from 'vitest'
-import {
-  ViewHost, idPathToPath, parseView, resolveWidget, viewIdsFor,
-} from './index'
-import type { ViewRendererProps, ViewRendererRegistry, WidgetRendererRegistry } from './index'
-
-test('the host dispatches to the registered renderer, forwarding the active view and screen', async () => {
-  const tree = ({ view, screen }: ViewRendererProps<'tree'>) =>
-    h('div', `Tree ${view.id}: ${screen.records.length}`)
-  const form = ({ view, screen }: ViewRendererProps<'form'>) =>
-    h('div', `Form ${view.id}: ${screen.readonly}`)
-  const renderers = { tree, form } satisfies ViewRendererRegistry
-  const screen = { readonly: true, records: [], currentRecord: null }
-  const wrapper = mount(ViewHost, {
-    props: { view: null, renderers, screen },
-    slots: { unregistered: ({ view }) => `No renderer for ${view.type}` },
-  })
-  expect(wrapper.text()).toBe('')
-
-  await wrapper.setProps({ view: parseView({ type: 'tree', view_id: 3, arch: '<tree/>' }) })
-  expect(wrapper.text()).toBe('Tree 3: 0')
-  const firstTree = wrapper.get('div').element
-
-  await wrapper.setProps({ view: parseView({ type: 'tree', view_id: 4, arch: '<tree/>' }) })
-  expect(wrapper.text()).toBe('Tree 4: 0')
-  expect(wrapper.get('div').element).not.toBe(firstTree)
-
-  await wrapper.setProps({ view: parseView({ type: 'form', view_id: 4, arch: '<form/>' }) })
-  expect(wrapper.text()).toBe('Form 4: true')
-
-  await wrapper.setProps({ view: parseView({ type: 'list-form', view_id: 4, arch: '<form/>' }) })
-  expect(wrapper.text()).toBe('No renderer for list-form')
-  wrapper.unmount()
-})
+import { idPathToPath, viewIdsFor } from './navigation'
+import { parseView } from './parser'
+import { resolveWidget } from './registry'
+import type { WidgetRendererRegistry } from './registry'
 
 test('widget lookup preserves scoped Tryton aliases and supports explicit overrides', () => {
   const base = () => h('div')

@@ -6,8 +6,9 @@ import { Group, Model } from '../data'
 import type { Domain } from '../domain'
 import type { RpcValue } from '../protocol/codec'
 import type { RpcRequest } from '../protocol/transport'
-import { ScreenController } from './index'
-import type { ScreenOptions, ScreenView, ScreenViewState } from './index'
+import { ScreenController } from './controller'
+import type { ScreenOptions } from './controller'
+import type { ScreenView, ScreenViewState } from './view'
 
 const tree = {
   type: 'tree', view_id: 17, arch: '<tree editable="1" on_write="changed"><field name="name"/></tree>',
