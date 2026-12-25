@@ -181,6 +181,7 @@ function selectAction(
   title: string,
   values: Readonly<Record<string, ActionValue>>,
 ): Promise<ActionValue | undefined> {
+  shell.value?.closeMenu()
   return new Promise(resolve => {
     actionChoice.value = { title, values, resolve }
   })

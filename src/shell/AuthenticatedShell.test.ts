@@ -65,7 +65,7 @@ function shellSession(
         if (Object.keys(keywordActions).length) {
           const target = Array.isArray(request.params?.[1]) ? request.params[1][1] : null
           const action = typeof target === 'number' ? keywordActions[target] : undefined
-          return action ? [action] : []
+          return action ? [action].flat() : []
         }
         return [{
           id: 20,
@@ -317,6 +317,26 @@ describe('AuthenticatedShell sidebar', () => {
     await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
     await wrapper.get(selector).trigger('click')
     expect(openBranches()).toEqual(open)
+    wrapper.unmount()
+  })
+
+  it('closes the compact drawer so the action picker is usable', async () => {
+    mockMatchMedia(true)
+    const action = { id: 20, type: 'ir.action.act_window', name: 'Dashboard' }
+    const { session } = shellSession(
+      [{ id: 3, name: 'Reports', icon: null, favorite: false, childs: [] }],
+      [],
+      { 3: [action, { ...action, id: 21, name: 'Summary' }] },
+    )
+    const wrapper = mountShell(session)
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__label').exists()).toBe(true))
+    await wrapper.get('.sao-navbar__menu').trigger('click')
+    await wrapper.get('.sao-menu-tree__label').trigger('click')
+
+    await vi.waitFor(() => expect(wrapper.find('.sao-action-choice').exists()).toBe(true))
+    expect(wrapper.get('.sao-layout').attributes('data-menu-open')).toBe('false')
+    await wrapper.get('.sao-action-choice__panel button:last-of-type').trigger('click')
+    expect(wrapper.find('.sao-action-choice').exists()).toBe(false)
     wrapper.unmount()
   })
 
