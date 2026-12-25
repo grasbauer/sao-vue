@@ -58,10 +58,12 @@ function refreshPluginEntries() {
 const state = shallowRef(props.tab.state)
 const nameLong = shallowRef(props.tab.nameLong)
 const nameShort = shallowRef(props.tab.nameShort)
+const modified = shallowRef(props.tab.modified)
 const unsubscribe = props.tab.subscribe(() => {
   state.value = props.tab.state
   nameLong.value = props.tab.nameLong
   nameShort.value = props.tab.nameShort
+  modified.value = props.tab.modified
   refreshPluginEntries()
 })
 onBeforeUnmount(unsubscribe)
@@ -295,6 +297,10 @@ function toolbarItem(id: WorkspaceCommandId, label: string, icon: string, dropdo
 
 const viewModes = computed(() => state.value.views ?? [])
 
+const listReturn = computed(() => viewModes.value.some(mode => mode.type === 'form' && mode.active)
+  ? viewModes.value.find(mode => mode.type === 'tree' && !mode.disabled)
+  : undefined)
+
 const quickGroups = computed(() => {
   const gettext = (message: string) => props.locale.gettext(message)
   const available = [
@@ -383,6 +389,35 @@ async function copyLink() {
     role="toolbar"
     :aria-label="nameShort"
   >
+    <button
+      v-if="listReturn"
+      class="sao-record-toolbar__button sao-record-toolbar__mobile-back"
+      type="button"
+      :title="viewLabel(listReturn.type)"
+      :aria-label="viewLabel(listReturn.type)"
+      @click="void showView(listReturn.type)"
+    >
+      <SaoIcon name="tryton-back" />
+    </button>
+    <span
+      class="sao-record-toolbar__mobile-title"
+      aria-hidden="true"
+    >
+      <span class="sao-record-toolbar__title">{{ nameShort }}</span>
+      <span
+        v-if="modified"
+        class="sao-workspace-tabs__modified"
+        :title="locale.gettext('Unsaved changes')"
+      >*</span>
+    </span>
+    <button
+      v-if="modified && enabled('save')"
+      class="sao-record-toolbar__button sao-record-toolbar__button--primary sao-record-toolbar__mobile-save"
+      type="button"
+      @click="emit('command', 'save', tab)"
+    >
+      {{ locale.gettext('Save') }}
+    </button>
     <details
       ref="titleMenu"
       class="sao-record-toolbar__title-menu"
@@ -396,6 +431,10 @@ async function copyLink() {
           class="sao-chevron-down"
           aria-hidden="true"
         />
+        <span
+          class="sao-record-toolbar__more"
+          aria-hidden="true"
+        >⋯</span>
       </summary>
       <ul role="menu">
         <template
