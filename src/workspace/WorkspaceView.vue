@@ -311,8 +311,7 @@ watch(current, async tab => {
             @click="activate(tab)"
             @keydown="keydownTab($event, index)"
           >
-            <span class="sao-workspace-tabs__name sao-workspace-tabs__name--long">{{ tab.nameLong }}</span>
-            <span class="sao-workspace-tabs__name sao-workspace-tabs__name--short">{{ tab.nameShort }}</span>
+            <span class="sao-workspace-tabs__name">{{ tab.nameShort.trim() }}</span>
             <span
               v-if="modified.has(tab.id)"
               class="sao-workspace-tabs__modified"

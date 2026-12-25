@@ -36,11 +36,15 @@ function setup(names = ['Parties', 'Products', 'Orders']) {
 
 describe('workspace view', () => {
   it('renders tabs and panels with ARIA wiring and activates clicks', async () => {
-    const { workspace, tabs, wrapper } = setup()
+    const { workspace, tabs, wrapper } = setup(['Parties', 'Products', 'Invoices / Customer Invoices'])
     const buttons = wrapper.findAll('[role="tab"]')
     expect(buttons).toHaveLength(3)
+    expect(buttons[2].text()).toBe('Customer Invoices')
+    expect(buttons[2].attributes('title')).toBe('Module / Invoices / Customer Invoices')
     expect(buttons[2].attributes('aria-selected')).toBe('true')
     expect(wrapper.get(`#${tabs[2].id}-panel`).isVisible()).toBe(true)
+    expect(wrapper.get(`#${tabs[2].id}-panel .sao-record-toolbar__title--long`).text())
+      .toBe('Module / Invoices / Customer Invoices')
     expect(wrapper.get(`#${tabs[0].id}-panel`).attributes('style')).toContain('display: none')
 
     await buttons[0].trigger('mousedown', { button: 0 })
@@ -61,6 +65,14 @@ describe('workspace view', () => {
     await flushPromises()
     expect(wrapper.findAll('[role="tab"]')).toHaveLength(1)
     expect(wrapper.get('[role="tab"]').attributes('aria-controls')).toBe(`${tab.id}-panel`)
+
+    const single = new WorkspaceTab()
+    single.setName('  Standalone  ')
+    workspace.add(single)
+    await flushPromises()
+    const button = wrapper.get(`#${single.id}-tab`)
+    expect(button.get('.sao-workspace-tabs__name').element.textContent).toBe('Standalone')
+    expect(button.attributes('title')).toBe('  Standalone  ')
   })
 
   it('closes tabs from the close button and middle click', async () => {
