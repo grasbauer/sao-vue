@@ -165,27 +165,9 @@ function activateAll() {
             </span>
           </button>
         </li>
-        <li
-          v-if="kind === 'combined' && notifications?.length"
-          class="notification-item notification-action"
-          role="presentation"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            :aria-label="locale.gettext('All Notifications...')"
-            :title="locale.gettext('All Notifications...')"
-            @click="activateAll"
-          >
-            <span
-              class="notification-caret"
-              aria-hidden="true"
-            />
-          </button>
-        </li>
       </template>
       <li
-        v-if="kind === 'notifications'"
+        v-if="kind !== 'account'"
         role="presentation"
       >
         <button
@@ -409,21 +391,5 @@ function activateAll() {
 
 .notification-unread {
   background: var(--sao-selection, #eaf2ff);
-}
-
-.notification-action {
-  margin: 0.3rem 0;
-}
-
-.notification-action button {
-  background: var(--sao-menu-hover, #e9ecef);
-  justify-content: center;
-}
-
-.notification-caret {
-  border-block-end: 0.3rem solid transparent;
-  border-block-start: 0.3rem solid transparent;
-  border-inline-end: 0.3rem solid currentcolor;
-  display: inline-block;
 }
 </style>

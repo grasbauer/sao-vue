@@ -379,6 +379,7 @@ describe('AuthenticatedShell phone header', () => {
     menu.open = true
     menu.dispatchEvent(new Event('toggle'))
     await vi.waitFor(() => expect(wrapper.get('.sao-user-menu').text()).toContain('No notifications at this time'))
+    expect(wrapper.get('.sao-user-menu').text()).toContain('All Notifications...')
     wrapper.unmount()
   })
 })
