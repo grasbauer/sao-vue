@@ -1,0 +1,254 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+.chat,
+.chat * {
+  box-sizing: border-box;
+}
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 200px;
+  block-size: 100%;
+  padding: 0 0.375rem 1.25rem;
+  border-block-end: 1px solid var(--sao-border);
+}
+
+.chat .btn-toolbar {
+  display: flex;
+  gap: 0.375rem;
+  margin-block: 0.625rem;
+}
+
+.chat .input-group {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.chat .form-control {
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.25rem;
+  background: var(--sao-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.chat .btn {
+  min-block-size: 2rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.25rem;
+  background: var(--sao-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat .btn:hover:not(:disabled) {
+  background: var(--sao-menu-surface);
+}
+
+.chat .btn:disabled,
+.chat .form-control:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.chat .dropdown-toggle.active {
+  background: var(--sao-primary);
+  color: #fff;
+}
+
+.chat .dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  display: block;
+  min-inline-size: 100%;
+  max-block-size: 60vh;
+  padding: 0.25rem;
+  margin: 0;
+  overflow-y: auto;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.25rem;
+  background: var(--sao-surface);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 20%);
+  list-style: none;
+}
+
+.chat .dropdown-menu-right {
+  inset-inline: auto 0;
+  inline-size: 20rem;
+}
+
+.chat .btn-group {
+  position: relative;
+}
+
+.chat .completion a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chat .completion a:focus,
+.chat .completion a:hover {
+  border-radius: 0.25rem;
+  background: var(--sao-menu-surface);
+}
+
+.chat .img-circle {
+  border-radius: 50%;
+}
+
+.chat .chat-subscribe-action {
+  inline-size: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chat .text-primary {
+  color: var(--sao-primary);
+}
+
+.chat .text-danger {
+  color: var(--sao-danger, #c00);
+}
+
+.chat .text-uppercase {
+  text-transform: uppercase;
+}
+
+.chat .divider {
+  block-size: 1px;
+  margin-block: 0.25rem;
+  background: var(--sao-border);
+}
+
+.chat .chat-follower {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.25rem;
+}
+
+.chat .chat-follower span {
+  flex: 1;
+}
+
+.chat .btn-link {
+  padding-inline: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--sao-primary);
+}
+
+.chat .chat-messages-outer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.chat .chat-messages {
+  max-block-size: 100%;
+  overflow-y: auto;
+}
+
+.chat .chat-message {
+  margin-block-start: 0.375rem;
+}
+
+.chat .media {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat .media-body {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.5rem;
+  background: var(--sao-menu-surface);
+}
+
+.chat .media-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+.chat .text-muted {
+  color: var(--sao-muted, #777);
+}
+
+.chat .pull-right {
+  margin-inline-start: auto;
+}
+
+.chat .system-message {
+  align-items: center;
+  justify-content: center;
+  padding: 0 2ex;
+  color: var(--sao-muted, #777);
+  font-size: small;
+  text-align: center;
+}
+
+.chat .chat-content {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.chat .chat-content-internal {
+  color: var(--sao-muted, #777);
+}
+
+.chat hr {
+  inline-size: 100%;
+  margin-block: 0.375rem;
+  border: 0;
+  border-block-start: 1px dotted var(--sao-border);
+}
+
+.chat form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.chat textarea {
+  min-block-size: 60px;
+  resize: vertical;
+}
+
+.chat .checkbox {
+  margin-block-end: 0.625rem;
+}
+
+.chat .checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.chat .btn-block {
+  inline-size: 100%;
+}

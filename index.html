@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. -->
+<html style="overflow: auto;" lang="en" theme="default">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="%BASE_URL%images/tryton-icon.png">
+    <title>Tryton</title>
+    <script type="text/javascript">
+      window.Sao = window.Sao || {};
+      window.Sao.Plugins = window.Sao.Plugins || [];
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <strong>Sorry sao does not work without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="text/javascript" defer src="%BASE_URL%custom.js" data-sao-custom-script></script>
+    <link rel="stylesheet" type="text/css" href="%BASE_URL%custom.css" media="screen" data-sao-custom-style>
+    <script type="text/javascript">
+      if (navigator.userAgent.indexOf('iPhone') > -1) {
+        const viewport = document.querySelector('[name=viewport]');
+        viewport.setAttribute('content', [viewport.getAttribute('content'), 'maximum-scale=1'].join(', '));
+      }
+    </script>
+  </body>
+</html>

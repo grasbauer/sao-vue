@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "VITE_TRYTON_SERIES=8.2 VITE_TRYTON_BUS_URL=/ npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/tryton.mjs": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/rpc", "destination": "/api/tryton?path=rpc/" },
+    { "source": "/avatar/:path*", "destination": "/api/tryton?path=avatar/:path*" },
+    { "source": "/rpc/", "destination": "/api/tryton?path=rpc/" },
+    { "source": "/demo8.2/rpc", "destination": "/api/tryton?path=demo8.2/rpc/" },
+    { "source": "/demo8.2/rpc/", "destination": "/api/tryton?path=demo8.2/rpc/" },
+    { "source": "/rpc/:path*", "destination": "/api/tryton?path=rpc/:path*" },
+    { "source": "/demo8.2/:path*", "destination": "/api/tryton?path=demo8.2/:path*" }
+  ]
+}

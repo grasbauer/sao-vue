@@ -1,0 +1,4 @@
+# Replace the hostname, then load this block in the host's existing Caddy.
+tryton-proxy.example.org {
+    reverse_proxy 127.0.0.1:8787
+}

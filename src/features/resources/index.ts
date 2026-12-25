@@ -1,0 +1,10 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+export * from './attachments'
+export * from './counts'
+export * from './logs'
+export * from './preferences'
+export * from './revision'
+export * from './windows'
+export { default as PreferencesDialog } from './PreferencesDialog.vue'
+export { default as RecordLogDialog } from './RecordLogDialog.vue'
+export { default as RevisionDialog } from './RevisionDialog.vue'

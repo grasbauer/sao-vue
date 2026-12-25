@@ -1,0 +1,159 @@
+name: CI
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit:report
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: bash test-rig/deployment/run.sh
+      - run: npm run test:browser
+      - name: Stage verify evidence
+        run: |
+          mkdir -p .artifacts/evidence-verify
+          cp .artifacts/unit/vitest-results.json .artifacts/evidence-verify/
+          cp .artifacts/parity/playwright-results.json .artifacts/evidence-verify/
+          cp .artifacts/deployment/artifact-report.json .artifacts/evidence-verify/
+          cp .artifacts/deployment/package-report.json .artifacts/evidence-verify/
+          cp .artifacts/deployment/smoke-report.json .artifacts/evidence-verify/
+          cp .artifacts/deployment/browser-smoke.png .artifacts/evidence-verify/
+          cp .artifacts/deployment/sao-vue-dist.tar.gz .artifacts/evidence-verify/
+          tar -cf .artifacts/verify-evidence.tar -C .artifacts/evidence-verify .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify-evidence
+          path: .artifacts/verify-evidence.tar
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: verify-browser-failures
+          path: test-results
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: test-rig/oracle/package-lock.json
+      - run: bash test-rig/oracle/run.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Stage oracle evidence
+        run: |
+          mkdir -p .artifacts/evidence-oracle
+          cp .artifacts/oracle/report.json .artifacts/evidence-oracle/
+          tar -cf .artifacts/oracle-evidence.tar -C .artifacts/evidence-oracle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oracle-evidence
+          path: .artifacts/oracle-evidence.tar
+          include-hidden-files: true
+          if-no-files-found: error
+
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: test-rig/fixture/requirements.lock
+      - run: bash test-rig/fixture/run.sh setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: bash test-rig/fixture/run.sh smoke
+      - run: npm ci
+      - run: bash test-rig/fixture/run.sh handshake
+      - run: bash test-rig/fixture/run.sh csv
+      - run: bash test-rig/fixture/run.sh email
+      - run: npx playwright install --with-deps chromium
+      - run: bash test-rig/fixture/run.sh production-smoke
+      - name: Stage fixture evidence
+        run: |
+          mkdir -p .artifacts/evidence-fixture
+          cp .artifacts/fixture/report.json .artifacts/evidence-fixture/
+          cp .artifacts/fixture/production-smoke-report.json .artifacts/evidence-fixture/
+          cp .artifacts/fixture/seed-manifest.json .artifacts/evidence-fixture/
+          tar -cf .artifacts/fixture-evidence.tar -C .artifacts/evidence-fixture .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixture-evidence
+          path: .artifacts/fixture-evidence.tar
+          include-hidden-files: true
+          if-no-files-found: error
+
+  parity-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [verify, oracle, fixture]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verify-evidence
+          path: .artifacts/download-verify
+      - uses: actions/download-artifact@v4
+        with:
+          name: oracle-evidence
+          path: .artifacts/download-oracle
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixture-evidence
+          path: .artifacts/download-fixture
+      - name: Unpack evidence
+        run: |
+          mkdir -p .artifacts/evidence/verify .artifacts/evidence/oracle .artifacts/evidence/fixture
+          tar -xf .artifacts/download-verify/verify-evidence.tar -C .artifacts/evidence/verify
+          tar -xf .artifacts/download-oracle/oracle-evidence.tar -C .artifacts/evidence/oracle
+          tar -xf .artifacts/download-fixture/fixture-evidence.tar -C .artifacts/evidence/fixture
+      - name: Verify full parity matrix
+        run: >-
+          node test-rig/parity/check-matrix.mjs
+          --unit .artifacts/evidence/verify/vitest-results.json
+          --browser .artifacts/evidence/verify/playwright-results.json
+          --oracle .artifacts/evidence/oracle/report.json
+          --fixture .artifacts/evidence/fixture/report.json
+          --seed-manifest .artifacts/evidence/fixture/seed-manifest.json
+          --deployment-dir .artifacts/evidence/verify
+          --catalog test-rig/parity/scenarios.tsv
+          --output .artifacts/evidence/parity/matrix-report.json
+          --release true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: parity-matrix-evidence
+          path: .artifacts/evidence
+          include-hidden-files: true
+          if-no-files-found: error

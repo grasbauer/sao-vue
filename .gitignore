@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+test-results/
+.artifacts/
+*.tsbuildinfo
+.vercel/
+.vercel
+.env*

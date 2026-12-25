@@ -1,0 +1,4 @@
+<calendar dtstart="date" dtend="end" mode="week" height="320" width="500">
+  <field name="name"/>
+  <field name="amount"/>
+</calendar>

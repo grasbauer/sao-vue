@@ -1,0 +1,16 @@
+line	name	vitest
+1402	DomainParser.group_operator	DomainParser.group_operator
+1416	DomainParser.parenthesize	DomainParser.parenthesize
+1534	DomainParser.group	DomainParser.group
+1648	DomainParser.operatorize	DomainParser.operatorize
+1696	DomainParser.likify	DomainParser.likify
+1714	DomainParser.quote	DomainParser.quote
+1730	DomainParser.split_target_value	DomainParser.split_target_value
+1760	DomainParser.convert_value	DomainParser.convert_value
+1924	DomainParser.parse_clause	DomainParser.parse_clause
+2112	DomainParser.format_value	DomainParser.format_value
+2247	DomainParser.stringable	DomainParser.stringable
+2302	DomainParser.string	DomainParser.string
+2430	DomainParser.contains_without_diacritics	DomainParser.contains_without_diacritics
+2449	DomainParser.complete_value	DomainParser.complete_value
+3425	DomainParser.completion	DomainParser.completion

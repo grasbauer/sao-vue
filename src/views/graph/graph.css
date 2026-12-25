@@ -1,0 +1,93 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+
+.sao-graph {
+  inline-size: 100%;
+  min-block-size: 320px;
+}
+
+.sao-graph__chart {
+  inline-size: 100%;
+  min-block-size: 320px;
+}
+
+.sao-graph__error {
+  padding: 0.5rem;
+  color: var(--sao-error, #a94442);
+}
+
+.sao-graph__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.sao-graph__hint {
+  color: var(--sao-muted, #71717a);
+}
+
+.sao-graph__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.sao-graph__toggle input {
+  margin: 0;
+}
+
+.sao-graph .bb-bar,
+.sao-graph .bb-arc,
+.sao-graph .bb-circle {
+  cursor: pointer;
+}
+
+.sao-graph__data {
+  max-block-size: 20rem;
+  overflow: auto;
+}
+
+.sao-graph__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.sao-graph__caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sao-graph__table th,
+.sao-graph__table td {
+  padding: 0.25rem 0.5rem;
+  border-block-end: 1px solid var(--sao-border, #ddd);
+  font-weight: normal;
+  text-align: start;
+}
+
+.sao-graph__table thead th {
+  font-weight: 600;
+}
+
+.sao-graph__table .sao-graph__number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sao-graph__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,6 @@
+<form creatable="0" on_write="refresh_lines">
+  <group id="summary" col="2">
+    <label name="name" string=""/>
+    <field name="name"/>
+  </group>
+</form>

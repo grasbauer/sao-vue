@@ -1,0 +1,69 @@
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+
+export function useShellControls() {
+  const compact = ref(false)
+  const menuPreference = ref<boolean>()
+  const menuOpen = computed(() => menuPreference.value ?? !compact.value)
+  const menuCollapsed = computed(() => !compact.value && !menuOpen.value)
+  const searchToggle = ref<HTMLButtonElement>()
+  const searchEntry = ref<HTMLInputElement>()
+  const searchOpen = ref(false)
+  const help = ref<HTMLDialogElement>()
+  const showAccessKeys = ref(false)
+
+  async function toggleSearch(open = !searchOpen.value) {
+    searchOpen.value = open
+    await nextTick()
+    if (open) searchEntry.value?.focus()
+    else if (searchToggle.value?.getClientRects().length) searchToggle.value.focus()
+  }
+
+  function openHelp() {
+    help.value?.showModal()
+  }
+
+  function closeMenu() {
+    if (compact.value) menuPreference.value = false
+  }
+
+  function openMenu() {
+    menuPreference.value = true
+  }
+
+  function onShortcut(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.repeat || event.isComposing || help.value?.open
+      || event.altKey || event.metaKey || event.shiftKey) return
+    const target = event.target
+    if (target instanceof HTMLElement
+      && (target.isContentEditable || target.closest('input, textarea, select'))) return
+    if (event.ctrlKey && event.key.toLowerCase() === 'k' && searchEntry.value) {
+      event.preventDefault()
+      void toggleSearch(true)
+    } else if (event.key === 'F1') {
+      event.preventDefault()
+      if (event.ctrlKey) showAccessKeys.value = !showAccessKeys.value
+      else openHelp()
+    }
+  }
+
+  let breakpoint: MediaQueryList
+  function updateBreakpoint() {
+    compact.value = breakpoint.matches
+  }
+
+  onMounted(() => {
+    breakpoint = window.matchMedia('(max-width: 991px)')
+    updateBreakpoint()
+    breakpoint.addEventListener('change', updateBreakpoint)
+    window.addEventListener('keydown', onShortcut)
+  })
+  onUnmounted(() => {
+    breakpoint.removeEventListener('change', updateBreakpoint)
+    window.removeEventListener('keydown', onShortcut)
+  })
+
+  return {
+    compact, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
+    searchEntry, searchOpen, searchToggle, showAccessKeys, toggleSearch,
+  }
+}

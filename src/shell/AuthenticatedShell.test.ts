@@ -1,0 +1,579 @@
+// @vitest-environment jsdom
+
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { SessionController } from '../auth/session'
+import type { RpcValue } from '../protocol/codec'
+import { RpcError } from '../protocol/errors'
+import type { RpcRequest } from '../protocol/transport'
+import AuthenticatedShell from './AuthenticatedShell.vue'
+
+const menuAction = JSON.stringify({
+  type: 'ir.action.act_window',
+  name: 'Menu',
+  res_model: 'ir.ui.menu',
+  views: [[10, 'tree']],
+  pyson_context: '{}',
+  pyson_domain: '[["parent","=",null]]',
+  pyson_order: 'null',
+  pyson_search_value: '[]',
+  domains: [],
+})
+
+function shellSession(
+  menuRows: RpcValue = [],
+  childMenuRows: RpcValue = [],
+  keywordActions: Readonly<Record<number, RpcValue>> = {},
+) {
+  const calls: RpcRequest[] = []
+  let retrySearch = false
+  const call = async (request: RpcRequest): Promise<RpcValue> => {
+    calls.push(request)
+    switch (request.method) {
+      case 'model.ir.model.list_models':
+        return ['ir.ui.menu', 'res.user', 'res.notification']
+      case 'model.ir.model.list_history':
+        return []
+      case 'model.ir.model.get_names':
+        return {}
+      case 'model.res.user.get_preferences':
+        return request.params?.[0] === false
+          ? { status_bar: 'Demo User', actions: [], pyson_menu: menuAction }
+          : { language: 'en' }
+      case 'model.ir.ui.menu.search_read':
+        return menuRows
+      case 'model.ir.ui.menu.favorite.get':
+        return []
+      case 'model.ir.ui.menu.favorite.set':
+      case 'model.ir.ui.menu.favorite.unset':
+        return null
+      case 'model.ir.model.global_search':
+        if (request.params?.[0] === 'unavailable' && !retrySearch) {
+          retrySearch = true
+          throw new Error('Search unavailable')
+        }
+        return []
+      case 'model.ir.ui.menu.read': {
+        const ids = new Set(request.params?.[0] as number[])
+        return [
+          ...(menuRows as Record<string, unknown>[]),
+          ...(childMenuRows as Record<string, unknown>[]),
+        ].filter(row => ids.has(row.id as number)) as RpcValue
+      }
+      case 'model.ir.action.keyword.get_keyword': {
+        if (Object.keys(keywordActions).length) {
+          const target = Array.isArray(request.params?.[1]) ? request.params[1][1] : null
+          const action = typeof target === 'number' ? keywordActions[target] : undefined
+          return action ? [action] : []
+        }
+        return [{
+          id: 20,
+          type: 'ir.action.act_window',
+          name: 'Dashboard',
+          res_model: null,
+          view_id: [11, 'board'],
+          pyson_context: '{}',
+          pyson_domain: '[]',
+          pyson_order: 'null',
+          pyson_search_value: '[]',
+          domains: [],
+        }]
+      }
+      case 'model.ir.ui.view.view_get':
+        return { arch: '<board><action name="parties"/></board>', view_id: 11 }
+      case 'model.ir.action.act_window.get':
+        return {
+          type: 'ir.action.act_window',
+          name: 'Parties',
+          res_model: 'party.party',
+          views: [[17, 'tree']],
+          pyson_context: '{}',
+          pyson_domain: '[]',
+          pyson_order: 'null',
+          pyson_search_value: '[]',
+          domains: [],
+          limit: null,
+        }
+      case 'model.party.party.fields_view_get':
+        return {
+          type: 'tree', view_id: 17, arch: '<tree><field name="name"/></tree>',
+          fields: { name: { name: 'name', type: 'char', string: 'Name' } },
+        }
+      case 'model.party.party.search':
+        return [4]
+      case 'model.party.party.read':
+        return [{ id: 4, name: 'Example Party', rec_name: 'Example Party' }]
+      case 'model.ir.model.access.get_access':
+        return Object.fromEntries((request.params?.[0] as string[]).map(model => [model, {
+          read: true, write: true, create: true, delete: true,
+        }]))
+      case 'model.res.notification.get_count':
+        return 0
+      case 'wizard.test.wizard.create':
+        return [77, 'start', 'end']
+      case 'wizard.test.wizard.execute':
+        return {
+          view: {
+            fields_view: {
+              type: 'form',
+              view_id: 50,
+              model: 'test.wizard',
+              arch: '<form><label name="reason"/><field name="reason"/></form>',
+              fields: {
+                reason: { name: 'reason', type: 'char', string: 'Reason' },
+              },
+            },
+            defaults: { reason: '' },
+            values: {},
+            buttons: [{ state: 'end', icon: 'tryton-cancel', default: false, validate: false, string: 'Cancel' }],
+            state: 'start',
+          },
+          actions: [],
+        }
+      case 'wizard.test.wizard.delete':
+        return null
+      case 'model.test.wizard.default_get':
+        return { reason: '' }
+      default:
+        throw new Error(`Unexpected RPC: ${request.method}`)
+    }
+  }
+  const session = {
+    context: { language: 'en' },
+    database: 'fixture',
+    userId: 12,
+    reloadContext: vi.fn(),
+    call,
+  } as unknown as SessionController
+  return { session, calls }
+}
+
+function mockMatchMedia(compact = false) {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: compact && query === '(max-width: 991px)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
+  })
+}
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true }
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+})
+
+afterEach(() => {
+  window.location.hash = ''
+})
+
+describe('AuthenticatedShell sidebar', () => {
+  function mountShell(session: SessionController) {
+    return mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+  }
+
+  it('keeps only pinned and top-level icons when the desktop sidebar collapses', async () => {
+    mockMatchMedia()
+    const { session, calls } = shellSession([
+      { id: 1, name: 'Sales', icon: null, favorite: false, childs: [2] },
+      { id: 3, name: 'Reports', icon: null, favorite: false, childs: [] },
+    ], [{ id: 2, name: 'Orders', icon: null, favorite: false, childs: [] }])
+    const wrapper = mountShell(session)
+    await vi.waitFor(() => expect(wrapper.get('.sao-menu').text()).toContain('Sales'))
+    await wrapper.get('button[aria-label="Expand Sales"]').trigger('click')
+    const orders = wrapper.get('.sao-menu-tree__item:nth-child(2)')
+    await orders.get('.sao-menu-tree__favorite').trigger('click')
+    expect(wrapper.findAll('.sao-menu h2').map(heading => heading.text())).toEqual(['Pinned'])
+    await orders.get('.sao-menu-tree__label').trigger('click')
+    await vi.waitFor(() => expect(orders.attributes('aria-current')).toBe('page'))
+
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('true')
+    const rail = wrapper.get('.sao-menu')
+    expect(rail.findAll('.sao-menu-tree').map(tree => tree.text())).toEqual(['', ''])
+    expect(rail.find('.sao-menu-tree__heading').exists()).toBe(false)
+    expect(rail.find('.sao-menu-tree__favorite').exists()).toBe(false)
+    expect(rail.find('.sao-menu-tree__expander').exists()).toBe(false)
+    expect(rail.findAll('button.sao-menu-tree__label').map(button => button.attributes('aria-label')))
+      .toEqual(['Orders', 'Sales', 'Reports'])
+    for (const button of rail.findAll('button.sao-menu-tree__label')) {
+      expect(button.attributes('title')).toBe(button.attributes('aria-label'))
+      expect(button.find('img.sao-icon').exists()).toBe(true)
+    }
+    expect(rail.find('.sao-menu-tree__row--active [aria-label="Sales"]').exists()).toBe(true)
+    await rail.get('[aria-label="Reports"]').trigger('click')
+    await vi.waitFor(() => expect(rail.get('.sao-menu-tree__item[aria-current="page"]').text()).toBe('Reports'))
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+    await rail.get('.sao-menu-tree__pinned [aria-label="Orders"]').trigger('click')
+    await vi.waitFor(() => expect(rail.get('.sao-menu-tree__pinned button').attributes('aria-current'))
+      .toBe('page'))
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    expect(calls.filter(call => call.method === 'model.ir.action.keyword.get_keyword').map(call => call.params))
+      .toEqual([['tree_open', ['ir.ui.menu', 2]], ['tree_open', ['ir.ui.menu', 3]], ['tree_open', ['ir.ui.menu', 2]]])
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+    await rail.get('button[title="Expand sidebar"]').trigger('click')
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    expect(rail.text()).toContain('Orders')
+    wrapper.unmount()
+  })
+
+  it('expands the desktop sidebar and opens the group from a rail folder', async () => {
+    mockMatchMedia()
+    const { session, calls } = shellSession([
+      { id: 1, name: 'Sales', icon: null, favorite: false, childs: [2] },
+    ], [{ id: 2, name: 'Orders', icon: null, favorite: false, childs: [] }])
+    const wrapper = mountShell(session)
+    await vi.waitFor(() => expect(wrapper.get('.sao-menu').text()).toContain('Sales'))
+    await wrapper.get('.sao-navbar__menu').trigger('click')
+    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
+    expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(1)
+
+    await wrapper.get('button[aria-label="Sales"]').trigger('click')
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    expect(wrapper.get('.sao-menu [aria-expanded="true"][role="treeitem"]').text()).toContain('Sales')
+    expect(wrapper.get('.sao-menu').text()).toContain('Orders')
+    expect(calls.find(call => call.method === 'model.ir.action.keyword.get_keyword')?.params)
+      .toEqual(['tree_open', ['ir.ui.menu', 1]])
+    await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toContain('Dashboard'))
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['folder', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Sales"]', 'Sales'],
+    ['leaf', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Reports"]', 'Reports'],
+    ['pinned favorite', '.sao-menu-tree__pinned [aria-label="Orders"]', 'Orders'],
+  ])('opens the sidebar at a clicked rail %s', async (_kind, selector, name) => {
+    mockMatchMedia()
+    const { session } = shellSession([
+      { id: 1, name: 'Sales', icon: null, favorite: false, childs: [2] },
+      { id: 3, name: 'Reports', icon: null, favorite: false, childs: [] },
+    ], [{ id: 2, name: 'Orders', icon: null, favorite: false, childs: [] }])
+    const call = session.call
+    vi.spyOn(session, 'call').mockImplementation(async request => (
+      request.method === 'model.ir.ui.menu.favorite.get' ? [[2, 'Orders', null]] : call(request)
+    ))
+    const scrolled: Element[] = []
+    HTMLElement.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this) }
+    const wrapper = mountShell(session)
+    document.body.append(wrapper.element)
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+
+    const button = wrapper.get(selector).element
+    await wrapper.get(selector).trigger('click')
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    await vi.waitFor(() => expect(scrolled).toContain(button))
+    expect(document.activeElement).toBe(button)
+    expect(button.textContent).toBe(name)
+    wrapper.unmount()
+    document.body.innerHTML = ''
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+  })
+
+  it.each([
+    ['folder', '[aria-label="Sales"]', ['Sales']],
+    ['leaf', '[aria-label="Reports"]', []],
+    ['pinned favorite', '.sao-menu-tree__pinned button', ['Stock']],
+  ])('collapses other top-level branches when opened from a rail %s', async (_kind, selector, open) => {
+    mockMatchMedia()
+    const { session } = shellSession([
+      { id: 1, name: 'Sales', icon: null, favorite: false, childs: [2] },
+      { id: 3, name: 'Stock', icon: null, favorite: false, childs: [4] },
+      { id: 5, name: 'Reports', icon: null, favorite: false, childs: [] },
+    ], [
+      { id: 2, name: 'Orders', icon: null, favorite: false, childs: [] },
+      { id: 4, name: 'Moves', icon: null, favorite: false, childs: [] },
+    ])
+    const call = session.call
+    vi.spyOn(session, 'call').mockImplementation(async request => (
+      request.method === 'model.ir.ui.menu.favorite.get' ? [[4, 'Moves', null]] : call(request)
+    ))
+    const wrapper = mountShell(session)
+    const openBranches = () => wrapper.findAll('[role="treeitem"][aria-expanded="true"]').map(item => item.text())
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
+    await wrapper.get('button[aria-label="Expand Sales"]').trigger('click')
+    await wrapper.get('button[aria-label="Expand Stock"]').trigger('click')
+    expect(openBranches()).toEqual(['Sales', 'Stock'])
+
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+    await wrapper.get(selector).trigger('click')
+    expect(openBranches()).toEqual(open)
+    wrapper.unmount()
+  })
+
+  it('keeps collapsed loading and error states readable without visible text', async () => {
+    mockMatchMedia()
+    const { session } = shellSession()
+    const call = session.call
+    vi.spyOn(session, 'call').mockImplementation(async request => {
+      if (request.method === 'model.ir.ui.menu.search_read') throw new Error('Menu unavailable')
+      return call(request)
+    })
+    const wrapper = mountShell(session)
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+    const menu = wrapper.get('.sao-menu')
+    expect(menu.get('[role="status"] img').attributes('alt')).toBe('Loading...')
+    await vi.waitFor(() => expect(menu.get('[role="alert"] img').attributes('alt')).toBe('The action failed.'))
+    expect(menu.get('[role="alert"]').text()).toBe('')
+    await menu.get('button[aria-label="Expand sidebar"]').trigger('click')
+    expect(menu.get('[role="alert"]').text()).toBe('The action failed.')
+    wrapper.unmount()
+  })
+
+  it('keeps the compact sidebar as a closed drawer rather than an icon rail', async () => {
+    mockMatchMedia(true)
+    const { session } = shellSession()
+    const wrapper = mountShell(session)
+    const layout = wrapper.get('.sao-layout')
+    await vi.waitFor(() => expect(layout.attributes('data-menu-open')).toBe('false'))
+    expect(layout.attributes('data-menu-collapsed')).toBe('false')
+    expect(wrapper.find('.sao-menu__footer').exists()).toBe(false)
+    await wrapper.get('.sao-navbar__menu').trigger('click')
+    expect(layout.attributes('data-menu-open')).toBe('true')
+    expect(layout.attributes('data-menu-collapsed')).toBe('false')
+    await wrapper.get('button[aria-label="Close menu"]').trigger('click')
+    expect(layout.attributes('data-menu-open')).toBe('false')
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu [role="tree"][aria-label="Menu"]').exists()).toBe(true))
+    expect(wrapper.find('.sao-menu h2').exists()).toBe(false)
+    expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(0)
+    wrapper.unmount()
+  })
+})
+
+describe('AuthenticatedShell wizards', () => {
+  it('opens a window wizard deep link as a workspace tab', async () => {
+    mockMatchMedia()
+    const { session, calls } = shellSession()
+    const data = encodeURIComponent(JSON.stringify({ ids: [1], model: 'party.party' }))
+    window.location.hash = `#fixture/wizard/test.wizard;data=${data}&window=true&name=%22Test%20Wizard%22`
+
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('[role="tab"]').text()).toContain('Test Wizard')
+      expect(wrapper.find('input').exists()).toBe(true)
+      expect(wrapper.text()).toContain('Reason')
+    })
+    expect(calls.map(call => call.method)).toContain('wizard.test.wizard.create')
+    expect(calls.map(call => call.method)).toContain('wizard.test.wizard.execute')
+
+    wrapper.unmount()
+  })
+
+  it('opens a menu-launched wizard and keeps it rendered', async () => {
+    mockMatchMedia()
+    const keywordAction = {
+      window: false,
+      wiz_name: 'test.wizard',
+      id: 221,
+      name: 'Enter Timesheet',
+      records: 'selected',
+      type: 'ir.action.wizard',
+      keyword: 'tree_open',
+    }
+    const { session, calls } = shellSession([
+      { id: 154, name: 'Timesheet', icon: null, favorite: null, childs: [160] },
+    ], [
+      { id: 160, name: 'Enter Timesheet', icon: null, favorite: false, childs: [] },
+    ], { 160: keywordAction })
+
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Timesheet')).toBe(true)
+    })
+    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Timesheet')?.trigger('click')
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Enter Timesheet')).toBe(true)
+    })
+    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('dialog.sao-wizard-dialog').exists()).toBe(true)
+      expect((wrapper.find('dialog.sao-wizard-dialog').element as HTMLDialogElement).open).toBe(true)
+      expect(wrapper.find('input[name="reason"]').exists()).toBe(true)
+    })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(wrapper.find('dialog.sao-wizard-dialog').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Enter Timesheet')
+    expect(calls.map(call => call.method)).toContain('wizard.test.wizard.create')
+    expect(calls.map(call => call.method)).toContain('wizard.test.wizard.execute')
+
+    wrapper.unmount()
+  })
+
+  it('keeps a failed menu wizard hidden and reports the server error', async () => {
+    mockMatchMedia()
+    const keywordAction = {
+      window: false,
+      wiz_name: 'test.wizard',
+      id: 221,
+      name: 'Enter Timesheet',
+      records: 'selected',
+      type: 'ir.action.wizard',
+      keyword: 'tree_open',
+    }
+    const { session, calls } = shellSession([
+      { id: 154, name: 'Timesheet', icon: null, favorite: null, childs: [160] },
+    ], [
+      { id: 160, name: 'Enter Timesheet', icon: null, favorite: false, childs: [] },
+    ], { 160: keywordAction })
+    const originalExecute = session.call
+    let rejectExecute!: (error: unknown) => void
+    vi.spyOn(session, 'call').mockImplementation(async request => {
+      calls.push(request)
+      if (request.method === 'wizard.test.wizard.execute') {
+        return new Promise<RpcValue>((_resolve, reject) => { rejectExecute = reject })
+      }
+      return originalExecute(request)
+    })
+
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Timesheet')).toBe(true)
+    })
+    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Timesheet')?.trigger('click')
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Enter Timesheet')).toBe(true)
+    })
+    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
+
+    await vi.waitFor(() => {
+      expect(calls.map(call => call.method)).toContain('wizard.test.wizard.execute')
+      expect(wrapper.find('dialog.sao-wizard-dialog').exists()).toBe(true)
+    })
+    expect((wrapper.find('dialog.sao-wizard-dialog').element as HTMLDialogElement).open).toBe(false)
+    expect(wrapper.find('dialog.sao-common-dialog').exists()).toBe(false)
+
+    rejectExecute(new RpcError({
+      kind: 'user-error',
+      message: 'You are not allowed to execute wizard "timesheet.line.enter".',
+      description: '',
+      domain: undefined,
+    }))
+
+    await vi.waitFor(() => {
+      const errorDialog = wrapper.find('dialog.sao-common-dialog')
+      expect(errorDialog.exists()).toBe(true)
+      expect((errorDialog.element as HTMLDialogElement).open).toBe(true)
+      expect(errorDialog.text()).toContain('You are not allowed to execute wizard "timesheet.line.enter".')
+    })
+    await vi.waitFor(() => {
+      expect(calls.map(call => call.method)).toContain('wizard.test.wizard.delete')
+      expect(wrapper.find('dialog.sao-wizard-dialog').exists()).toBe(false)
+    })
+
+    wrapper.unmount()
+  })
+
+  it('opens a board menu action as a rendered board workspace tab', async () => {
+    mockMatchMedia()
+    const { session, calls } = shellSession([
+      { id: 1, name: 'Dashboard', icon: null, favorite: false, childs: [2] },
+    ], [
+      { id: 2, name: 'Child dashboard', icon: null, favorite: false, childs: [] },
+    ])
+
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: {
+          database: 'fixture',
+          login: 'demo',
+          userId: 12,
+          busUrlHost: null,
+          loginService: null,
+        },
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.sao-menu-tree__label').text()).toContain('Dashboard')
+    })
+    await wrapper.find('.sao-menu-tree__label').trigger('click')
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Child dashboard')
+      expect(wrapper.find('[role="tab"]').text()).toContain('Dashboard')
+      expect(wrapper.find('.sao-board').exists()).toBe(true)
+      expect(wrapper.text()).toContain('Example Party')
+    })
+    expect(calls.map(call => call.method)).toContain('model.ir.ui.view.view_get')
+    expect(calls.map(call => call.method)).toContain('model.ir.action.act_window.get')
+    expect(calls.map(call => call.method)).toContain('model.party.party.search')
+
+    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
+    await wrapper.get('.sao-menu-tree__favorite').trigger('click')
+    expect(wrapper.get('.sao-menu-tree__pinned').text()).toContain('Dashboard')
+    await vi.waitFor(() => expect(calls.at(-1)?.method).toBe('model.ir.ui.menu.favorite.set'))
+    await wrapper.get('.sao-menu-tree__favorite').trigger('click')
+    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
+
+    const globalSearch = wrapper.get('input[aria-label="Global search"]')
+    await globalSearch.setValue('unavailable')
+    await vi.waitFor(() => expect(wrapper.get('.sao-global-search-results [role="alert"]').text())
+      .toContain('Your current tab is unaffected.'))
+    expect(wrapper.find('.sao-board').exists()).toBe(true)
+    await wrapper.get('.sao-global-search-results__error button').trigger('click')
+    await vi.waitFor(() => expect(wrapper.get('.sao-global-search-results [role="status"]').text())
+      .toContain('No records or menu items matched "unavailable".'))
+    await globalSearch.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('.sao-global-search-results').exists()).toBe(false)
+    expect(wrapper.find('.sao-board').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+})

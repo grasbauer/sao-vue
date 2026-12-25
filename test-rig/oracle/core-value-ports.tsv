@@ -1,0 +1,9 @@
+line	name	vitest
+1387	humanize	humanize
+1454	timedelta.format	timedelta.format
+1478	timedelta.format time only converter	timedelta.format time only converter
+1500	timedelta.parse	timedelta.parse
+1517	timedelta.parse time only converter	timedelta.parse time only converter
+3485	Date.toString	Date.toString
+3489	DateTime.toString	DateTime.toString
+3499	Time.toString	Time.toString

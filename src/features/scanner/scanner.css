@@ -1,0 +1,25 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+.sao-scanner-dialog {
+  inline-size: min(28rem, calc(100vw - 2rem));
+}
+
+.sao-scanner-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sao-scanner-heading h2 {
+  margin: 0;
+}
+
+.sao-scanner-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block: 1rem;
+}
+
+.sao-scanner-sound--active {
+  border-color: var(--sao-primary, #356fbc);
+}

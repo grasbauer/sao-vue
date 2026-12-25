@@ -1,0 +1,98 @@
+name: Vercel production demo
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install Vercel CLI
+        run: npm i -g vercel@69.10.0
+      - name: Pull production settings and build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_ORG_ID:?Set the VERCEL_ORG_ID repository variable}"
+          : "${VERCEL_PROJECT_ID:?Set the VERCEL_PROJECT_ID repository variable}"
+          : "${VERCEL_TOKEN:?Set the VERCEL_TOKEN repository secret}"
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Skip stale revisions
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$(git rev-parse HEAD)" = "$main_sha" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping deployment: this commit is no longer the tip of main."
+          fi
+      - name: Deploy prebuilt output to production
+        if: steps.current.outputs.publish == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          # Deploy as the token owner, not the checked-out commit author.
+          git_backup=$(mktemp -d "$RUNNER_TEMP/vercel-git.XXXXXX")
+          mv -- .git "$git_backup/"
+          trap 'mv -- "$git_backup/.git" .git && rmdir -- "$git_backup"' EXIT
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Check production health
+        if: steps.current.outputs.publish == 'true'
+        run: |
+          status=$(curl --silent --show-error --max-time 15 --retry 3 --output /dev/null --write-out '%{http_code}' https://sao-vue.vercel.app/)
+          if [ "$status" != "200" ]; then
+            echo "::error::Vercel production returned HTTP $status, expected 200"
+            exit 1
+          fi
+      - name: Check proxy health
+        if: steps.current.outputs.publish == 'true' && vars.TRYTON_PROXY_HEALTHCHECK_URL != ''
+        env:
+          TRYTON_PROXY_HEALTHCHECK_URL: ${{ vars.TRYTON_PROXY_HEALTHCHECK_URL }}
+        run: |
+          health=$(curl --fail --silent --show-error --max-time 15 --retry 3 "$TRYTON_PROXY_HEALTHCHECK_URL")
+          if [ "$health" != "ok" ]; then
+            echo "::error::Tryton demo proxy health check did not return ok"
+            exit 1
+          fi
+      - name: Check public demo login with Playwright
+        if: steps.current.outputs.publish == 'true'
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import { chromium, expect } from '@playwright/test'
+
+          const browser = await chromium.launch()
+          try {
+            const page = await browser.newPage({ locale: 'en-US' })
+            page.setDefaultTimeout(15_000)
+            await page.goto('https://sao-vue.vercel.app/#demo8.2', { timeout: 30_000 })
+            await page.getByRole('textbox', { name: 'User name' }).fill('demo')
+            await page.getByRole('button', { name: 'Login', exact: true }).click()
+            await expect(page.locator('.sao-user-menu__summary')).toBeVisible({ timeout: 30_000 })
+            console.log('Public Tryton demo login passed')
+          } finally {
+            await browser.close()
+          }
+          JS

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<form col="6" on_write="refresh_lines" future_root="kept">
+  <!-- Presentation order matters, including duplicate fields. -->
+  <label name="name"/>
+  <field name="name" readonly="0" colspan="2" xexpand="1" custom_option="safe text"/>
+  <newline/>
+  <group id="left" col="2" homogeneous="1">
+    <separator name="name" string="Section"/>
+    <field name="name" widget="password" string="Override" help="XML help"/>
+    <field name="parent" invisible="0"/>
+  </group>
+  <notebook id="details">
+    <page id="general" string="General">
+      <hpaned id="split" position="35">
+        <child><button name="confirm" string="Confirm"/></child>
+        <child><link name="20"/><image name="tryton-ok"/></child>
+      </hpaned>
+    </page>
+  </notebook>
+</form>

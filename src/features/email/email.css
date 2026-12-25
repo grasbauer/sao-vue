@@ -1,0 +1,103 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+.sao-email-dialog {
+  inline-size: min(64rem, calc(100vw - 2rem));
+}
+
+.sao-email-fields {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+}
+
+.sao-email-body-editor {
+  border: 1px solid var(--sao-border);
+  margin-block: 0.75rem;
+  margin-inline: 1rem;
+}
+
+.sao-email-toolbar {
+  align-items: center;
+  border-block-end: 1px solid var(--sao-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+}
+
+.sao-email-toolbar-group {
+  display: inline-flex;
+  gap: 0.125rem;
+}
+
+.sao-email-toolbar-dropdown {
+  position: relative;
+}
+
+.sao-email-toolbar-dropdown > summary {
+  cursor: pointer;
+  display: inline-block;
+  list-style: none;
+}
+
+.sao-email-toolbar-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sao-email-toolbar-menu {
+  background: var(--sao-background, #fff);
+  border: 1px solid var(--sao-border);
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 15%);
+  display: grid;
+  min-inline-size: 7rem;
+  padding: 0.25rem;
+  position: absolute;
+  z-index: 10;
+}
+
+.sao-email-toolbar-menu > button {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+}
+
+.sao-email-color {
+  block-size: 1.8rem;
+  inline-size: 2.25rem;
+  padding: 0;
+}
+
+.sao-email-body {
+  min-block-size: 10rem;
+  outline: none;
+  padding: 0.5rem;
+}
+
+.sao-email-columns {
+  display: grid;
+  gap: 1rem;
+  padding-inline: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sao-email-column h3 {
+  font-size: 1rem;
+  margin-block: 0 0.4rem;
+}
+
+.sao-email-attachments {
+  min-block-size: 7rem;
+  inline-size: 100%;
+}
+
+.sao-email-file {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+}
+
+@media (max-width: 48rem) {
+  .sao-email-columns {
+    grid-template-columns: 1fr;
+  }
+}

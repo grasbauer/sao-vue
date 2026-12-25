@@ -1,0 +1,9 @@
+<tree editable="1" sequence="position" on_write="refresh_lines">
+  <field name="name" icon="icon">
+    <prefix string="Item: "/>
+    <!-- An affix can be backed by a different field. -->
+    <suffix name="unit" icon="tryton-tag"/>
+  </field>
+  <button name="confirm" multiple="1"/>
+  <field name="amount" sum="1" width="125" optional="1"/>
+</tree>
