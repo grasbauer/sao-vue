@@ -49,6 +49,7 @@ const activeCompletionIndex = ref(-1)
 const searchDialog = shallowRef<SearchWindowController | null>(null)
 const formDialog = shallowRef<FormWindowController | null>(null)
 const popup = ref(false)
+const selecting = ref(false)
 const localRevision = ref(0)
 
 const { options: referenceOptions, helps: referenceHelps } = useReferenceSelection(props, adapter, controller)
@@ -132,7 +133,9 @@ function valueFromId(id: number | null, name = ''): unknown {
 }
 
 async function setFieldClient(value: unknown, forceChange = false): Promise<void> {
-  await currentAdapter()?.setClient(props.record, value, forceChange)
+  const pending = currentAdapter()?.setClient(props.record, value, forceChange)
+  localRevision.value += 1
+  await pending
   localRevision.value += 1
 }
 
@@ -451,15 +454,21 @@ async function completionMenuKeydown(event: KeyboardEvent): Promise<void> {
 }
 
 async function selectCompletion(value: CompletionEntry): Promise<void> {
-  closeCompletion()
-  if (value.id !== null) {
-    const name = removeNewline(value.rec_name ?? value.name)
-    draft.value = name
-    await applyFieldValue(valueFromId(value.id, name), true)
-  } else {
-    await createRecord(value.defaults ?? {})
+  selecting.value = true
+  try {
+    input.value?.focus()
+    closeCompletion()
+    if (value.id !== null) {
+      const name = removeNewline(value.rec_name ?? value.name)
+      draft.value = name
+      await applyFieldValue(valueFromId(value.id, name), true)
+    } else {
+      await createRecord(value.defaults ?? {})
+    }
+    input.value?.focus()
+  } finally {
+    selecting.value = false
   }
-  input.value?.focus()
 }
 
 function completionAction(action: 'search' | 'create'): void {
@@ -508,7 +517,7 @@ function modified(): boolean {
 function focusOut(event: FocusEvent): void {
   const target = event.relatedTarget
   if (target instanceof Node && root.value?.contains(target)) return
-  if (popup.value || searchDialog.value || formDialog.value) return
+  if (popup.value || selecting.value || searchDialog.value || formDialog.value) return
   const wasCompleting = completionActive.value && completionOpen.value
   closeCompletion()
   if (!wasCompleting) void commit()
@@ -638,6 +647,7 @@ defineExpose({ commit, modified })
             href="#"
             role="option"
             :aria-selected="activeCompletionIndex === index"
+            @mousedown.prevent
             @click.prevent="void selectCompletion(entry)"
             @focus="activeCompletionIndex = index"
           >{{ String(entry.name ?? entry.rec_name ?? '') }}</a>
