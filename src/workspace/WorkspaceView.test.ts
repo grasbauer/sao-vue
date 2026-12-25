@@ -35,6 +35,34 @@ function setup(names = ['Parties', 'Products', 'Orders']) {
 }
 
 describe('workspace view', () => {
+  it('offers phone Save and back-to-list controls in the record toolbar', async () => {
+    class RecordTab extends VisualTab {
+      dirty = false
+      active: 'tree' | 'form' = 'form'
+      readonly showView = vi.fn(async (_type: string) => { void _type })
+      override get modified() { return this.dirty }
+      override get state() {
+        return { views: (['tree', 'form'] as const).map(type => ({ type, active: type === this.active, disabled: false })) }
+      }
+      refresh() { this.changed() }
+    }
+    const workspace = new Workspace()
+    const tab = workspace.add(new RecordTab('Sales')) as RecordTab
+    const wrapper = mount(WorkspaceView, { props: { workspace } })
+    expect(wrapper.find('.sao-record-toolbar__mobile-save').exists()).toBe(false)
+
+    await wrapper.get('.sao-record-toolbar__mobile-back').trigger('click')
+    expect(tab.showView).toHaveBeenCalledWith('tree')
+
+    tab.dirty = true
+    tab.active = 'tree'
+    tab.refresh()
+    await flushPromises()
+    expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(false)
+    await wrapper.get('.sao-record-toolbar__mobile-save').trigger('click')
+    expect(tab.commands).toHaveBeenCalledWith('save')
+  })
+
   it('renders tabs and panels with ARIA wiring and activates clicks', async () => {
     const { workspace, tabs, wrapper } = setup(['Parties', 'Products', 'Invoices / Customer Invoices'])
     const buttons = wrapper.findAll('[role="tab"]')
