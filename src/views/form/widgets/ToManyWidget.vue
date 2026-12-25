@@ -4,8 +4,8 @@
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.One2Many/Many2Many)
 // and the nested-form parts of sao/src/window.js.
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { Group, Model } from '../../../data'
-import type { DataRecord, SearchOrder } from '../../../data'
+import { DataRecord, Group, Model } from '../../../data'
+import type { SearchOrder } from '../../../data'
 import type { DataConfig, FieldAdapter } from '../../../data/types'
 import { DomainParser } from '../../../domain'
 import type { Domain } from '../../../domain'
@@ -263,6 +263,12 @@ async function syncGroup(display = true): Promise<void> {
     if (display) await screen.display(false)
     return
   }
+  const record = props.record
+  if (screen.group.parent !== record && record instanceof DataRecord &&
+      !record.isLoaded(props.field.name)) {
+    await record.load(props.field.name)
+    if (record !== props.record || record.destroyed) return
+  }
   const group = collectionGroup()
   if (!group) return
   if (screen.group !== group) screen.setGroup(group)
@@ -395,6 +401,7 @@ async function applySequence(): Promise<void> {
 
 async function validate(): Promise<boolean> {
   await parentController.commit()
+  await syncGroup(false)
   return screen.validateCurrent()
 }
 
@@ -430,7 +437,7 @@ async function presentOne2ManyForm(options: FormWindowOptions, record = screen.c
     return saved
   } finally {
     formScreen.dispose()
-    await screen.display(false)
+    await syncGroup()
   }
 }
 
@@ -508,8 +515,10 @@ async function openCreateDetached(defaults: RpcObject = {}): Promise<readonly [n
 }
 
 async function addRecords(): Promise<void> {
+  await syncGroup(false)
   if (!canAdd.value || popup.value) return
   popup.value = true
+  const group = screen.group
   const parser = new DomainParser()
   const chooser = makeChooserScreen(addDomain(), true)
   try {
@@ -519,7 +528,7 @@ async function addRecords(): Promise<void> {
       searchFilter: parser.quote(entry.value),
       allowNew: canNew.value,
     })
-    if (result?.length) {
+    if (result?.length && group === collectionGroup()) {
       screen.group.load(result.map(([id]) => id), true)
       await applySequence()
       await screen.display(true)
@@ -542,6 +551,7 @@ async function removeRecords(unlink: boolean): Promise<void> {
   }
   if (popup.value) return
   popup.value = true
+  const group = screen.group
   const chooser = makeChooserScreen(activeDomain(), true)
   try {
     const result = await presentSearch(chooser, {
@@ -552,7 +562,7 @@ async function removeRecords(unlink: boolean): Promise<void> {
       searchFilter: '',
       allowNew: false,
     })
-    if (result?.length) {
+    if (result?.length && group === collectionGroup()) {
       const records = result.map(([id]) => screen.group.get(id)).filter((record): record is DataRecord => Boolean(record))
       await screen.remove(false, unlink, false, records)
     }
@@ -618,6 +628,7 @@ async function newProduct(defaults: RpcObject): Promise<void> {
 }
 
 async function newRecord(defaults: RpcObject = {}): Promise<void> {
+  await syncGroup(false)
   if (!canNew.value || popup.value) return
   const initial = { ...defaults }
   if (hasAddRemove.value && initial.rec_name === undefined) initial.rec_name = entry.value
@@ -710,16 +721,19 @@ async function edit(): Promise<void> {
 }
 
 async function removeAction(): Promise<void> {
+  await syncGroup(false)
   if (!canRemove.value) return
   await removeRecords(true)
 }
 
 async function deleteAction(): Promise<void> {
+  await syncGroup(false)
   if (!canDelete.value) return
   await removeRecords(false)
 }
 
 async function undeleteAction(): Promise<void> {
+  await syncGroup(false)
   if (!canUndelete.value) return
   screen.unremove()
   await screen.display(false)
@@ -735,6 +749,7 @@ async function next(): Promise<void> {
 }
 
 async function switchView(): Promise<void> {
+  await syncGroup(false)
   await screen.switchView()
 }
 
@@ -773,6 +788,7 @@ function closeCompletion(): void {
 
 async function selectCompletion(value: CompletionEntry): Promise<void> {
   closeCompletion()
+  await syncGroup(false)
   if (value.id !== null) {
     screen.group.load([value.id], true)
     entry.value = ''
@@ -836,6 +852,7 @@ function formClosed(controller: FormWindowController): void {
 }
 
 async function commit(): Promise<void> {
+  await syncGroup(false)
   await screen.currentViewController?.commit?.()
 }
 
