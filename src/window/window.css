@@ -5,6 +5,12 @@
   max-block-size: calc(100% - 2rem);
 }
 
+dialog.sao-window-form {
+  inline-size: 40rem;
+  max-inline-size: calc(100% - 2rem);
+}
+
+.sao-window-form > .sao-window-form__content,
 .sao-window-dialog form,
 .sao-common-dialog form {
   display: flex;
