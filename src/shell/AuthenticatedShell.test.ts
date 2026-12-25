@@ -66,7 +66,7 @@ function shellSession(
         if (Object.keys(keywordActions).length) {
           const target = Array.isArray(request.params?.[1]) ? request.params[1][1] : null
           const action = typeof target === 'number' ? keywordActions[target] : undefined
-          return action ? [action] : []
+          return action ? [action].flat() : []
         }
         return [{
           id: 20,
@@ -158,12 +158,12 @@ function shellSession(
   return { session, calls }
 }
 
-function mockMatchMedia(compact = false) {
+function mockMatchMedia(compact = false, phone = false) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches: compact && query === '(max-width: 991px)',
+      matches: (compact && query === '(max-width: 991px)') || (phone && query === '(max-width: 767px)'),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -475,6 +475,26 @@ describe('AuthenticatedShell sidebar', () => {
     wrapper.unmount()
   })
 
+  it('closes the compact drawer so the action picker is usable', async () => {
+    mockMatchMedia(true)
+    const action = { id: 20, type: 'ir.action.act_window', name: 'Dashboard' }
+    const { session } = shellSession(
+      [{ id: 3, name: 'Reports', icon: null, favorite: false, childs: [] }],
+      [],
+      { 3: [action, { ...action, id: 21, name: 'Summary' }] },
+    )
+    const wrapper = mountShell(session)
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__label').exists()).toBe(true))
+    await wrapper.get('.sao-navbar__menu').trigger('click')
+    await wrapper.get('.sao-menu-tree__label').trigger('click')
+
+    await vi.waitFor(() => expect(wrapper.find('.sao-action-choice').exists()).toBe(true))
+    expect(wrapper.get('.sao-layout').attributes('data-menu-open')).toBe('false')
+    await wrapper.get('.sao-action-choice__panel button:last-of-type').trigger('click')
+    expect(wrapper.find('.sao-action-choice').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('keeps collapsed loading and error states readable without visible text', async () => {
     mockMatchMedia()
     const { session } = shellSession()
@@ -510,6 +530,31 @@ describe('AuthenticatedShell sidebar', () => {
     await vi.waitFor(() => expect(wrapper.find('.sao-menu [role="tree"][aria-label="Menu"]').exists()).toBe(true))
     expect(wrapper.find('.sao-menu h2').exists()).toBe(false)
     expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(0)
+    wrapper.unmount()
+  })
+})
+
+describe('AuthenticatedShell phone header', () => {
+  it('folds favorites, notifications and help into the drawer and avatar menu', async () => {
+    mockMatchMedia(true, true)
+    const { session } = shellSession()
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
+      },
+    })
+    await vi.waitFor(() => expect(wrapper.find('.sao-user-menu').exists()).toBe(true))
+    expect(wrapper.find('.sao-favorites').exists()).toBe(false)
+    expect(wrapper.find('.sao-notifications-menu').exists()).toBe(false)
+    expect(wrapper.find('.sao-navbar__help').exists()).toBe(false)
+    expect(wrapper.get('.sao-user-menu').text()).toContain('Help...')
+
+    const menu = wrapper.get('.sao-user-menu').element as HTMLDetailsElement
+    menu.open = true
+    menu.dispatchEvent(new Event('toggle'))
+    await vi.waitFor(() => expect(wrapper.get('.sao-user-menu').text()).toContain('No notifications at this time'))
+    expect(wrapper.get('.sao-user-menu').text()).toContain('All Notifications...')
     wrapper.unmount()
   })
 })

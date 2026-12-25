@@ -731,6 +731,34 @@ test('notification menu lists, opens, marks read and opens all notifications', a
   await expect(page).toHaveURL(/#fixture\/model\/res\.notification/)
 })
 
+test('the phone avatar menu scrolls to account actions on short screens', async ({ page, context }) => {
+  await tryton(context, {
+    notificationCount: 10,
+    notifications: Array.from({ length: 10 }, (_, index) => ({
+      id: index + 1,
+      label: `Invoice ${index + 1}`,
+      description: 'Approved',
+      icon: 'tryton-notification',
+      unread: false,
+      model: 'party.party',
+      records: [4],
+      action: null,
+    })),
+  })
+  await page.goto('/#fixture')
+  await startLogin(page)
+  await answerChallenges(page)
+  await expectAuthenticatedShell(page)
+
+  await page.setViewportSize({ width: 390, height: 480 })
+  await page.locator('.sao-user-menu__summary').click()
+  await expect(page.getByRole('menuitem', { name: 'Invoice 1', exact: false }).first()).toBeVisible()
+  const logoutItem = page.getByRole('menuitem', { name: 'Logout' })
+  await expect(logoutItem).not.toBeInViewport()
+  await logoutItem.scrollIntoViewIfNeeded()
+  await expect(logoutItem).toBeInViewport({ ratio: 1 })
+})
+
 test('a notification wizard action opens the wizard in the authenticated shell', async ({ page, context }) => {
   const { requests } = await tryton(context, {
     notificationCount: 1,
