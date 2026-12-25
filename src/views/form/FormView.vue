@@ -195,20 +195,26 @@ defineExpose({
           type="button"
           :disabled="pending"
           @click="void changeRecord('discard')"
-        >{{ locale.gettext('Discard') }}</button>
+        >
+          {{ locale.gettext('Discard') }}
+        </button>
         <button
           class="sao-button sao-button--primary"
           type="button"
           :disabled="pending"
           @click="void changeRecord('save')"
-        >{{ activeController.ports.gettext?.('Save') ?? 'Save' }}</button>
+        >
+          {{ activeController.ports.gettext?.('Save') ?? 'Save' }}
+        </button>
       </div>
     </div>
     <p
       v-if="actionError"
       class="form-validation-strip"
       role="alert"
-    >{{ actionError }}</p>
+    >
+      {{ actionError }}
+    </p>
     <div
       v-if="invalidEntries.length"
       class="form-validation-strip"
@@ -227,7 +233,9 @@ defineExpose({
         class="form-validation-chip"
         :disabled="!entry.jumpable"
         @click="void activeController.focusField(entry.name)"
-      >{{ entry.label }} ({{ locale.gettext(entry.reason) }})</button>
+      >
+        {{ entry.label }} ({{ locale.gettext(entry.reason) }})
+      </button>
     </div>
     <FormContainer
       :key="containerKey"

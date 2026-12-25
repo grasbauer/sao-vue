@@ -59,12 +59,6 @@ export interface LinkActionValue {
   readonly domains?: readonly (readonly [string, string, boolean])[]
 }
 
-export interface LinkDisplayState {
-  readonly invisible: boolean
-  readonly label: string
-  readonly accesskey: string | undefined
-  readonly badges: readonly { readonly label?: string; readonly count: number | string }[]
-}
 
 export interface FormActionData {
   readonly model: string

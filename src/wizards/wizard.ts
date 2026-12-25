@@ -137,7 +137,7 @@ function formWizardView(view: ViewDescriptor, screen: ScreenController, ports: F
   return {}
 }
 
-export function createWizardScreen(input: WizardScreenFactoryInput): WizardScreenLike {
+function createWizardScreen(input: WizardScreenFactoryInput): WizardScreenLike {
   const model = new Model(input.model, input.session)
   const group = new Group(model, { context: input.context })
   const viewId = input.view.view_id ?? null
