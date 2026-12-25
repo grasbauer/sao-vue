@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // @vitest-environment jsdom
-/* global HTMLDialogElement, Event */
+/* global HTMLDialogElement, Event, MouseEvent */
 
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EmailComposeController } from './controller'
 import type { EmailComposeRecord, EmailControllerOptions } from './controller'
 import EmailDialog from './EmailDialog.vue'
@@ -65,6 +65,65 @@ function options(overrides: Partial<EmailControllerOptions> = {}): EmailControll
 }
 
 describe('EmailDialog', () => {
+  it('formats the body through the email toolbar', async () => {
+    const { record } = fixture(() => null)
+    const controller = new EmailComposeController('Groups: Fixture', record, [], undefined, options({ rtl: true }))
+    const locale = { ...english, gettext: (message: string) => `Translated ${message}` }
+    const wrapper = mount(EmailDialog, {
+      attachTo: document.body,
+      props: { controller, locale },
+    })
+    const body = wrapper.get('.sao-email-body')
+    const execCommand = vi.fn((command: string) => {
+      if (command === 'bold') body.element.innerHTML = '<b>Formatted</b>'
+      return true
+    })
+    const original = Object.getOwnPropertyDescriptor(document, 'execCommand')
+    Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true })
+
+    try {
+      await settle()
+      expect(wrapper.find('img[src$="/tryton-cancel.svg"]').exists()).toBe(true)
+      expect(wrapper.find('img[src$="/tryton-send.svg"]').exists()).toBe(true)
+      const toolbar = wrapper.get('.sao-email-toolbar[role="toolbar"]')
+      expect(toolbar.attributes('aria-label')).toBe('Translated Formatting')
+      const bold = toolbar.get('button[aria-label="Translated Bold"]')
+      expect(bold.get('img').attributes()).toMatchObject({ class: 'sao-icon', alt: '', width: '24', height: '24' })
+      const mousedown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      bold.element.dispatchEvent(mousedown)
+      expect(mousedown.defaultPrevented).toBe(true)
+      await bold.trigger('click')
+      expect(controller.body).toBe('<b>Formatted</b>')
+
+      const groups = toolbar.findAll('[role="group"]')
+      await groups[1].get('button').trigger('click')
+      const size = toolbar.findAll('details')[1]
+      expect(size.get('summary').text()).toBe('Translated Size')
+      expect(size.get('summary').attributes('aria-disabled')).toBeUndefined()
+      size.element.setAttribute('open', '')
+      await size.get('[role="menuitem"]').trigger('click')
+      expect(size.attributes('open')).toBeUndefined()
+
+      const color = toolbar.get<HTMLInputElement>('input[type="color"]')
+      expect(color.attributes('aria-label')).toBe('Translated Text color')
+      expect(color.attributes('disabled')).toBeUndefined()
+      await color.trigger('focusin')
+      color.element.value = '#123456'
+      await color.trigger('change')
+      expect(execCommand.mock.calls).toEqual([
+        ['styleWithCSS', false, false], ['bold', false, undefined],
+        ['styleWithCSS', false, false], ['justifyRight', false, undefined],
+        ['styleWithCSS', false, false], ['fontsize', false, '1'],
+        ['styleWithCSS', false, false], ['foreColor', false, '#000000'],
+        ['styleWithCSS', false, false], ['foreColor', false, '#123456'],
+      ])
+    } finally {
+      if (original) Object.defineProperty(document, 'execCommand', original)
+      else Reflect.deleteProperty(document, 'execCommand')
+      wrapper.unmount()
+    }
+  })
+
   it('binds template fields, completion, reports, attachments and body into send', async () => {
     const sendCalls: { method: string; params: readonly RpcValue[] | undefined }[] = []
     const opener = document.createElement('button')

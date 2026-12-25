@@ -1,20 +1,14 @@
 <script setup lang="ts">
-/* global document, Event, HTMLElement, HTMLInputElement, MouseEvent, window */
+/* global document, Event, HTMLElement, window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.RichText).
 import { computed, onMounted, useTemplateRef, watch } from 'vue'
 import { sanitizeHtml } from '../../../security/html-sanitizer'
-import { iconUrl } from '../../../shell/assets'
-import type { IconName } from '../../../shell/assets'
 import { useFormContext } from '../context'
 import { bc47, scalarField } from './common'
 import type { ScalarWidgetProps } from './common'
-import {
-  normalizeRichText,
-  richTextAlignmentCommands,
-  richTextSelections,
-  richTextStyleCommands,
-} from './richtext'
+import { normalizeRichText } from './richtext'
+import RichTextToolbar from './RichTextToolbar.vue'
 import TranslationEditor from './TranslationEditor.vue'
 
 const props = defineProps<ScalarWidgetProps>()
@@ -25,16 +19,11 @@ const rootRef = useTemplateRef<HTMLElement>('rootRef')
 
 const adapter = computed(() => scalarField(props.record, props.field))
 const rtl = computed(() => document.documentElement.dir === 'rtl')
-const alignmentCommands = computed(() => richTextAlignmentCommands(rtl.value))
 const translatable = computed(() => Boolean(props.field.attributes.translate))
 const toolbar = computed(() => Number.parseInt(String(props.field.attributes.toolbar ?? '1'), 10) !== 0)
 
 function gettext(message: string): string {
   return ports.gettext?.(message) ?? message
-}
-
-function icon(name: string): string | undefined {
-  return iconUrl(`tryton-format-${name}` as IconName)
 }
 
 const clientValue = computed(() => {
@@ -115,19 +104,6 @@ function applyCommand(command: string, value?: string): void {
   editorRef.value?.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-function toggleDropdown(event: MouseEvent): void {
-  if (props.state.readonly) event.preventDefault()
-}
-
-function applySelection(command: string, value: string | number, event: MouseEvent): void {
-  applyCommand(command, String(value))
-  ;(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')
-}
-
-function applyColor(event: Event): void {
-  applyCommand('foreColor', (event.target as HTMLInputElement).value)
-}
-
 defineExpose({ commit, modified })
 </script>
 
@@ -141,99 +117,13 @@ defineExpose({ commit, modified })
       v-if="toolbar"
       class="panel-heading form-richtext__heading"
     >
-      <div
-        class="btn-toolbar form-richtext__toolbar"
-        role="toolbar"
-      >
-        <div
-          class="btn-group"
-          role="group"
-        >
-          <button
-            v-for="spec in richTextStyleCommands"
-            :key="spec.command"
-            type="button"
-            class="btn btn-default"
-            :title="gettext(spec.label)"
-            :aria-label="gettext(spec.label)"
-            :disabled="state.readonly"
-            @mousedown.prevent
-            @click="applyCommand(spec.command)"
-          >
-            <img
-              class="icon"
-              :src="icon(spec.icon)"
-              alt=""
-              aria-hidden="true"
-            >
-          </button>
-        </div>
-        <details
-          v-for="selection in richTextSelections"
-          :key="selection.command"
-          class="btn-group form-richtext__dropdown"
-          data-sao-dropdown="true"
-        >
-          <summary
-            class="btn btn-default dropdown-toggle"
-            :aria-disabled="state.readonly || undefined"
-            @mousedown.prevent
-            @click="toggleDropdown"
-          >
-            {{ gettext(selection.heading) }}
-            <span class="caret" />
-          </summary>
-          <div
-            class="dropdown-menu form-richtext__menu"
-            role="menu"
-          >
-            <button
-              v-for="option in selection.options"
-              :key="String(option)"
-              type="button"
-              role="menuitem"
-              :disabled="state.readonly"
-              @mousedown.prevent
-              @click="applySelection(selection.command, option, $event)"
-            >
-              {{ option }}
-            </button>
-          </div>
-        </details>
-        <div
-          class="btn-group"
-          role="group"
-        >
-          <button
-            v-for="spec in alignmentCommands"
-            :key="spec.command"
-            type="button"
-            class="btn btn-default"
-            :title="gettext(spec.label)"
-            :aria-label="gettext(spec.label)"
-            :disabled="state.readonly"
-            @mousedown.prevent
-            @click="applyCommand(spec.command)"
-          >
-            <img
-              class="icon"
-              :src="icon(spec.icon)"
-              alt=""
-              aria-hidden="true"
-            >
-          </button>
-        </div>
-        <input
-          class="btn btn-default form-richtext__color"
-          type="color"
-          value="#000000"
-          :disabled="state.readonly"
-          :aria-label="gettext('Text color')"
-          @mousedown.prevent
-          @focusin="applyColor"
-          @change="applyColor"
-        >
-      </div>
+      <RichTextToolbar
+        variant="form"
+        :rtl="rtl"
+        :readonly="state.readonly"
+        :gettext="gettext"
+        @command="applyCommand"
+      />
     </div>
     <div class="panel-body form-richtext__body">
       <div class="input-group">
