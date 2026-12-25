@@ -191,7 +191,14 @@ export class WorkspaceTab {
   }
 }
 
-export type WorkspaceTabFactory = (attributes: WorkspaceTabAttributes) => WorkspaceTab | Promise<WorkspaceTab>
+interface WorkspaceCreateOptions {
+  readonly restoring?: boolean
+}
+
+export type WorkspaceTabFactory = (
+  attributes: WorkspaceTabAttributes,
+  options: WorkspaceCreateOptions,
+) => WorkspaceTab | Promise<WorkspaceTab>
 
 export class Workspace {
   readonly #tabs: WorkspaceTab[] = []
@@ -217,24 +224,24 @@ export class Workspace {
   add(tab: WorkspaceTab): WorkspaceTab {
     if (!this.#tabs.includes(tab)) {
       this.#tabs.push(tab)
-      this.#tabSubscriptions.set(tab, tab.subscribe(() => {
-        if (this.#current === tab) this.changed()
-      }))
+      this.#tabSubscriptions.set(tab, tab.subscribe(() => this.changed()))
     }
     this.select(tab)
     return tab
   }
 
-  async create(attributes: WorkspaceTabAttributes): Promise<WorkspaceTab | null> {
+  async create(attributes: WorkspaceTabAttributes, options: WorkspaceCreateOptions = {}): Promise<WorkspaceTab | null> {
     const input = { ...attributes, context: attributes.context ?? {} }
-    for (const tab of this.#tabs) {
-      if (tab.compare(input)) {
-        this.select(tab)
-        return tab
+    if (!options.restoring) {
+      for (const tab of this.#tabs) {
+        if (tab.compare(input)) {
+          this.select(tab)
+          return tab
+        }
       }
     }
     if (!this.factory) return null
-    return this.add(await this.factory(input))
+    return this.add(await this.factory(input, options))
   }
 
   select(tab: WorkspaceTab | null): void {
@@ -624,8 +631,8 @@ export class FormWorkspaceTab extends WorkspaceTab {
     if (routed) return routed
     const currentView = this.screen.currentView
     const loadedIds = this.viewIds
-    const rotated = currentView && this.screen.currentRecord && this.screen.currentRecord.id > -1
-      && currentView.type === 'form' ? rotateViewIds(loadedIds, currentView.id)
+    const rotated = currentView && (currentView.type !== 'form' || (this.screen.currentRecord?.id ?? -1) >= 0)
+      ? rotateViewIds(loadedIds, currentView.id)
       : loadedIds
     return encodeModelPath({
       model: this.screen.model.name,

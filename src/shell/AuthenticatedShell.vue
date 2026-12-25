@@ -29,6 +29,7 @@ import { showNotification } from '../services/notifications'
 import WorkspaceView from '../workspace/WorkspaceView.vue'
 import ScreenTabPanel from '../workspace/ScreenTabPanel.vue'
 import { BoardWorkspaceTab, createWorkspaceTab } from '../workspace/board-tab'
+import { WorkspacePersistence } from '../workspace/persistence'
 import { createScreenView, treeOpenRecordTabAttributes } from '../workspace/screen-tab'
 import { FormWorkspaceTab, Workspace } from '../workspace/tabs'
 import { SaoBoard } from '../views/board'
@@ -171,6 +172,11 @@ let dispatcher!: ActionDispatcher
 let formPorts!: FormActionPorts
 let wizardManager!: WizardManager
 let router: WorkspaceRouter | undefined
+const workspacePersistence = new WorkspacePersistence(props.identity.database, props.identity.userId)
+let initialization: Promise<void> | undefined
+let initialized = false
+let loggingOut = false
+let mounted = false
 
 function describe(error: unknown): string {
   void error
@@ -211,11 +217,12 @@ function chooseTemplate(template?: number) {
   current?.resolve(template)
 }
 
-workspace = new Workspace(async attributes => {
+workspace = new Workspace(async (attributes, { restoring }) => {
   try {
     if (typeof attributes.model === 'string') await modelAccess.load(attributes.model)
-    return await createWorkspaceTab(attributes, {
+    const tab = await createWorkspaceTab(attributes, {
       session: props.session,
+      restoring,
       userId: () => props.identity.userId,
       modelAccess,
       modelHistory,
@@ -251,8 +258,13 @@ workspace = new Workspace(async attributes => {
         },
       },
     })
+    if (restoring && !mounted) {
+      tab.dispose()
+      throw new Error('Workspace was unmounted')
+    }
+    return tab
   } catch (error) {
-    shellError.value = describe(error)
+    if (!restoring) shellError.value = describe(error)
     throw error
   }
 })
@@ -397,9 +409,11 @@ async function initialize() {
       modelHistory.loadHistory().catch(() => []),
       modelName.loadNames().catch(() => ({})),
     ])
-    await reloadMenu()
+    const menuLoaded = await reloadMenu().then(() => true, () => false)
+    if (!mounted) return
+    const restored = await workspacePersistence.restore(workspace, () => mounted)
     const currentPreferences = preferences.value
-    if (currentPreferences) {
+    if (mounted && menuLoaded && !restored && currentPreferences) {
       for (const action of startupActionIds(currentPreferences)) {
         await dispatcher.execute(action, {}, {})
       }
@@ -407,7 +421,11 @@ async function initialize() {
   } catch {
     // reloadMenu already reports the failure in the shell.
   } finally {
-    router?.start()
+    if (mounted) {
+      initialized = true
+      if (!loggingOut) workspacePersistence.save(workspace)
+      router?.start(true)
+    }
   }
 }
 
@@ -636,15 +654,30 @@ async function preferencesClosed() {
   }
 }
 
-function requestLogout() {
-  void workspace.closeAll(() => window.confirm(props.locale.gettext('Close all tabs?')))
-    .then(closed => {
-      if (closed) emit('logout')
-    })
+async function requestLogout() {
+  if (loggingOut) return
+  loggingOut = true
+  let closed = false
+  try {
+    await initialization
+    if (!mounted) return
+    workspacePersistence.save(workspace)
+    closed = await workspace.closeAll(() => window.confirm(props.locale.gettext('Close all tabs?')))
+    if (closed) emit('logout')
+  } finally {
+    if (!closed) {
+      loggingOut = false
+      if (mounted && initialized) workspacePersistence.save(workspace)
+    }
+  }
 }
 
+const disposePersistence = workspace.subscribe(() => {
+  if (initialized && !loggingOut) workspacePersistence.save(workspace)
+})
 let disposeShortcuts: (() => void) | undefined
 onMounted(() => {
+  mounted = true
   disposeShortcuts = installWorkspaceShortcuts(window, workspace)
   props.bus?.register(notificationChannel, notifyUser)
   void refreshNotificationCount()
@@ -658,10 +691,12 @@ onMounted(() => {
     open: async link => { await open(link) },
     database: () => props.session.database,
   })
-  void initialize()
+  initialization = initialize()
 })
 
 onBeforeUnmount(() => {
+  mounted = false
+  disposePersistence()
   disposeShortcuts?.()
   props.bus?.unregister(notificationChannel, notifyUser)
   clearSearchResults()
