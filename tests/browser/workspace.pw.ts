@@ -250,6 +250,11 @@ test('phones merge the tab strip and record heading into one bar', async ({ page
   await picker.click()
   await page.locator('.sao-workspace-tabs__picker').getByRole('button', { name: 'Parteien' }).click()
   await expect(toolbar.locator('.sao-record-toolbar__mobile-title')).toContainText('Parteien')
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  for (const control of ['back', 'title', 'save']) {
+    await expect(page.locator(`.sao-record-toolbar__mobile-${control}:visible`)).toHaveCount(0)
+  }
 })
 
 test('phones offer Save next to the heading only while the record is modified', async ({ page }) => {

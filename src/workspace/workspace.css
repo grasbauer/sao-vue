@@ -362,13 +362,6 @@
   cursor: pointer;
 }
 
-.sao-record-toolbar__mobile-back,
-.sao-record-toolbar__mobile-title,
-.sao-record-toolbar__mobile-save,
-.sao-record-toolbar__more {
-  display: none;
-}
-
 .sao-record-toolbar__buttons,
 .sao-record-toolbar__group {
   display: flex;
@@ -580,6 +573,13 @@
 .sao-record-toolbar__view:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+.sao-record-toolbar__mobile-back,
+.sao-record-toolbar__mobile-title,
+.sao-record-toolbar__mobile-save,
+.sao-record-toolbar__more {
+  display: none;
 }
 
 @media (max-width: 991px) {
