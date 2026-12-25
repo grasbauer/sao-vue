@@ -1,10 +1,16 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { createApp, h, ref } from 'vue'
+import { Group, Model } from '../../src/data'
+import type { DataSession, FieldDescription } from '../../src/data'
 import { english } from '../../src/i18n/locale'
+import { ScreenController } from '../../src/screens/controller'
+import type { FormView as FormViewDescriptor } from '../../src/views/schema'
+import { FormViewController } from '../../src/views/form'
 import { CommonDialogs } from '../../src/window/common'
 import CommonDialogHost from '../../src/window/CommonDialogHost.vue'
 import { encodeModelPath } from '../../src/workspace/route'
 import { installWorkspaceShortcuts } from '../../src/workspace/shortcuts'
+import ScreenTabPanel from '../../src/workspace/ScreenTabPanel.vue'
 import { FormWorkspaceTab, Workspace, WorkspaceTab } from '../../src/workspace/tabs'
 import type { WorkspaceCommandId, WorkspaceScreenLike } from '../../src/workspace/tabs'
 import type { WorkspaceTabAttributes as RouteAttributes } from '../../src/workspace/route'
@@ -13,6 +19,8 @@ import WorkspaceView from '../../src/workspace/WorkspaceView.vue'
 import { workspaceDialogPorts } from '../../src/workspace/dialog-ports'
 
 const params = new URLSearchParams(location.search)
+const formMode = params.get('form') === '1'
+if (formMode) await import('../../src/shell/theme.css')
 const log = ref('')
 const workspace = new Workspace(attributes => new DeepTab(attributes))
 const dialogs = new CommonDialogs(english)
@@ -108,6 +116,65 @@ if (params.get('dirty') === '1') {
   }))
 }
 
+if (formMode) {
+  const fields: Record<string, FieldDescription> = {
+    party: { name: 'party', type: 'char', string: 'Partei', required: true },
+    sale_date: { name: 'sale_date', type: 'char', string: 'Verkaufsdatum' },
+    untaxed_amount: { name: 'untaxed_amount', type: 'float', string: 'Netto', readonly: true, digits: [16, 2] },
+    currency: { name: 'currency', type: 'many2one', string: 'Currency', relation: 'currency.currency' },
+  }
+  const arch = `<form col="4">
+    <label name="party"/>
+    <field name="party" colspan="3"/>
+    <notebook colspan="4">
+      <page string="Verkauf" id="sale">
+        <label name="sale_date"/>
+        <field name="sale_date"/>
+        <group col="2" colspan="2" id="amount">
+          <label name="untaxed_amount" xalign="1.0" xexpand="1"/>
+          <field name="untaxed_amount" xalign="1.0" xexpand="0" symbol="currency"/>
+        </group>
+      </page>
+      <page string="Sonstiges" id="other">
+        <label name="party"/>
+      </page>
+    </notebook>
+  </form>`
+  const formSession: DataSession = {
+    context: {},
+    async call({ method }) {
+      if (method === 'model.currency.currency.get_symbol') return ['USD', 1]
+      if (method === 'model.sale.sale.fields_view_get') {
+        return { view_id: 1, type: 'form', arch, fields }
+      }
+      return []
+    },
+  }
+  const model = new Model('sale.sale', formSession)
+  model.addFields(fields)
+  const group = new Group(model)
+  const record = group.newRecord(false, 1)
+  group.add(record)
+  Object.assign(record.values, { party: 'Dwight Schrute', sale_date: '16.10.2026', untaxed_amount: 397.84, currency: 1 })
+  for (const key of Object.keys(fields)) record.loaded[key] = true
+
+  const formScreen = new ScreenController(group, {
+    mode: ['tree', 'form'],
+    createView: (descriptor, currentScreen) =>
+      descriptor.type === 'form' ? new FormViewController(descriptor as FormViewDescriptor, currentScreen) : {},
+  })
+  await formScreen.selectRecord(record)
+  await formScreen.switchView({ type: 'form' })
+
+  const tab = new FormWorkspaceTab(formScreen as unknown as WorkspaceScreenLike, { model: 'sale.sale', name: 'Verkauf' }, {
+    ...workspaceDialogPorts(dialogs),
+    modelAccess: { get: () => ({ read: true, write: true, create: true, delete: true }) },
+  })
+  workspace.add(tab)
+  workspace.add(new DeepTab({ model: 'party.party', name: 'Parteien' }))
+  workspace.select(tab)
+}
+
 const router = new WorkspaceRouter(workspace, {
   window,
   database: () => 'demo',
@@ -131,7 +198,9 @@ createApp({
         }
       },
     }, {
-      panel: ({ tab }: { tab: WorkspaceTab }) => h('p', `Panel ${tab.name}`),
+      panel: ({ tab }: { tab: WorkspaceTab }) => formMode && tab instanceof FormWorkspaceTab
+        ? h(ScreenTabPanel, { tab, locale: english })
+        : h('p', `Panel ${tab.name}`),
       empty: () => 'No workspace tab',
     }),
     h(CommonDialogHost, { dialogs, locale: english }),

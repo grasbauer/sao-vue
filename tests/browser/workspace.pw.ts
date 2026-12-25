@@ -198,3 +198,29 @@ test('the toolbar copies the tab link and the tab picker switches tabs', async (
   await page.getByRole('button', { name: 'Copy link', exact: true }).click()
   await expect(page.locator('body')).toHaveAttribute('data-copied', page.url())
 })
+
+test('workspace tabs, heading, form fields, and notebook tabs share aligned left and right edges', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/tests/browser/workspace.html?form=1')
+
+  const root = page.locator('.sao-workspace-tabs')
+  const rootBox = (await root.boundingBox())!
+  const firstTabText = (await page.locator('.sao-workspace-tabs__tab .sao-workspace-tabs__name--long').first().boundingBox())!
+  const headingText = (await page.locator('.sao-record-toolbar__title--long').first().boundingBox())!
+  const fieldLabel = (await page.locator('.sao-form label.form-label').first().boundingBox())!
+  const notebookTabText = (await page.locator('.sao-form .form-notebook > .nav-tabs > li:not([hidden]) > button > span').first().boundingBox())!
+  const pickerButton = (await page.locator('.sao-workspace-tabs__picker > summary').boundingBox())!
+  const viewSwitchEnd = (await page.locator('.sao-record-toolbar__view').last().boundingBox())!
+  const totalBox = (await page.locator('.sao-form .form-item--stacked.xalign-end .input-group').boundingBox())!
+
+  const expectedGutter = 24
+  expect(Math.abs((firstTabText.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
+  expect(Math.abs((headingText.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
+  expect(Math.abs((fieldLabel.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
+  expect(Math.abs((notebookTabText.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
+
+  const rightEdge = rootBox.x + rootBox.width
+  expect(Math.abs((rightEdge - (pickerButton.x + pickerButton.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+  expect(Math.abs((rightEdge - (viewSwitchEnd.x + viewSwitchEnd.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+  expect(Math.abs((rightEdge - (totalBox.x + totalBox.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+})

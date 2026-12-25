@@ -130,7 +130,6 @@
     grid-row: var(--form-footer-row);
     align-self: start;
     margin-block-start: 0.75rem;
-    margin-inline-start: 5px;
     border-block-start: 1px solid var(--sao-border, #ddd);
     pointer-events: none;
   }
@@ -391,6 +390,7 @@
 .sao-form .form-notebook > .nav-tabs {
   display: flex;
   flex-wrap: wrap;
+  gap: 1.25rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -405,7 +405,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.55rem 0.85rem;
+  padding: 0.55rem 0;
   border: 0;
   border-block-end: 2px solid transparent;
   margin-block-end: -1px;
