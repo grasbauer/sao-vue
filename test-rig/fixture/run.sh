@@ -8,6 +8,7 @@ mkdir -p -- "$work_dir"
 work_dir=$(cd -- "$work_dir" && pwd)
 database_dir="$work_dir/db"
 snapshot="$work_dir/seed.sqlite"
+invoices_snapshot="$work_dir/invoices-seed.sqlite"
 venv="$work_dir/venv"
 python=$(command -v "${PYTHON:-python3}")
 
@@ -67,6 +68,24 @@ setup() {
     "$venv/bin/python" -m pip check
 }
 
+setup_invoices() {
+    local module
+    local upstream="$work_dir/invoice-upstream"
+    local modules=(country currency party company product account account_product account_invoice)
+    local sources=()
+    if [[ ! -x "$venv/bin/trytond-admin" ]]; then
+        setup
+    fi
+    for module in "${modules[@]}"; do
+        bash "$rig_dir/fetch-tryton.sh" "modules/$module" "$upstream"
+        sources+=("$upstream/modules/$module")
+    done
+    "$venv/bin/python" -m pip install --disable-pip-version-check -r "$fixture_dir/invoices-requirements.lock"
+    "$venv/bin/python" -m pip install --disable-pip-version-check \
+        --no-build-isolation --no-deps "${sources[@]}"
+    "$venv/bin/python" -m pip check
+}
+
 seed() {
     local seed_dir seed_source_state
     seed_source_state=$("$python" "$rig_dir/parity/source_state.py")
@@ -102,6 +121,21 @@ PY
     printf 'Created Tryton seed: %s\n' "$snapshot"
 }
 
+seed_invoices() {
+    local seed_dir
+    seed_dir=$(mktemp -d "$work_dir/invoices.XXXXXXXX")
+    (
+        trap 'rm -rf -- "$seed_dir"' EXIT
+        export TRYTOND_DATABASE__PATH="$seed_dir"
+        export TRYTONPASSFILE="$seed_dir/password"
+        "$venv/bin/python" "$fixture_dir/fixture.py" prepare-seed
+        printf '\n' | "$venv/bin/trytond-admin" -d seed -u account_invoice --activate-dependencies
+        "$venv/bin/python" -B "$fixture_dir/invoices_seed.py"
+        "$venv/bin/python" "$fixture_dir/fixture.py" copy "$seed_dir/seed.sqlite" "$invoices_snapshot"
+    )
+    printf 'Created Tryton invoice seed: %s\n' "$invoices_snapshot"
+}
+
 database_path() {
     local name=${1:?provide a fixture database name}
     if [[ ! "$name" =~ ^[a-z][a-z0-9_-]*$ ]]; then
@@ -112,16 +146,21 @@ database_path() {
 }
 
 restore() {
-    local target
+    local target source="$snapshot"
     target=$(database_path "$1")
+    if [[ "$1" == invoices ]]; then
+        source="$invoices_snapshot"
+    fi
     mkdir -p -- "$database_dir"
-    "$venv/bin/python" "$fixture_dir/fixture.py" copy "$snapshot" "$target"
+    "$venv/bin/python" "$fixture_dir/fixture.py" copy "$source" "$target"
     printf 'Restored Tryton database: %s\n' "$1"
 }
 
 case "${1:-}" in
     setup) setup ;;
+    setup-invoices) setup_invoices ;;
     seed) seed ;;
+    seed-invoices) seed_invoices ;;
     restore) restore "${2:-}" ;;
     serve)
         target=$(database_path "${2:-}")
@@ -201,5 +240,17 @@ case "${1:-}" in
         report_event production-smoke "$source_state"
         printf 'Tryton production smoke passed: packaged client authenticated through the pinned backend.\n'
         ;;
-    *) printf 'Usage: %s {setup|seed|restore NAME|serve NAME|handshake|csv|email|smoke|production-smoke}\n' "$0" >&2; exit 1 ;;
+    invoices)
+        repo_dir=$(dirname -- "$rig_dir")
+        if [[ ! -f "$invoices_snapshot" ]]; then
+            seed_invoices
+        fi
+        (
+            cd -- "$repo_dir"
+            npm exec -- vite build --outDir "$work_dir/invoices-dist" --emptyOutDir
+        )
+        restore invoices
+        "$venv/bin/python" "$fixture_dir/fixture.py" probe invoices invoices
+        ;;
+    *) printf 'Usage: %s {setup|setup-invoices|seed|seed-invoices|restore NAME|serve NAME|handshake|csv|email|smoke|production-smoke|invoices}\n' "$0" >&2; exit 1 ;;
 esac
