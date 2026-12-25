@@ -42,6 +42,7 @@ const leadingWidth = ref(0)
 const selectionWidth = ref(0)
 const headerHeight = ref(0)
 const pinsCrowdViewport = ref(false)
+const moreColumns = ref(false)
 
 interface FlatRow {
   readonly row: TreeRow
@@ -95,6 +96,12 @@ const hasLeadingColumn = computed(() => {
   return controller.draggable || controller.optionalColumns.length > 0
 })
 
+function measureOverflow() {
+  const scroll = scrollRef.value
+  // scrollLeft is negative in right-to-left layouts
+  moreColumns.value = !!scroll && scroll.scrollWidth - scroll.clientWidth - Math.abs(scroll.scrollLeft) > 1
+}
+
 watch([scrollRef, leadingHeader, selectionHeader, identityColumnIndex], ([scroll, leading, selection], _, onCleanup) => {
   const identity = scroll?.querySelector('thead .pinned-identity')
   const measure = () => {
@@ -104,11 +111,12 @@ watch([scrollRef, leadingHeader, selectionHeader, identityColumnIndex], ([scroll
     const viewportWidth = scroll?.clientWidth ?? 0
     const pinnedWidth = leadingWidth.value + selectionWidth.value + (identity?.getBoundingClientRect().width ?? 0)
     pinsCrowdViewport.value = viewportWidth > 0 && pinnedWidth > viewportWidth * 2 / 3
+    measureOverflow()
   }
   measure()
   if (typeof ResizeObserver === 'undefined') return
   const observer = new ResizeObserver(measure)
-  for (const element of [scroll, leading, selection, identity]) {
+  for (const element of [scroll, scroll?.querySelector('table'), leading, selection, identity]) {
     if (element) observer.observe(element)
   }
   onCleanup(() => observer.disconnect())
@@ -420,8 +428,9 @@ defineExpose({
     <div
       ref="scrollRef"
       class="treeview responsive"
-      :class="{ 'tree-unpinned': pinsCrowdViewport }"
+      :class="{ 'tree-unpinned': pinsCrowdViewport, 'tree-more-columns': moreColumns }"
       :style="{ '--tree-header-height': `${headerHeight}px` }"
+      @scroll="measureOverflow"
     >
       <table
         class="tree table table-hover table-condensed"
@@ -880,5 +889,22 @@ td.edited {
   display: inline-block;
   min-width: 8ch;
   width: 100%;
+}
+@media (max-width: 767px) {
+  .tree-utility {
+    padding-inline: 0;
+  }
+  .selection-state {
+    padding-inline: 0.125rem;
+  }
+  .tree-menu-toggle {
+    inline-size: 1.25rem;
+  }
+  .tree-more-columns {
+    mask-image: linear-gradient(to left, rgb(0 0 0 / 15%), black 1.5rem);
+  }
+  .tree-more-columns:dir(rtl) {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 15%), black 1.5rem);
+  }
 }
 </style>
