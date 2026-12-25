@@ -20,6 +20,7 @@ import { ListFormViewController } from '../views/list-form/controller'
 import { TreeViewController } from '../views/tree/controller'
 import type { TreeColumnPorts } from '../views/tree/columns'
 import type { CalendarView, GraphView, ListFormView, TreeView, ViewDescriptor, ViewId, ViewType } from '../views/schema'
+import { isWorkspaceListView } from './persistence'
 import { FormWorkspaceTab } from './tabs'
 import type { FormTabPorts, WorkspaceScreenLike } from './tabs'
 import type { WorkspaceTabAttributes } from './route'
@@ -49,6 +50,7 @@ export function treeOpenRecordTabAttributes(params: TreeOpenRecordParams): Works
 
 export interface CreateFormWorkspaceTabOptions {
   readonly session: DataSession
+  readonly restoring?: boolean
   readonly modelAccess?: ModelAccessProvider
   readonly modelChat?: Pick<ModelChat, 'hasOwn'>
   readonly modelHistory?: Pick<ModelHistory, 'includes'>
@@ -163,18 +165,35 @@ export async function createFormWorkspaceTab(
     ...(modelHistory ? { modelHistory } : {}),
     createChat,
   }
-  const tab = new FormWorkspaceTab(screen as unknown as WorkspaceScreenLike, attributes, tabPorts)
-  await screen.switchView()
-  if (attributes.res_id) {
+  const view = await screen.switchView()
+  if (options.restoring) {
+    const expectedView = attributes.view_ids?.[0]
+    const resId = attributes.res_id
+    if ((expectedView != null && view?.id !== expectedView)
+      || (resId === undefined ? !isWorkspaceListView(view?.type) : view?.type !== 'form')) {
+      throw new Error('Saved workspace view is not available')
+    }
+  }
+  if (attributes.res_id || (options.restoring && attributes.res_id === 0)) {
     const ids = Array.isArray(attributes.res_id) ? attributes.res_id : [attributes.res_id]
     await screen.load(ids)
     const first = ids.length ? group.get(ids[0]) : undefined
     if (first) await screen.selectRecord(first)
+    if (options.restoring) await screen.display()
   } else {
     if (screen.currentView?.type === 'form') await screen.newRecord()
-    if (screen.currentView && ['tree', 'graph', 'calendar'].includes(screen.currentView.type)) {
+    if (screen.currentView && (['tree', 'graph', 'calendar'].includes(screen.currentView.type)
+      || (options.restoring && screen.currentView.type === 'list-form'))) {
       await screen.search()
     }
   }
-  return tab
+  if (options.restoring && typeof attributes.res_id === 'number') {
+    const resId = attributes.res_id
+    if (screen.currentRecord?.id !== resId || screen.currentRecord.exception) {
+      throw new Error('Saved workspace record could not be loaded')
+    }
+    const rows = await model.execute<{ id: number }[]>('read', [[resId], ['id']], screen.context, false)
+    if (!rows.some(row => row.id === resId)) throw new Error('Saved workspace record is not available')
+  }
+  return new FormWorkspaceTab(screen as unknown as WorkspaceScreenLike, attributes, tabPorts)
 }
