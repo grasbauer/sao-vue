@@ -2,12 +2,38 @@
 
 import { afterEach, expect, test, vi } from 'vitest'
 import { iconUrl, playSound, sizedAvatarUrl } from './assets'
+import { IconFactory } from './icons'
 
 afterEach(() => vi.unstubAllGlobals())
 
 test('resolves local icon names without allowing arbitrary paths', () => {
   expect(iconUrl('tryton-search')).toBe('/images/tryton-search.svg')
+  expect(iconUrl('tryton-party')).toBeUndefined()
   expect(iconUrl('tryton-../../other')).toBeUndefined()
+})
+
+test('resolves non-bundled icons through Tryton without a local request', async () => {
+  vi.stubGlobal('URL', class extends URL {
+    static override createObjectURL() { return 'blob:tryton-icon' }
+    static override revokeObjectURL() {}
+  })
+  const call = vi.fn(async ({ method }: { method: string }) => method === 'model.ir.ui.icon.list_icons'
+    ? [[1, 'tryton-party']]
+    : [{ name: 'tryton-party', icon: '<svg xmlns="http://www.w3.org/2000/svg"/>' }])
+  const send = vi.fn<typeof fetch>()
+  const factory = new IconFactory({ call }, send)
+  try {
+    await expect(factory.getIconUrl('tryton-party')).resolves.toBe('blob:tryton-icon')
+    await expect(factory.getIconUrl('tryton-unknown')).resolves.toBeNull()
+    expect(send).not.toHaveBeenCalled()
+    expect(call.mock.calls.map(([request]) => request.method)).toEqual([
+      'model.ir.ui.icon.list_icons',
+      'model.ir.ui.icon.read',
+      'model.ir.ui.icon.list_icons',
+    ])
+  } finally {
+    factory.clear()
+  }
 })
 
 test('sizes avatar urls with a query parameter instead of breaking existing queries', () => {
