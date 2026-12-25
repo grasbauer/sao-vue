@@ -245,6 +245,57 @@ test('terminal action groups have vertical breathing room without changing the g
   expect((await divider(root)).width).toBe('0px')
 })
 
+test('mobile form wraps relate pills and distinguishes footer actions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tests/browser/form.html?mobile-polish=1')
+
+  const shipments = page.getByRole('button', { name: 'Shipments 0', exact: true })
+  const invoices = page.getByRole('button', { name: 'Invoices 0', exact: true })
+  const returns = page.getByRole('button', { name: 'Returns 0', exact: true })
+  const relateBoxes = async () => {
+    const [first, second, third] = await Promise.all(
+      [shipments, invoices, returns].map(pill => pill.boundingBox()),
+    )
+    if (!first || !second || !third) throw new Error('Expected three visible relate pills')
+    return { first, second, third }
+  }
+
+  await expect(returns).toBeVisible()
+  await expect(page.locator('button[name="empty_moves"]')).toBeHidden()
+  await expect(shipments).toHaveCSS('flex-direction', 'row')
+  await expect(shipments).toHaveCSS('border-top-left-radius', '999px')
+  const roomy = await relateBoxes()
+  expect(roomy.second.x).toBeGreaterThan(roomy.first.x)
+  expect(roomy.third.x).toBeGreaterThan(roomy.second.x)
+  expect(roomy.third.y).toBe(roomy.first.y)
+
+  await page.setViewportSize({ width: 290, height: 844 })
+  const narrow = await relateBoxes()
+  expect(narrow.second.y).toBe(narrow.first.y)
+  expect(narrow.third.y).toBeGreaterThan(narrow.first.y)
+  expect(narrow.third.x).toBe(narrow.first.x)
+
+  const date = page.locator('.form-date .input-group')
+  const editable = page.locator('.form-char .input-group').filter({ has: page.getByLabel('Reference', { exact: true }) })
+  const readonly = page.locator('.form-char .input-group').filter({ has: page.getByLabel('Number', { exact: true }) })
+  await expect(date.getByRole('button', { name: 'Open the calendar' })).toBeVisible()
+  await expect(date).toHaveCSS('border-bottom-color', await editable.evaluate(el => getComputedStyle(el).borderBottomColor))
+  await page.getByLabel('Sale Date', { exact: true }).focus()
+  await expect(date).toHaveCSS('border-bottom-width', '1px')
+  await expect(date).toHaveCSS('border-bottom-style', 'solid')
+  await expect(date).toHaveCSS('box-shadow', 'none')
+  await expect(readonly).toHaveCSS('border-bottom-width', '1px')
+  await expect(readonly).toHaveCSS('border-bottom-style', 'dotted')
+
+  const cancel = page.getByRole('button', { name: 'Cancel', exact: true })
+  const quote = page.getByRole('button', { name: 'Quote', exact: true })
+  await expect(cancel).toBeEnabled()
+  await expect(cancel).toHaveCSS('color', 'rgb(113, 113, 122)')
+  await expect(cancel).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
+  await expect(quote).toHaveCSS('color', 'rgb(9, 9, 11)')
+  await expect(quote).toHaveCSS('border-top-color', 'rgb(228, 228, 231)')
+})
+
 test('keyboard tab navigation, expander toggle, cursor focus, and invalid-field reveal', async ({ page }) => {
   await page.goto('/tests/browser/form.html')
 
