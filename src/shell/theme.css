@@ -508,6 +508,11 @@ body {
     display: none;
   }
 
+  .sao-navbar .sao-user-menu__items {
+    max-block-size: calc(100dvh - 4rem);
+    overflow-y: auto;
+  }
+
   .sao-navbar__search-toggle.sao-navbar__button {
     display: inline-flex;
   }
