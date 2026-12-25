@@ -154,16 +154,16 @@ function makeScreen(
     readonly domain?: Domain
     readonly readonly?: boolean
     readonly detached?: boolean
+    readonly group?: Group
   } = {},
 ): ScreenController {
   const modelName = relation.value ?? ''
-  const model = new Model(modelName, props.record.model.session)
-  const group = makeGroup(model, context)
+  const group = options.group ?? makeGroup(new Model(modelName, props.record.model.session), context)
   return new ScreenController(group, {
     mode: screenModes,
     viewIds: viewIds(screenModes),
     viewsPreload: viewsPreload(),
-    domain: options.domain ?? [],
+    domain: options.domain,
     order: order(),
     readonly: options.readonly ?? false,
     excludeField: options.detached ? undefined : relationField.value,
@@ -269,6 +269,8 @@ async function syncGroup(display = true): Promise<void> {
   group.excludeField = relationField.value ?? null
   group.readonly = isMany2Many.value ? true : parentGroupReadonly()
   screen.screenReadonly = isMany2Many.value ? true : readonly.value
+  const dialogScreen = formDialog.value?.screen
+  if (dialogScreen?.group === group) dialogScreen.screenReadonly = screen.screenReadonly
   screen.setDomain(field.getDomain(props.record))
   if (!initializedGroups.has(group)) {
     initializedGroups.add(group)
@@ -412,6 +414,24 @@ function presentForm(target: ScreenController, options: FormWindowOptions): Prom
       onDestroy: () => finish(false),
     })
   })
+}
+
+async function presentOne2ManyForm(options: FormWindowOptions, record = screen.currentRecord): Promise<boolean> {
+  if (!hasFormMode.value) return false
+  const formScreen = makeScreen(['form'], screen.context, { group: screen.group })
+  formScreen.order = screen.order
+  formScreen.screenReadonly = screen.screenReadonly
+  try {
+    if (record && !await formScreen.selectRecord(record)) return false
+    const saved = await presentForm(formScreen, options)
+    if (saved && options.new && formScreen.currentRecord && formScreen.group === screen.group) {
+      await screen.selectRecord(formScreen.currentRecord)
+    }
+    return saved
+  } finally {
+    formScreen.dispose()
+    await screen.display(false)
+  }
 }
 
 function presentSearch(
@@ -627,7 +647,7 @@ async function newRecord(defaults: RpcObject = {}): Promise<void> {
       await screen.newRecord(initial)
       await applySequence()
     } else {
-      await presentForm(screen, {
+      await presentOne2ManyForm({
         new: true,
         defaults: initial,
         many: Number.isFinite(remainingSlots.value) ? Math.max(0, remainingSlots.value - 1) : -1,
@@ -645,10 +665,9 @@ async function editOne2Many(records: readonly DataRecord[]): Promise<void> {
   const total = records.length
   for (const [index, record] of records.entries()) {
     if (!await screen.selectRecord(record)) break
-    popup.value = true
-    const saved = await presentForm(screen, {
+    const saved = await presentOne2ManyForm({
       title: total > 1 ? `(${index + 1}/${total})` : label.value,
-    })
+    }, record)
     if (!saved) break
   }
 }
