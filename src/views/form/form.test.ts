@@ -132,6 +132,34 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
     wrapper.unmount()
   })
 
+  test('aligns default-height fields only in rows with visible mixed captions', async () => {
+    const { screen, fields } = await createRecordSetup({
+      inline: { string: 'Inline' },
+      stacked: { string: 'Stacked' },
+      top: { string: 'Top' },
+      later: { string: 'Later' },
+      hidden: { string: 'Hidden' },
+    }, {})
+    const view = parseForm(`
+      <form col="-1">
+        <field name="inline"/>
+        <label name="stacked"/><field name="stacked"/>
+        <field name="top" yalign="0"/>
+        <newline/>
+        <field name="later"/>
+        <label name="hidden" invisible="1"/><field name="hidden"/>
+      </form>
+    `, fields)
+    const controller = new FormViewController(view, screen)
+    const wrapper = mount(FormView, { props: { view, screen, controller } })
+    await controller.display()
+    await nextTick()
+
+    expect(wrapper.findAll('.form-item--align-field-bottom > .form-field')
+      .map(field => field.attributes('data-field-name'))).toEqual(['inline', 'stacked'])
+    wrapper.unmount()
+  })
+
   test('evaluates XML and PYSON conditional states on fields, labels, groups, and notebooks', async () => {
     const stateHidden = pyson({ invisible: new Equal(new Eval('state'), 'draft') })
     const stateRequired = pyson({ required: new Equal(new Eval('state'), 'confirmed') })

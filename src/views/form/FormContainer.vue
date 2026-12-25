@@ -46,6 +46,20 @@ const gridTemplate = computed(() => {
   return computeGridTemplate(layout.value, isCellVisible)
 })
 
+const mixedFieldRows = computed(() => {
+  const stackedRows = new Set<number>()
+  const inlineRows = new Set<number>()
+  for (const cell of layout.value.cells) {
+    if (cell.empty || cell.node.type !== 'field' || !controller.isNodeVisible(cell.node)) continue
+    if (cell.cellClasses.includes('form-item--stacked') && cell.label && controller.isNodeVisible(cell.label)) {
+      stackedRows.add(cell.placement.rowStart)
+    } else {
+      inlineRows.add(cell.placement.rowStart)
+    }
+  }
+  return new Set([...stackedRows].filter(row => inlineRows.has(row)))
+})
+
 function isFooterAction(node: FormNode): boolean {
   if (node.type === 'button' || node.type === 'link') return true
   if (node.type !== 'group' || node.attributes.string || node.attributes.expandable !== undefined) return false
@@ -112,6 +126,8 @@ function panedStyle(node: Extract<FormNode, { type: 'hpaned' | 'vpaned' }>, inde
       :key="cell.index"
       :class="[cell.cellClasses, {
         empty: cell.empty || !isCellVisible(cell),
+        'form-item--align-field-bottom': cell.node.type === 'field'
+          && cell.node.attributes.yalign === undefined && mixedFieldRows.has(cell.placement.rowStart),
         'form-footer-start': footerRows?.start === cell.placement.rowStart,
         'form-footer-end': footerRows?.end === cell.placement.rowStart,
       }]"
