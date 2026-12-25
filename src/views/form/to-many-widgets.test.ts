@@ -338,6 +338,42 @@ describe('to-many form widgets', () => {
     wrapper.unmount()
   })
 
+  test('updates delete availability when lines load after the toolbar renders', async () => {
+    const setup = await createRecordSetup({ lines: lineField() }, {})
+    const { wrapper, controller } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    const deleteButton = wrapper.get<HTMLButtonElement>('.form-to-many__delete')
+    expect(deleteButton.element.disabled).toBe(true)
+
+    await setup.record.set({
+      lines: [7, 8],
+      'lines.': [
+        { id: 7, name: 'Alpha', _delete: false },
+        { id: 8, name: 'Beta', _delete: true },
+      ],
+    }, false)
+    await controller.display()
+    await settle()
+    await showAllRows(wrapper)
+    const [protectedLine, allowedLine] = wrapper.findAll('.form-to-many tbody input[type="checkbox"]')
+    expect(protectedLine.element).toHaveProperty('checked', true)
+    expect(deleteButton.element.disabled).toBe(true)
+
+    await protectedLine.setValue(false)
+    await allowedLine.setValue(true)
+    await settle()
+    expect(deleteButton.element.disabled).toBe(false)
+    await deleteButton.trigger('click')
+    await settle()
+    expect(collectionPayload(setup)).toEqual([['delete', [8]]])
+
+    const undoButton = wrapper.get<HTMLButtonElement>('.form-to-many__undelete')
+    expect(undoButton.element.disabled).toBe(false)
+    await undoButton.trigger('click')
+    await settle()
+    expect(collectionPayload(setup)).toEqual([['add', [8]]])
+    wrapper.unmount()
+  })
+
   test('product mode creates one row for each selected product combination', async () => {
     const productTree = {
       type: 'tree',
@@ -464,12 +500,14 @@ describe('to-many form widgets', () => {
     await showAllRows(wrapper)
 
     expect(wrapper.get('.form-to-many__new').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('.form-to-many__delete').attributes('disabled')).toBeDefined()
     expect(wrapper.find('.form-to-many td.editable').exists()).toBe(false)
 
     await setup.model.fields.locked.setClient(setup.record, false)
     await controller.display()
     await settle()
     expect(wrapper.get('.form-to-many__new').attributes('disabled')).toBeUndefined()
+    expect(wrapper.get('.form-to-many__delete').attributes('disabled')).toBeUndefined()
     expect(wrapper.find('.form-to-many td.editable').exists()).toBe(true)
 
     await wrapper.get('.form-to-many__open').trigger('click')
