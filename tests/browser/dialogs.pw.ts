@@ -96,6 +96,9 @@ test.describe('mobile dialogs', () => {
     const pickerBox = (await fromPicker.boundingBox())!
     expect(pickerBox.y).toBe(fromBox.y)
     expect(pickerBox.x + pickerBox.width).toBe(fromBox.x + fromBox.width)
+    const datetime = dialog.getByRole('group', { name: 'Created At' })
+      .getByRole('textbox', { name: 'From', exact: true })
+    await expect(datetime).toHaveCSS('padding-inline-end', `${pickerBox.width}px`)
     await fromPicker.fill('2026-03-01')
     await expect(from).toHaveValue('2026-03-01')
     await expect(to).toHaveValue('2026-03-01')

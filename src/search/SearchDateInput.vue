@@ -124,8 +124,8 @@ function selectDate(event: Event) {
     font-size: 1rem;
   }
 
-  .date-input .date-input__entry {
-    padding-inline-end: 2.75rem;
+  .date-input__entry {
+    --sao-input-padding-inline-end: 2.75rem;
   }
 
   .date-input__picker {
