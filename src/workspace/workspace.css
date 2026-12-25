@@ -362,6 +362,13 @@
   cursor: pointer;
 }
 
+.sao-record-toolbar__mobile-back,
+.sao-record-toolbar__mobile-title,
+.sao-record-toolbar__mobile-save,
+.sao-record-toolbar__more {
+  display: none;
+}
+
 .sao-record-toolbar__buttons,
 .sao-record-toolbar__group {
   display: flex;
@@ -605,6 +612,101 @@
 @media (max-width: 767px) {
   .sao-workspace-tabs {
     --sao-workspace-padding-inline: 1rem;
+    --sao-workspace-bar-block-size: 3.25rem;
+    position: relative;
+  }
+
+  /* One bar: the tab switcher sits on top of the record toolbar. */
+  .sao-workspace-tabs__bar {
+    position: absolute;
+    z-index: 9;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    block-size: var(--sao-workspace-bar-block-size);
+    border: 0;
+    background: transparent;
+  }
+
+  .sao-workspace-tabs__list,
+  .sao-workspace-tabs__bar--single,
+  .sao-workspace-tabs__picker .sao-chevron-down {
+    display: none;
+  }
+
+  .sao-workspace-tabs__picker-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .sao-workspace-tabs__picker {
+    padding-inline: 0 0.625rem;
+  }
+
+  .sao-workspace-tabs__picker > summary::after {
+    content: attr(data-count) / '';
+  }
+
+  .sao-workspace-tabs__picker > summary {
+    justify-content: center;
+    min-inline-size: 2.375rem;
+    min-block-size: 2.375rem;
+  }
+
+  .sao-workspace-tabs__bar:not(.sao-workspace-tabs__bar--single) ~ .sao-workspace-tabs__content .sao-record-toolbar {
+    padding-inline-end: 3.5rem;
+  }
+
+  .sao-record-toolbar {
+    min-block-size: var(--sao-workspace-bar-block-size);
+    padding: 0.375rem 0.625rem;
+  }
+
+  .sao-record-toolbar__mobile-back,
+  .sao-record-toolbar__mobile-save {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .sao-record-toolbar__mobile-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-inline-size: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .sao-record-toolbar__title-menu {
+    flex: 0 0 auto;
+    min-inline-size: 0;
+  }
+
+  .sao-record-toolbar__title-menu > summary {
+    justify-content: center;
+    min-inline-size: 2.375rem;
+    min-block-size: 2.375rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sao-record-toolbar__title-menu > summary > .sao-record-toolbar__title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  .sao-record-toolbar__title-menu > summary > .sao-chevron-down,
+  .sao-record-toolbar__mobile-close {
+    display: none;
+  }
+
+  .sao-record-toolbar__more {
+    display: inline;
+    font-size: 1.25rem;
   }
 }
 

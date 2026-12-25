@@ -743,34 +743,43 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </template>
-    <template #toolbar>
-      <FavoritesMenu
-        :favorites="favorites"
-        :icons="icons"
-        :locale="locale"
-        @open="void openFavorites()"
-        @activate="void activateMenu($event)"
-      />
+    <template #toolbar="{ phone }">
+      <template v-if="!phone">
+        <FavoritesMenu
+          :favorites="favorites"
+          :icons="icons"
+          :locale="locale"
+          @open="void openFavorites()"
+          @activate="void activateMenu($event)"
+        />
+        <UserMenu
+          :status="locale.gettext('Notifications')"
+          kind="notifications"
+          :icons="icons"
+          :locale="locale"
+          :notifications="notifications"
+          :notifications-loading="notificationsLoading"
+          :notification-count="notificationCount"
+          :notification-badge-visible="notificationBadgeVisible"
+          @menu-open="openNotificationMenu"
+          @open-notification="void activateNotification($event)"
+          @open-all-notifications="void activateAllNotifications()"
+        />
+      </template>
       <UserMenu
-        :status="locale.gettext('Notifications')"
-        kind="notifications"
+        :kind="phone ? 'combined' : 'account'"
+        :status="String(preferences?.status_bar || identity.login)"
+        :avatar-url="typeof preferences?.avatar_url === 'string' ? preferences.avatar_url : null"
+        :avatar-badge-url="typeof preferences?.avatar_badge_url === 'string' ? preferences.avatar_badge_url : null"
         :icons="icons"
         :locale="locale"
         :notifications="notifications"
         :notifications-loading="notificationsLoading"
         :notification-count="notificationCount"
         :notification-badge-visible="notificationBadgeVisible"
-        @menu-open="openNotificationMenu"
+        @menu-open="phone && openNotificationMenu()"
         @open-notification="void activateNotification($event)"
         @open-all-notifications="void activateAllNotifications()"
-      />
-      <UserMenu
-        kind="account"
-        :status="String(preferences?.status_bar || identity.login)"
-        :avatar-url="typeof preferences?.avatar_url === 'string' ? preferences.avatar_url : null"
-        :avatar-badge-url="typeof preferences?.avatar_badge_url === 'string' ? preferences.avatar_badge_url : null"
-        :icons="icons"
-        :locale="locale"
         @preferences="requestPreferences"
         @help="shell?.openHelp()"
         @logout="requestLogout"
