@@ -526,6 +526,9 @@ export class ScreenController implements ViewScreen {
     const result = await this.#search.search(input)
     if (result) {
       this.#resetViews()
+      if (input?.containingRecordId !== undefined) {
+        this.#setRecord(this.group.get(input.containingRecordId) ?? null)
+      }
       await this.display(true)
     }
     return result

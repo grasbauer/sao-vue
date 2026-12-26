@@ -52,6 +52,7 @@ export interface SearchInput {
   readonly inactive?: boolean
   readonly tab?: number
   readonly page?: 'next' | 'previous'
+  readonly containingRecordId?: number
 }
 
 export class SearchController {
@@ -155,6 +156,20 @@ export class SearchController {
     }
   }
 
+  async #findContainingPage(domain: Domain, id: number, context: RpcObject, request: number) {
+    const { group, limit, order } = this
+    for (let offset = 0; request === this.#request;) {
+      const ids = await group.model.search(domain, { offset, limit, order, context }, false)
+      if (ids.includes(id)) return { ids, offset }
+      if (request !== this.#request || limit === null || ids.length < limit) return
+      if (offset === 0) {
+        const matches = await group.model.search(['AND', domain, ['id', '=', id]], { limit: 1, context }, false)
+        if (!matches.includes(id)) return
+      }
+      offset += limit
+    }
+  }
+
   searchDomain(text = this.page.text, withTab = true): Domain {
     const query = this.#query({ text })
     return withTab ? query.domain : query.screenDomain
@@ -176,8 +191,11 @@ export class SearchController {
     const { group, limit } = this
     const shift = input.page === 'next' ? 1 : input.page === 'previous' ? -1 : 0
     const start = domainKey === this.#domainKey ? Math.max(0, this.page.offset + shift * (limit ?? 0)) : 0
-    const { ids, offset } = await this.#fetchIds(query.domain, start, query.searchContext)
-    if (request !== this.#request) return
+    const result = input.containingRecordId === undefined
+      ? await this.#fetchIds(query.domain, start, query.searchContext)
+      : await this.#findContainingPage(query.domain, input.containingRecordId, query.searchContext, request)
+    if (!result || request !== this.#request) return
+    const { ids, offset } = result
     const full = limit !== null && ids.length === limit
     const end = offset + ids.length
     const count = full
