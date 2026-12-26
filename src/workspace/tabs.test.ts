@@ -245,7 +245,7 @@ describe('form workspace tab', () => {
       selectedRecords: [{ id: 7 }, { id: 8 }],
     })
     const tab = new FormWorkspaceTab(fake, { model: 'party.party' })
-    expect(tab.state.status).toBe('14 of 248 · 80 loaded · 2 selected')
+    expect(tab.state.status).toBe('14 / 248 · 80 loaded · 2 selected')
     Object.assign(fake, { position: { position: 0, size: 248, count: 248, id: null }, selectedRecords: [] })
     expect(tab.state.status).toBe('248 records')
   })
@@ -306,14 +306,14 @@ describe('form workspace tab', () => {
       position: { position: 81, size: 160, count: 248, id: 7 },
     })
     const tab = new FormWorkspaceTab(fake, { model: 'party.party' })
-    expect(tab.state.status).toBe('81 of 248 · 80 loaded')
+    expect(tab.state.status).toBe('81 / 248 · 80 loaded')
     Object.assign(fake, { page: { ...fake.page, offset: 240 }, position: { position: 241, size: 248, count: 248, id: 8 } })
-    expect(tab.state.status).toBe('241 of 248 · 8 loaded')
+    expect(tab.state.status).toBe('241 / 248 · 8 loaded')
   })
 
   it('computes toolbar sensitivity and position like the upstream record message', () => {
     const tab = new FormWorkspaceTab(screen(), { model: 'party.party' }, { modelAccess: writableAccess })
-    expect(tab.state.status).toBe('1 of 1')
+    expect(tab.state.status).toBe('1 / 1')
     expect(tab.state.commands).toMatchObject({
       next: true, previous: false, switch_: true, delete_: true,
       print: true, relate: true, email: true, attach: true, action: true,

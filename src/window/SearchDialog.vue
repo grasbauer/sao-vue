@@ -46,10 +46,9 @@ const page = computed(() => {
 })
 const range = computed(() => {
   const { ids, offset, count } = page.value
-  if (!ids.length) return props.locale.gettext('0 of 0')
+  if (!ids.length) return '0 / 0'
   const format = new Intl.NumberFormat(props.locale.language)
-  return props.locale.gettext('%1–%2 of %3', format.format(offset + 1),
-    format.format(offset + ids.length), format.format(count))
+  return `${format.format(offset + 1)}–${format.format(offset + ids.length)} / ${format.format(count)}`
 })
 
 const unsubscribeScreen = screen.subscribe(() => {

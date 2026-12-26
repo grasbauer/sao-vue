@@ -366,7 +366,7 @@ describe('AuthenticatedShell workspace persistence', () => {
   })
 
   it('searches for the full list when switching from a restored record', async () => {
-    for (const [ids, status] of [[[], '0 of 0'], [[4, 5], '1–2 of 2']] as const) {
+    for (const [ids, status] of [[[], '0 / 0'], [[4, 5], '1–2 / 2']] as const) {
       localStorage.setItem(key, JSON.stringify({
         version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
       }))
