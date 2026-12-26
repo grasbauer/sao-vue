@@ -27,16 +27,16 @@ there is no promise of ongoing maintenance or support.
 
 ## Parity test suite and status
 
-The reproducible [parity catalog](test-rig/parity/scenarios.tsv) maps **829
+The reproducible [parity catalog](test-rig/parity/scenarios.tsv) maps **831
 scenarios** to executable evidence for a pinned Tryton 8.3 target. It defines
 what must pass, not a claim that every Sao workflow is covered.
 
 | Area | Scenarios | What the tests verify |
 | --- | ---: | --- |
-| Unit | 669 | Vitest checks for client behavior, including views, records, workspace, search, and protocol handling. |
+| Unit | 670 | Vitest checks for client behavior, including views, records, workspace, search, and protocol handling. |
 | Browser | 78 | Playwright scenarios in Chromium, Firefox, and WebKit using fixture pages and stubbed responses. |
 | Upstream oracle | 74 | Original Sao QUnit cases and their Vitest ports for PYSON, domain parsing and inversion, core values, HTML sanitization, and RPC. |
-| Tryton 8.3 fixture | 5 | Real-backend checks for session/RPC, CSV round trips, email, database restore, and packaged-client login. |
+| Tryton 8.3 fixture | 6 | Real-backend checks for session/RPC, CSV round trips, email, database restore, packaged-client login, and a sales workflow. |
 | Deployment | 3 | Asset paths, reproducible packaging, and a packaged browser smoke test. |
 
 | Outside the verified scope | Status |
