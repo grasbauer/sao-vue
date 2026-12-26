@@ -309,6 +309,51 @@ describe('to-many form widgets', () => {
     wrapper.unmount()
   })
 
+  test('adds a second line to the active collection after saving the parent', async () => {
+    const { calls, handler } = lineRpc({
+      'model.test.doc.create': [1],
+      'model.test.doc.read': [{ id: 1, lines: [7] }],
+    })
+    const setup = await createRecordSetup(
+      { lines: lineField({ views: { tree: treeDefinition, form: formDefinition } }) },
+      {},
+      { id: -1, rpc: handler },
+    )
+    const { wrapper } = await mountCollectionForm('<form><field name="lines"/></form>', setup)
+    const addLine = async (name: string) => {
+      await wrapper.get('.form-to-many__new').trigger('click')
+      await settle()
+      const dialog = wrapper.get('dialog.sao-window-form')
+      await dialog.get('input[type="text"]').setValue(name)
+      await dialog.get('form').trigger('submit')
+      await settle()
+      expect(wrapper.find('dialog.sao-window-form').exists()).toBe(false)
+    }
+    try {
+      await addLine('Alpha')
+      const field = setup.model.fields.lines
+      const original = field.getClient(setup.record) as Group
+      await setup.record.save()
+      expect(calls.find(call => call.method === 'model.test.doc.create')?.params[0])
+        .toEqual([{ lines: [['create', [{ name: 'Alpha' }]]] }])
+      expect(original.parent).toBeNull()
+
+      await addLine('Second')
+      const active = field.getClient(setup.record) as Group
+      const second = active.records.find(line => line.id < 0)
+      expect(active).not.toBe(original)
+      expect(active.parent).toBe(setup.record)
+      expect(second?.group).toBe(active)
+      await showAllRows(wrapper)
+      expect(rowTexts(wrapper)).toEqual(expect.arrayContaining([expect.stringContaining('Second')]))
+      await setup.record.save()
+      expect(calls.find(call => call.method === 'model.test.doc.write')?.params)
+        .toEqual([[1], { lines: [['create', [{ name: 'Second' }]]] }])
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   test('keeps the current draft when Add and New fails validation', async () => {
     const form = {
       ...formDefinition,
