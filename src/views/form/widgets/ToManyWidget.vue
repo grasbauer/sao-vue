@@ -152,6 +152,7 @@ function makeScreen(
   context: RpcObject,
   options: {
     readonly domain?: Domain
+    readonly order?: SearchOrder | null
     readonly readonly?: boolean
     readonly detached?: boolean
     readonly group?: Group
@@ -164,7 +165,7 @@ function makeScreen(
     viewIds: viewIds(screenModes),
     viewsPreload: viewsPreload(),
     domain: options.domain,
-    order: order(),
+    order: options.order === undefined ? order() : options.order,
     readonly: options.readonly ?? false,
     excludeField: options.detached ? undefined : relationField.value,
     preValidate: props.field.attributes.pre_validate === true || props.field.attributes.pre_validate === 1 || props.field.attributes.pre_validate === '1',
@@ -374,10 +375,10 @@ const canUndelete = computed(() => Boolean(!readonly.value && props.record && !s
 const canOpen = computed(() => Boolean(props.record && position.value.position && readAccess.value && hasFormMode.value))
 const canPrevious = computed(() => Boolean(props.record && position.value.size && !first.value))
 const canNext = computed(() => Boolean(props.record && position.value.size && !last.value))
+const canLink = computed(() => readAccess.value && (isMany2Many.value || writeAccess.value))
 const canAdd = computed(() => Boolean(!readonly.value && props.record && !sizeLimit.value &&
-  writeAccess.value && readAccess.value))
-const canRemove = computed(() => Boolean(!readonly.value && props.record && writeAccess.value &&
-  readAccess.value && removable.value))
+  canLink.value))
+const canRemove = computed(() => Boolean(!readonly.value && props.record && canLink.value && removable.value))
 
 const contentStyle = computed(() => {
   const height = Number(props.field.attributes.height)
@@ -466,13 +467,12 @@ function presentSearch(
   })
 }
 
-function makeChooserScreen(domain: Domain, search: boolean): ScreenController {
+function makeChooserScreen(domain: Domain): ScreenController {
   const field = fieldAdapter()
-  const context = field
-    ? search ? field.getSearchContext(props.record) : field.getContext(props.record)
-    : parentContext()
+  const context = field?.getSearchContext(props.record) ?? parentContext()
   return makeScreen(['tree'], context, {
     domain,
+    order: field?.getSearchOrder(props.record) ?? null,
     readonly: true,
     detached: true,
   })
@@ -520,7 +520,7 @@ async function addRecords(): Promise<void> {
   popup.value = true
   const group = screen.group
   const parser = new DomainParser()
-  const chooser = makeChooserScreen(addDomain(), true)
+  const chooser = makeChooserScreen(addDomain())
   try {
     const result = await presentSearch(chooser, {
       title: english.gettext('%1 to add', label.value),
@@ -552,7 +552,7 @@ async function removeRecords(unlink: boolean): Promise<void> {
   if (popup.value) return
   popup.value = true
   const group = screen.group
-  const chooser = makeChooserScreen(activeDomain(), true)
+  const chooser = makeChooserScreen(activeDomain())
   try {
     const result = await presentSearch(chooser, {
       title: unlink
