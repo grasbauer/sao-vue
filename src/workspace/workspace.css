@@ -628,6 +628,10 @@
     padding-inline-end: var(--sao-workspace-control-gutter);
   }
 
+  .sao-record-toolbar__group--view {
+    padding-inline-start: var(--sao-workspace-control-gutter);
+  }
+
   .sao-workspace-tabs__picker > summary {
     display: grid;
     grid-template-columns: auto calc(var(--sao-workspace-toolbar-button-size) - 2px);
