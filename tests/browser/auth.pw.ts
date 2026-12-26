@@ -422,7 +422,7 @@ test('discovers databases, completes password and text challenges, restores and 
   await startLogin(page)
   await answerChallenges(page, true)
   await expectAuthenticatedShell(page)
-  await expect(page.locator('.sao-menu__header').getByRole('img', { name: 'Tryton' })).toBeVisible()
+  await expect(page.locator('.sao-menu__header').getByRole('img', { name: 'Tryton' })).toHaveCount(0)
   await expect(page.locator('.sao-menu__footer .sao-user-menu__company')).toHaveText('Fixture')
   await expect(page).toHaveURL(/#fixture$/)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sao_device_cookies')!)))
@@ -631,19 +631,16 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   await expect(footer.getByRole('button', { name: 'Show this help' })).toHaveCount(0)
   const tabStrip = page.locator('.sao-workspace-tabs__bar')
   const hamburger = sidebarHeader.getByRole('button', { name: 'Menu', exact: true })
-  const brand = sidebarHeader.getByRole('img', { name: 'Tryton' })
   const search = sidebarHeader.getByRole('searchbox', { name: 'Global search' })
   const headerBounds = (await sidebarHeader.boundingBox())!
   const tabBounds = (await tabStrip.boundingBox())!
   const hamburgerBounds = (await hamburger.boundingBox())!
-  const brandBounds = (await brand.boundingBox())!
   const searchBounds = (await search.boundingBox())!
   expect(headerBounds.y).toBe(tabBounds.y)
   expect(headerBounds.height).toBe(tabBounds.height)
   expect(searchBounds.y - headerBounds.y).toBeGreaterThanOrEqual(6)
   expect((headerBounds.y + headerBounds.height) - (searchBounds.y + searchBounds.height)).toBeGreaterThanOrEqual(6)
-  expect(brandBounds.x - (hamburgerBounds.x + hamburgerBounds.width)).toBeGreaterThanOrEqual(8)
-  expect(searchBounds.x - (brandBounds.x + brandBounds.width)).toBeGreaterThanOrEqual(8)
+  expect(searchBounds.x - (hamburgerBounds.x + hamburgerBounds.width)).toBeGreaterThanOrEqual(8)
   expect((headerBounds.x + headerBounds.width) - (searchBounds.x + searchBounds.width)).toBeGreaterThanOrEqual(10)
   await expect(sidebarHeader).toHaveCSS('border-bottom-width', '1px')
   await hamburger.click()

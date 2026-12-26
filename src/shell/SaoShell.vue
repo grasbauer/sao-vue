@@ -198,18 +198,11 @@ defineExpose({ clearSearch, openHelp, closeMenu })
             >
               <SaoIcon name="tryton-menu" />
             </button>
-            <template v-if="!menuCollapsed">
-              <img
-                class="sao-navbar__brand-icon"
-                :src="brandIconUrl"
-                alt="Tryton"
-              >
-              <div
-                v-if="searchable"
-                ref="sidebarSearch"
-                class="sao-menu__search-host"
-              />
-            </template>
+            <div
+              v-if="!menuCollapsed && searchable"
+              ref="sidebarSearch"
+              class="sao-menu__search-host"
+            />
           </template>
         </div>
         <button

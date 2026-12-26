@@ -4,7 +4,7 @@ test('desktop shows menu and workspace side by side, with Sao assets and keyboar
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/tests/browser/shell.html')
   const menu = page.getByRole('navigation', { name: 'Menu' })
-  await expect(menu.getByRole('img', { name: 'Tryton' })).toBeVisible()
+  await expect(menu.getByRole('img', { name: 'Tryton' })).toHaveCount(0)
   await expect(page.locator('.sao-navbar')).toHaveCount(0)
   await expect(menu.locator('.sao-user-menu__company')).toHaveCount(0)
   const workspace = page.getByRole('main')

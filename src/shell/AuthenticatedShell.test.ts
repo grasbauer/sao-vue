@@ -764,7 +764,7 @@ describe('AuthenticatedShell sidebar chrome', () => {
     const header = wrapper.get('.sao-menu__header')
     const footer = wrapper.get('.sao-menu__footer')
     expect(wrapper.find('.sao-navbar').exists()).toBe(false)
-    expect(header.get('.sao-navbar__brand-icon').attributes('alt')).toBe('Tryton')
+    expect(header.find('img[alt="Tryton"]').exists()).toBe(false)
     await vi.waitFor(() => expect(header.find('input[type="search"]').exists()).toBe(true))
     expect(header.get('kbd').text()).toBe('Ctrl+K')
     expect(footer.get('.sao-user-menu__company').text()).toBe('Fixture Company')
@@ -806,6 +806,7 @@ describe('AuthenticatedShell sidebar chrome', () => {
       },
     })
     const navbar = await vi.waitFor(() => wrapper.get('.sao-navbar'))
+    expect(navbar.find('img[alt="Tryton"]').exists()).toBe(true)
     expect(navbar.find('[aria-label="Global search"]').exists()).toBe(true)
     expect(wrapper.find('.sao-menu__footer').exists()).toBe(false)
     await navbar.get('.sao-navbar__menu').trigger('click')
