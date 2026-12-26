@@ -15,7 +15,7 @@ withDefaults(defineProps<{
   status: string
   company?: string
   avatarOnly?: boolean
-  kind?: 'account' | 'notifications' | 'combined'
+  kind: 'account' | 'notifications'
   avatarUrl?: string | null
   avatarBadgeUrl?: string | null
   icons: IconFactory
@@ -27,7 +27,6 @@ withDefaults(defineProps<{
 }>(), {
   locale: () => english,
   company: '',
-  kind: 'combined',
   avatarUrl: null,
   avatarBadgeUrl: null,
   notifications: null,
@@ -83,10 +82,10 @@ function activateAll() {
     <summary
       :class="kind === 'notifications' ? 'sao-button sao-navbar__button sao-notifications-menu__summary' : 'sao-user-menu__summary'"
       :title="status"
-      :aria-label="kind === 'notifications' || avatarOnly ? status : undefined"
+      :aria-label="kind === 'account' && !avatarOnly && company ? `${company} — ${status}` : status"
     >
       <NotificationBadge
-        v-if="kind !== 'account' && !avatarOnly"
+        v-if="kind === 'notifications'"
         :count="notificationCount"
         :visible="notificationBadgeVisible"
       />
@@ -117,17 +116,11 @@ function activateAll() {
         >
       </span>
       <span
-        v-if="kind !== 'notifications' && !avatarOnly"
-        class="sao-user-menu__identity"
-      >
-        <span class="sao-user-menu__status">{{ status }}</span>
-        <span
-          v-if="company"
-          class="sao-user-menu__company"
-          :title="company"
-          dir="auto"
-        >{{ company }}</span>
-      </span>
+        v-if="kind === 'account' && !avatarOnly && company"
+        class="sao-user-menu__company"
+        :title="company"
+        dir="auto"
+      >{{ company }}</span>
     </summary>
     <ul
       class="sao-user-menu__items notification-menu"
@@ -190,11 +183,6 @@ function activateAll() {
         </button>
       </li>
       <li
-        v-if="kind === 'combined'"
-        class="notification-menu__divider"
-        role="separator"
-      />
-      <li
         v-if="kind !== 'notifications'"
         role="presentation"
       >
@@ -217,6 +205,7 @@ function activateAll() {
         <button
           type="button"
           role="menuitem"
+          aria-keyshortcuts="F1"
           @click="run('help')"
         >
           <ResolvedIcon
@@ -249,9 +238,6 @@ function activateAll() {
 <style scoped>
 .sao-notifications-menu__summary {
   position: relative;
-}
-
-.sao-notifications-menu__summary {
   list-style: none;
 }
 
@@ -292,21 +278,10 @@ function activateAll() {
   display: none;
 }
 
-.sao-user-menu__identity {
-  display: grid;
-  min-inline-size: 0;
-}
-
-.sao-user-menu__status,
 .sao-user-menu__company {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.sao-user-menu__company {
-  font-size: 0.75rem;
-  font-weight: 400;
 }
 
 .sao-user-menu__avatars {
@@ -381,11 +356,6 @@ function activateAll() {
 .notification-menu__empty {
   color: var(--sao-muted, #666);
   padding: 0.45rem 0.75rem;
-}
-
-.notification-menu__divider {
-  border-block-start: 1px solid var(--sao-border, #ddd);
-  margin: 0.25rem 0;
 }
 
 .notification-item__body {

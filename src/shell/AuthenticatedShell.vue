@@ -58,7 +58,6 @@ import RecordLogDialog from '../features/resources/RecordLogDialog.vue'
 import RevisionDialog from '../features/resources/RevisionDialog.vue'
 import type { SessionController } from '../auth/session'
 import type { SessionIdentity } from '../auth/repository'
-import FavoritesMenu from './FavoritesMenu.vue'
 import MenuTree from './MenuTree.vue'
 import ResolvedIcon from './ResolvedIcon.vue'
 import SaoIcon from './SaoIcon.vue'
@@ -494,15 +493,6 @@ function updatePinned(entry: FavoriteEntry, favorite: boolean) {
   favorites.value = pinned
 }
 
-async function openFavorites() {
-  if (favorites.value !== null || !menuModel.value) return
-  try {
-    favorites.value = await getFavorites(props.session, menuModel.value)
-  } catch (error) {
-    shellError.value = describe(error)
-  }
-}
-
 let searchGeneration = 0
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -795,13 +785,19 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </template>
-    <template #menu-tools>
-      <FavoritesMenu
-        :favorites="favorites"
+    <template #menu-footer="{ collapsed }">
+      <UserMenu
+        kind="account"
+        :avatar-only="collapsed"
+        :company="company"
+        :status="String(preferences?.status_bar || identity.login)"
+        :avatar-url="typeof preferences?.avatar_url === 'string' ? preferences.avatar_url : null"
+        :avatar-badge-url="typeof preferences?.avatar_badge_url === 'string' ? preferences.avatar_badge_url : null"
         :icons="icons"
         :locale="locale"
-        @open="void openFavorites()"
-        @activate="void activateMenu($event)"
+        @preferences="requestPreferences"
+        @help="shell?.openHelp()"
+        @logout="requestLogout"
       />
       <UserMenu
         :status="locale.gettext('Notifications')"
@@ -815,28 +811,6 @@ onBeforeUnmount(() => {
         @menu-open="openNotificationMenu"
         @open-notification="void activateNotification($event)"
         @open-all-notifications="void activateAllNotifications()"
-      />
-    </template>
-    <template #menu-identity="{ collapsed }">
-      <UserMenu
-        :kind="collapsed ? 'combined' : 'account'"
-        :avatar-only="collapsed"
-        :company="company"
-        :status="String(preferences?.status_bar || identity.login)"
-        :avatar-url="typeof preferences?.avatar_url === 'string' ? preferences.avatar_url : null"
-        :avatar-badge-url="typeof preferences?.avatar_badge_url === 'string' ? preferences.avatar_badge_url : null"
-        :icons="icons"
-        :locale="locale"
-        :notifications="notifications"
-        :notifications-loading="notificationsLoading"
-        :notification-count="notificationCount"
-        :notification-badge-visible="notificationBadgeVisible"
-        @menu-open="collapsed && openNotificationMenu()"
-        @open-notification="void activateNotification($event)"
-        @open-all-notifications="void activateAllNotifications()"
-        @preferences="requestPreferences"
-        @help="shell?.openHelp()"
-        @logout="requestLogout"
       />
     </template>
     <template #menu="{ collapsed, expand }">

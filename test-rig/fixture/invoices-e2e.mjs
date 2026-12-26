@@ -138,7 +138,7 @@ async function runWorkflow(page, url) {
   const passwordInput = page.getByRole('dialog').locator('input')
   await passwordInput.fill(password)
   await passwordInput.press('Enter')
-  await expect(page.locator('.sao-user-menu__summary')).toContainText('Sao Demo User', timeout)
+  await expect(page.locator('.sao-user-menu__summary')).toHaveAttribute('title', /Sao Demo User/, timeout)
 
   console.log('Menu: Financial > Invoices > Customer Invoices')
   const menu = page.getByRole('tree', { name: 'Menu' })

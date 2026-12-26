@@ -235,50 +235,10 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           v-if="!compact || drawerOpen"
           class="sao-menu__footer"
         >
-          <div
-            v-if="!menuCollapsed"
-            class="sao-menu__tools"
-          >
-            <slot name="menu-tools" />
-            <button
-              class="sao-button sao-navbar__button sao-navbar__help"
-              type="button"
-              :aria-label="locale.gettext('Show this help')"
-              :title="locale.gettext('Show this help')"
-              aria-keyshortcuts="F1"
-              @click="openHelp"
-            >
-              <SaoIcon name="tryton-question" />
-            </button>
-          </div>
-          <div class="sao-menu__identity">
-            <slot
-              name="menu-identity"
-              :collapsed="menuCollapsed"
-            />
-            <button
-              v-if="!compact"
-              class="sao-button sao-menu__rail-toggle"
-              type="button"
-              :aria-label="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
-              :title="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
-              :aria-expanded="menuOpen"
-              @click="menuOpen = !menuOpen"
-            >
-              <svg
-                class="sao-icon sao-icon--mirror"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path :d="menuCollapsed ? 'M16 4v12M3 10h9m-3-3 3 3-3 3' : 'M4 4v12m13-6H8m3-3-3 3 3 3'" />
-              </svg>
-            </button>
-          </div>
+          <slot
+            name="menu-footer"
+            :collapsed="menuCollapsed"
+          />
         </div>
       </nav>
       <div
