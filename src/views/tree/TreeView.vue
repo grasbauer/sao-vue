@@ -513,9 +513,12 @@ defineExpose({
                   v-if="controller.childrenField && index === identityColumnIndex"
                   class="expander-placeholder"
                 />
-                <label :title="fieldColumn(column)?.label || buttonColumn(column)?.label">
+                <span
+                  class="header-label"
+                  :title="fieldColumn(column)?.label || buttonColumn(column)?.label"
+                >
                   {{ fieldColumn(column)?.label || buttonColumn(column)?.label }}
-                </label>
+                </span>
                 <span
                   v-if="fieldColumn(column)?.sortable && controller.sortDirection(fieldColumn(column)!.name)"
                   class="sort-arrow"
@@ -571,12 +574,12 @@ defineExpose({
             <td
               v-for="{ column, index: columnIndex } in visibleColumnEntries"
               :key="columnIndex"
-              :class="{
+              :class="[fieldColumn(column)?.className, {
                 'pinned-identity': columnIndex === identityColumnIndex,
                 required: controller.editable && column.attributes.required,
                 editable: controller.editable && !column.attributes.readonly,
                 edited: controller.editedRow === row && row.editedColumn === columnIndex,
-              }"
+              }]"
               :style="columnStyle(column)"
               @click="clickCell(row, columnIndex, $event)"
             >
@@ -767,10 +770,23 @@ th.sortable {
   cursor: pointer;
   user-select: none;
 }
-.header {
+.header,
+.cell {
   align-items: center;
   display: flex;
-  gap: 0.25rem;
+  gap: 0.2rem;
+}
+:is(th, td):is(.column-integer, .column-float) {
+  text-align: end;
+}
+:is(.column-integer, .column-float) > :is(.header, .cell) {
+  justify-content: flex-end;
+}
+:is(.column-integer, .column-float) > .header > .sort-arrow {
+  order: -1;
+}
+:is(.column-integer, .column-float) :is(.expander, .expander-placeholder) {
+  margin-inline-end: auto;
 }
 .tree-utility {
   padding-inline: 0.25rem;
@@ -784,9 +800,6 @@ th.sortable {
   vertical-align: middle;
 }
 .cell {
-  align-items: center;
-  display: flex;
-  gap: 0.2rem;
   min-height: 1.4rem;
 }
 tr.selected {
@@ -796,11 +809,11 @@ tr.selected {
   background: none;
   border: 0;
   cursor: pointer;
-  padding: 0 0.15rem;
+  padding: 0;
 }
+.expander,
 .expander-placeholder {
-  display: inline-block;
-  width: 1em;
+  flex: 0 0 1rem;
 }
 .prefix,
 .suffix {

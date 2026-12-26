@@ -1,8 +1,16 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 function partyState(page: Page) {
   return page.evaluate(() => (window as unknown as { partyState(): unknown[] }).partyState())
+}
+
+function textEdge(locator: Locator, edge: 'left' | 'right') {
+  return locator.evaluate((element, edge) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect()[edge]
+  }, edge)
 }
 
 test('many2one completion selects a record', async ({ page }) => {
@@ -164,6 +172,31 @@ test('one2many New adds an editable row when the sort direction is null', async 
   await expect(editor).toBeFocused()
   await editor.fill('Nested line')
   await expect(editor).toHaveValue('Nested line')
+})
+
+test('tree and one2many headers align with cell text', async ({ page }) => {
+  await page.goto('/tests/browser/relational.html?align-tables')
+  const standalone = page.getByRole('region', { name: 'Standalone tree' })
+  const one2many = page.locator('.form-one2many')
+  for (const view of [standalone, one2many]) {
+    const table = view.getByRole('table')
+    const quantity = table.getByRole('columnheader', { name: /^Quantity/ })
+    await expect(table.getByRole('cell', { name: '4.1.1 - Goods' })).toBeVisible()
+    await expect(table.getByRole('columnheader', { name: 'Code' })).not.toHaveAttribute('aria-sort')
+    for (const sorted of [false, true]) {
+      if (sorted) await quantity.click()
+      await expect(quantity).toHaveAttribute('aria-sort', sorted ? 'ascending' : 'none')
+      for (const [label, value, edge] of [
+        ['Konto', '4.1.1 - Goods', 'left'],
+        ['Quantity', '42', 'right'],
+        ['Code', 'ABC', 'left'],
+      ] as const) {
+        const headerText = table.getByRole('columnheader').getByText(label, { exact: true })
+        const cellText = table.getByRole('cell').getByText(value, { exact: true })
+        expect(await textEdge(headerText, edge)).toBe(await textEdge(cellText, edge))
+      }
+    }
+  }
 })
 
 test('F3 creates a party with the typed rec_name and fills the field', async ({ page }) => {
