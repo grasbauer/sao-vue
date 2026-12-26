@@ -2,16 +2,15 @@ import { createServer } from 'node:http'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import { pathToFileURL, URL } from 'node:url'
-import { proxy } from '../api/tryton.mjs'
+import { proxy, trytonRoute } from '../api/tryton.mjs'
 
-const routes = new Set(['/rpc/', '/demo8.2/rpc/', '/demo8.2/session/login',
-  '/demo8.2/session/logout', '/demo8.2/bus'])
 const allowedHeaders = new Set(['content-type', 'x-requested-with', 'x-sao-demo-session'])
 
 // A single process on a host with stable egress keeps the official Tryton
 // session cookie server-side. A tab-scoped bearer token avoids third-party
 // cookies (which Safari and other browsers block between Pages and this host).
-export function createDemoServer({ origin, ttl = 4 * 60 * 60 * 1000, maxSessions = 500 }) {
+export function createDemoServer({ origin, ttl = 4 * 60 * 60 * 1000, maxSessions = 500,
+  backend = process.env.TRYTON_BACKEND_URL, databases = process.env.TRYTON_DATABASE }) {
   const frontend = new URL(origin)
   if (frontend.protocol !== 'https:' || frontend.origin !== origin) {
     throw new Error('SAO_DEMO_ORIGIN must be an exact HTTPS origin, without a path')
@@ -40,12 +39,11 @@ export function createDemoServer({ origin, ttl = 4 * 60 * 60 * 1000, maxSessions
     }
     outgoing.setHeader('Access-Control-Allow-Origin', origin)
     outgoing.setHeader('Access-Control-Expose-Headers', 'Retry-After, X-Tryton-Cache')
-    if (url.pathname === '/rpc' || url.pathname === '/demo8.2/rpc') url.pathname += '/'
-    if (url.search || !routes.has(url.pathname)) {
+    const route = trytonRoute(incoming.url, databases)
+    if (route?.method !== 'POST') {
       outgoing.writeHead(404).end('Not found')
       return
     }
-    incoming.url = url.pathname
     if (incoming.method === 'OPTIONS') {
       const headers = String(incoming.headers['access-control-request-headers'] ?? '')
         .toLowerCase().split(',').map(value => value.trim()).filter(Boolean)
@@ -76,7 +74,8 @@ export function createDemoServer({ origin, ttl = 4 * 60 * 60 * 1000, maxSessions
       return
     }
     sweep()
-    if (!sessions.has(token) && sessions.size >= maxSessions) {
+    const sessionKey = route.database && `${token}:${route.database}`
+    if (sessionKey && !sessions.has(sessionKey) && sessions.size >= maxSessions) {
       outgoing.setHeader('Retry-After', '60')
       outgoing.writeHead(503).end('Demo session capacity reached')
       return
@@ -98,19 +97,20 @@ export function createDemoServer({ origin, ttl = 4 * 60 * 60 * 1000, maxSessions
       return
     }
     await proxy(incoming, outgoing, {
-      cookie: sessions.get(token)?.cookie,
+      cookie: sessions.get(sessionKey)?.cookie,
       update(cookies) {
+        if (!sessionKey) return
         const cookie = (Array.isArray(cookies) ? cookies : [cookies])
           .find(value => value?.startsWith('tryton_session='))
         if (!cookie) return
         const pair = cookie.split(';')[0]
-        if (pair === 'tryton_session=' || /;\s*Max-Age=0(?:;|$)/i.test(cookie)) sessions.delete(token)
-        else if (sessions.has(token) || sessions.size < maxSessions) {
-          sessions.set(token, { cookie: pair, expires: Date.now() + ttl })
+        if (pair === 'tryton_session=' || /;\s*Max-Age=0(?:;|$)/i.test(cookie)) sessions.delete(sessionKey)
+        else if (sessions.has(sessionKey) || sessions.size < maxSessions) {
+          sessions.set(sessionKey, { cookie: pair, expires: Date.now() + ttl })
         }
       },
-    })
-    if (url.pathname.endsWith('/session/logout')) sessions.delete(token)
+    }, { backend, databases })
+    if (route.pathname.endsWith('/session/logout')) sessions.delete(sessionKey)
   })
 }
 
