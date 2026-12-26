@@ -1,8 +1,10 @@
 export type IconName = `tryton-${string}`
 export type Sound = 'danger' | 'success'
 
+const bundledIcons = new Set(Object.keys(import.meta.glob('/public/images/tryton-*.svg')))
+
 export function iconUrl(name: IconName) {
-  if (!/^tryton-[a-z-]+$/.test(name)) return undefined
+  if (!bundledIcons.has(`/public/images/${name}.svg`)) return undefined
   return `${import.meta.env.BASE_URL}images/${name}.svg`
 }
 

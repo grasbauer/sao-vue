@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:browser": "node test-rig/parity/run-stamped.mjs --report .artifacts/parity/playwright-results.json -- playwright test",
     "test:e2e:purchase": "playwright test --config playwright.e2e.config.ts purchase.pw.ts",
+    "test:e2e:lager": "bash test-rig/e2e/lager/run.sh",
     "build": "vite build",
     "test:deployment": "bash test-rig/deployment/run.sh",
     "test:matrix": "node test-rig/parity/check-matrix.mjs --unit .artifacts/unit/vitest-results.json --browser .artifacts/parity/playwright-results.json --oracle .artifacts/oracle/report.json --fixture .artifacts/fixture/report.json --seed-manifest .artifacts/fixture/seed-manifest.json --deployment-dir .artifacts/deployment --catalog test-rig/parity/scenarios.tsv --output .artifacts/parity/matrix-report.json",

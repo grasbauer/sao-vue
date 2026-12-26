@@ -1,11 +1,12 @@
 import { request } from 'node:https'
-import { request as httpRequest } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import { PassThrough } from 'node:stream'
 import { afterEach, expect, test, vi } from 'vitest'
 import { createDemoServer } from '../../deploy/demo-proxy.mjs'
 
 vi.mock('node:https', () => ({ request: vi.fn() }))
 let server
+let backendServer
 const origin = 'https://grasbauer.github.io'
 const token = 'a'.repeat(64)
 const headers = { origin, 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest',
@@ -13,6 +14,8 @@ const headers = { origin, 'content-type': 'application/json', 'x-requested-with'
 
 afterEach(async () => {
   if (server) await new Promise(resolve => server.close(resolve))
+  if (backendServer) await new Promise(resolve => backendServer.close(resolve))
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
   vi.resetAllMocks()
 })
@@ -59,6 +62,16 @@ test('Pages proxy allows only its configured origin, POST preflights and fixed r
   for (const path of ['/admin', '/rpc/?path=https://evil.example', '/demo8.2/other']) {
     expect((await globalThis.fetch(`${base}${path}`, { method: 'POST', headers, body: '{}' })).status).toBe(404)
   }
+  const traversalStatus = await new Promise((resolve, reject) => {
+    const req = httpRequest({ hostname: '127.0.0.1', port: server.address().port, method: 'POST',
+      path: '/ignored/%2e%2e/rpc/', headers }, response => {
+      response.resume()
+      response.on('end', () => resolve(response.statusCode))
+    })
+    req.on('error', reject)
+    req.end('{}')
+  })
+  expect(traversalStatus).toBe(404)
   expect(request).not.toHaveBeenCalled()
 })
 
@@ -84,6 +97,49 @@ test('Pages sessions hide upstream cookies, isolate browsers and clear on logout
     expect(call.headers.authorization).toBeUndefined()
     expect(call.headers['x-sao-demo-session']).toBeUndefined()
   }
+})
+
+test('Pages proxy uses an HTTP backend from its environment and scopes sessions to each database', async () => {
+  const calls = []
+  backendServer = createServer((incoming, outgoing) => {
+    calls.push({ path: incoming.url, cookie: incoming.headers.cookie })
+    if (incoming.url.endsWith('/session/login')) outgoing.setHeader('Set-Cookie', 'tryton_session=one')
+    outgoing.end('ok')
+  })
+  await new Promise(resolve => backendServer.listen(0, '127.0.0.1', resolve))
+  vi.stubEnv('TRYTON_BACKEND_URL', `http://127.0.0.1:${backendServer.address().port}/tryton/`)
+  vi.stubEnv('TRYTON_DATABASE', undefined)
+  const base = await serve()
+  const post = path => globalThis.fetch(`${base}${path}`, { method: 'POST', headers, body: '{}' })
+  for (const path of ['/team.v2/session/login', '/team.v2/rpc', '/team-3_eu/bus', '/rpc']) {
+    expect((await post(path)).status).toBe(200)
+  }
+  expect(calls).toEqual([
+    { path: '/tryton/team.v2/session/login', cookie: undefined },
+    { path: '/tryton/team.v2/rpc/', cookie: 'tryton_session=one' },
+    { path: '/tryton/team-3_eu/bus', cookie: undefined },
+    { path: '/tryton/rpc/', cookie: undefined },
+  ])
+})
+
+test('Pages proxy options restrict RPC, session and bus requests to configured databases', async () => {
+  const calls = []
+  upstream(calls)
+  vi.stubEnv('TRYTON_DATABASE', 'environment-db')
+  const base = await serve({ backend: 'https://backend.example', databases: ' first_db, , second.db ' })
+  const post = path => globalThis.fetch(`${base}${path}`, { method: 'POST', headers, body: '{}' })
+  for (const path of ['/first_db/rpc', '/second.db/bus', '/second.db/session/logout', '/rpc/']) {
+    expect((await post(path)).status).toBe(200)
+  }
+  for (const path of ['/environment-db/rpc/', '/other/session/login', '/first_db/other', '/first..db/bus']) {
+    expect((await post(path)).status).toBe(404)
+  }
+  expect(calls.map(call => call.target)).toEqual([
+    'https://backend.example/first_db/rpc/',
+    'https://backend.example/second.db/bus',
+    'https://backend.example/second.db/session/logout',
+    'https://backend.example/rpc/',
+  ])
 })
 
 test('Pages proxy expires server sessions and bounds their memory', async () => {

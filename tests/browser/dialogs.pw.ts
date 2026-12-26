@@ -219,6 +219,36 @@ test('form dialog aligns its headline and fits desktop and narrow viewports', as
   expect((await dialog.boundingBox())!.width).toBe(358)
 })
 
+test('dense form dialog keeps controls and required captions inside the grid', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/tests/browser/dialogs.html?denseForm=1')
+  await page.locator('[data-action="open-save"]').click()
+  const dialog = page.getByRole('dialog', { name: 'Order' })
+  const body = dialog.locator('.sao-window-form__body')
+  const translate = body.getByRole('button', { name: 'Translate' })
+  const refund = body.locator('.tab-pane [data-field-name="reference"] button')
+  const percentage = body.locator('input[name="percentage"]:visible')
+  const suffix = body.getByText('%', { exact: true })
+  const lastToolbarButton = body.locator('.form-to-many__toolbar button').last()
+
+  await expect(translate).toBeVisible()
+  const right = (await body.boundingBox())!.x + (await body.boundingBox())!.width
+  expect(await body.evaluate(el => el.scrollWidth)).toBe(await body.evaluate(el => el.clientWidth))
+  for (const control of [translate, refund, percentage, suffix, lastToolbarButton]) {
+    await expect(control).toBeVisible()
+    const box = (await control.boundingBox())!
+    expect(box.x + box.width).toBeLessThan(right)
+  }
+  expect((await percentage.boundingBox())!.width).toBeGreaterThan(40)
+
+  const caption = body.locator('label.required').filter({ hasText: /^Percentage:$/ })
+  expect(await caption.evaluate(label => {
+    const lineHeight = parseFloat(getComputedStyle(label).lineHeight)
+    const marker = getComputedStyle(label, '::after').content
+    return { oneLine: label.getBoundingClientRect().height < 2 * lineHeight, marker }
+  })).toEqual({ oneLine: true, marker: '"\u00a0*"' })
+})
+
 test('form dialog saves edits, reports success, and restores focus', async ({ page }) => {
   await page.goto('/tests/browser/dialogs.html')
   const opener = page.locator('[data-action="open-save"]')

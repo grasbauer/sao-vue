@@ -7,6 +7,7 @@ import type { SessionController } from '../auth/session'
 import type { RpcValue } from '../protocol/codec'
 import { RpcError } from '../protocol/errors'
 import type { RpcRequest } from '../protocol/transport'
+import { BusService } from '../services/bus'
 import AuthenticatedShell from './AuthenticatedShell.vue'
 
 const menuAction = JSON.stringify({
@@ -35,6 +36,7 @@ function shellSession(
       case 'model.ir.model.list_models':
         return ['ir.ui.menu', 'res.user', 'res.notification']
       case 'model.ir.model.list_history':
+      case 'model.ir.chat.channel.get_models':
         return []
       case 'model.ir.model.get_names':
         return {}
@@ -185,11 +187,12 @@ afterEach(() => {
 })
 
 describe('AuthenticatedShell workspace persistence', () => {
-  function mountShell(session: SessionController) {
+  function mountShell(session: SessionController, bus?: BusService) {
     mockMatchMedia()
     return mount(AuthenticatedShell, {
       props: {
         session,
+        bus,
         identity: {
           database: 'fixture',
           login: 'demo',
@@ -204,6 +207,84 @@ describe('AuthenticatedShell workspace persistence', () => {
   const key = 'sao_workspace_tabs_fixture_12'
   const listPath = '#fixture/model/party.party;name=%22Parties%22&views=%5B17%2C29%5D'
   const recordPath = '#fixture/model/party.party/4;name=%22Saved%20Party%22&views=%5B29%2C17%5D'
+
+  it('opens record chat on a restored supported tab', async () => {
+    localStorage.setItem(key, JSON.stringify({
+      version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
+    }))
+    const { session } = shellSession()
+    const call = session.call
+    const rpc = vi.spyOn(session, 'call').mockImplementation(async request => {
+      switch (request.method) {
+        case 'model.ir.chat.channel.get_models':
+          return [['party.party', 'Party']]
+        case 'model.ir.chat.channel.get':
+          return [{ id: 1, user: 12, author: 'Demo User', content: 'Saved conversation' }]
+        case 'model.ir.chat.channel.get_followers':
+          return [{ type: 'user', key: 'demo', name: 'Demo User' }]
+        case 'model.ir.chat.channel.post':
+          return null
+        default:
+          return call(request)
+      }
+    })
+    const bus = new BusService('test')
+    const register = vi.spyOn(bus, 'register')
+    const unregister = vi.spyOn(bus, 'unregister')
+    const wrapper = mountShell(session, bus)
+    try {
+      await vi.waitFor(() => {
+        expect(wrapper.get('[role="tab"]').text()).toBe('Saved Party')
+        expect(wrapper.get('button#chat').attributes('disabled')).toBeUndefined()
+      })
+      await wrapper.get('button#chat').trigger('click')
+      const panel = wrapper.get('.sao-workspace-tabs__sidebar .chat')
+      await vi.waitFor(() => {
+        expect(panel.get('.chat-content').text()).toBe('Saved conversation')
+        expect(panel.get('button[title="Show followers"]').classes()).toContain('active')
+      })
+      expect(register).toHaveBeenCalledWith('chat:party.party,4', expect.any(Function))
+      for (const method of ['get', 'get_followers']) {
+        expect(rpc).toHaveBeenCalledWith(expect.objectContaining({
+          method: `model.ir.chat.channel.${method}`, params: ['party.party,4'],
+        }))
+      }
+      await panel.get('textarea').setValue('New message')
+      await panel.get('form').trigger('submit')
+      expect(rpc).toHaveBeenCalledWith(expect.objectContaining({
+        method: 'model.ir.chat.channel.post', params: ['party.party,4', 'New message', 'public'],
+      }))
+      await wrapper.get('button#chat').trigger('click')
+      expect(wrapper.find('.sao-workspace-tabs__sidebar').exists()).toBe(false)
+      expect(unregister).toHaveBeenCalledWith('chat:party.party,4', expect.any(Function))
+      expect(rpc.mock.calls.filter(([{ method }]) => method === 'model.ir.chat.channel.get_models'))
+        .toHaveLength(1)
+    } finally {
+      wrapper.unmount()
+      bus.dispose()
+    }
+  })
+
+  it.each(['empty', 'unavailable'])('opens a record tab without chat when discovery is %s', async availability => {
+    window.location.hash = recordPath
+    const { session } = shellSession()
+    const call = session.call
+    const rpc = vi.spyOn(session, 'call').mockImplementation(async request => {
+      if (availability === 'unavailable' && request.method === 'model.ir.chat.channel.get_models') {
+        throw new Error('Chat model discovery is unavailable')
+      }
+      return call(request)
+    })
+    const wrapper = mountShell(session)
+    try {
+      await vi.waitFor(() => expect(wrapper.get('[role="tab"]').text()).toBe('Saved Party'))
+      expect(wrapper.find('button#chat').exists()).toBe(false)
+      expect(rpc.mock.calls.filter(([{ method }]) => method === 'model.ir.chat.channel.get_models'))
+        .toHaveLength(1)
+    } finally {
+      wrapper.unmount()
+    }
+  })
 
   it('restores open tabs and their selection instead of running startup actions', async () => {
     window.location.hash = listPath

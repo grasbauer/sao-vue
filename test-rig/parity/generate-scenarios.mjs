@@ -59,7 +59,7 @@ for (const row of oracleMappings(fileURLToPath(new URL('..', import.meta.url))))
     title: row.name,
   })
 }
-for (const suite of ['handshake', 'csv', 'email', 'smoke', 'production-smoke']) {
+for (const suite of ['handshake', 'csv', 'email', 'smoke', 'production-smoke', 'sales']) {
   rows.push({
     id: uniqueId(`fixture/${suite}`, used),
     family: 'fixture',

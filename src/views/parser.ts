@@ -6,6 +6,12 @@ import type {
   CalendarView, FieldNode, FormLayout, FormNode, GraphField, GraphView, TreeNode, TreeView,
   ViewDescriptor, ViewId, ViewNodeAttributes, ViewType, XmlAttributes,
 } from './schema'
+import {
+  coerceAttributes, expectLeaf, expectTag, layoutColumns, parseRoot, unexpected, ViewParseError,
+  xmlAttributes,
+} from './xml'
+
+export { ViewParseError }
 
 type FieldMetadata = Readonly<Partial<FieldDescription>>
 type Fields = Readonly<Record<string, FieldMetadata>>
@@ -23,42 +29,12 @@ export interface ViewParseOptions {
   readonly gettext?: (text: string) => string
 }
 
-export class ViewParseError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'ViewParseError'
-  }
-}
-
 const fieldDefaults = [
   'relation', 'domain', 'selection', 'string', 'states', 'relation_field', 'views',
   'invisible', 'add_remove', 'sort', 'context', 'size', 'filename', 'autocomplete',
   'translate', 'create', 'delete', 'selection_change_with', 'schema_model', 'required',
   'help_selection', 'help_field', 'order', 'symbol', 'monetary',
 ] as const
-
-const numericAttributes = [
-  'yexpand', 'yfill', 'xexpand', 'xfill', 'colspan', 'position', 'height', 'width',
-  'xalign', 'yalign',
-] as const
-
-function xmlAttributes(node: Element): XmlAttributes {
-  return Object.fromEntries(Array.from(node.attributes, ({ name, value }) => [name, value]))
-}
-
-function unexpected(node: Element): never {
-  throw new ViewParseError(
-    `Unexpected <${node.tagName}> inside <${node.parentElement?.tagName}>`,
-  )
-}
-
-function expectTag(node: Element, tag: string): void {
-  if (node.tagName !== tag || node.namespaceURI) unexpected(node)
-}
-
-function expectLeaf(node: Element): void {
-  if (node.firstElementChild) unexpected(node.firstElementChild)
-}
 
 function fieldName(node: Element): string {
   const name = node.getAttribute('name')
@@ -80,18 +56,7 @@ class XMLViewParser {
     const { arch, type, view_id: id, field_childs: childrenField = null } = definition
     if (!viewTypes.includes(type)) throw new ViewParseError(`Unsupported view type: ${type}`)
 
-    const document = new DOMParser().parseFromString(arch, 'application/xml')
-    if (document.getElementsByTagNameNS(
-      'http://www.mozilla.org/newlayout/xml/parsererror.xml', 'parsererror',
-    ).length) {
-      throw new ViewParseError('Invalid view XML')
-    }
-    const root = document.documentElement
-    const expected = type === 'list-form' ? 'form' : type
-    if (root.tagName !== expected || root.namespaceURI) {
-      throw new ViewParseError(`Expected <${expected}> for ${type}, got <${root.tagName}>`)
-    }
-
+    const root = parseRoot(arch, type, type === 'list-form' ? 'form' : type)
     const attributes = xmlAttributes(root)
     const shared = { id, attributes, onWrite: attributes.on_write || undefined }
     switch (type) {
@@ -113,13 +78,7 @@ class XMLViewParser {
 
   private nodeAttributes(node: Element): ViewNodeAttributes {
     const raw = xmlAttributes(node)
-    const attributes: { name?: string; widget?: string; [key: string]: unknown } = { ...raw }
-    for (const key of ['readonly', 'homogeneous']) {
-      if (raw[key]) attributes[key] = Number(raw[key]) === 1
-    }
-    for (const key of numericAttributes) {
-      if (raw[key]) attributes[key] = Number(raw[key])
-    }
+    const attributes = coerceAttributes(raw)
     const field = this.field(raw.name)
     if (field && Object.keys(field).length) {
       if (!raw.widget) attributes.widget = field.type
@@ -138,7 +97,7 @@ class XMLViewParser {
 
   private formLayout(node: Element): FormLayout {
     return {
-      columns: Number(node.getAttribute('col') || 4),
+      columns: layoutColumns(node),
       children: Array.from(node.children, child => this.formNode(child)),
     }
   }
@@ -174,7 +133,7 @@ class XMLViewParser {
         return {
           type, excluded,
           attributes: { xalign: 0.5, yalign: 0.5, ...attributes },
-          ...(excluded ? { columns: Number(node.getAttribute('col') || 4), children: [] } : this.formLayout(node)),
+          ...(excluded ? { columns: layoutColumns(node), children: [] } : this.formLayout(node)),
         }
       case 'notebook': {
         const children = Array.from(node.children).flatMap(child => {

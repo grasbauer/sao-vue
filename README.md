@@ -7,6 +7,24 @@ sidebar. The app connects to [Tryton's public 8.2 demo](https://demo8.2.tryton.o
 through a proxy. Explore the shared sample data without entering private data
 or changing records.
 
+## Connect your own Tryton database
+
+Sao Vue connects to a running Tryton server, not directly to PostgreSQL.
+On Vercel, set these variables in your project's **Settings → Environment
+Variables** and redeploy. For the [standalone proxy](deploy/README.md), set
+them in the proxy's environment and restart it.
+
+| Variable | Example | Purpose |
+| --- | --- | --- |
+| `TRYTON_BACKEND_URL` | `https://tryton.example.com/` | Base URL of your Tryton server, including any path prefix. The proxy must be able to reach it. |
+| `TRYTON_DATABASE` | `my_company` | Optional comma-separated list of allowed database names. Leave it unset to allow any valid name on that server. |
+
+Use a Tryton server whose major and minor version match the client build
+(8.2 for the included Vercel and GitHub Pages builds). Open your Sao Vue
+deployment, choose or enter the database in the **Database** field, and sign
+in with your Tryton credentials. You can also open it directly by adding
+`#my_company` to your Sao Vue URL.
+
 ## What this is (and isn't)
 
 Sao Vue is an AI-assisted experiment in building a generic Tryton web client
@@ -27,16 +45,16 @@ there is no promise of ongoing maintenance or support.
 
 ## Parity test suite and status
 
-The reproducible [parity catalog](test-rig/parity/scenarios.tsv) maps **829
+The reproducible [parity catalog](test-rig/parity/scenarios.tsv) maps **831
 scenarios** to executable evidence for a pinned Tryton 8.3 target. It defines
 what must pass, not a claim that every Sao workflow is covered.
 
 | Area | Scenarios | What the tests verify |
 | --- | ---: | --- |
-| Unit | 669 | Vitest checks for client behavior, including views, records, workspace, search, and protocol handling. |
+| Unit | 670 | Vitest checks for client behavior, including views, records, workspace, search, and protocol handling. |
 | Browser | 78 | Playwright scenarios in Chromium, Firefox, and WebKit using fixture pages and stubbed responses. |
 | Upstream oracle | 74 | Original Sao QUnit cases and their Vitest ports for PYSON, domain parsing and inversion, core values, HTML sanitization, and RPC. |
-| Tryton 8.3 fixture | 5 | Real-backend checks for session/RPC, CSV round trips, email, database restore, and packaged-client login. |
+| Tryton 8.3 fixture | 6 | Real-backend checks for session/RPC, CSV round trips, email, database restore, packaged-client login, and a sales workflow. |
 | Deployment | 3 | Asset paths, reproducible packaging, and a packaged browser smoke test. |
 
 | Outside the verified scope | Status |

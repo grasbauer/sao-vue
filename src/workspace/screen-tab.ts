@@ -4,22 +4,19 @@ import { localeDateFormat } from '../core/values/temporal-format'
 import { Group, Model } from '../data'
 import type { DataSession } from '../data'
 import type { Domain } from '../domain'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { RpcObject } from '../protocol/codec'
 import { ChatChannelClient, RecordChatController } from '../features/chat/controller'
 import type { ChatBus } from '../features/chat/controller'
 import { ScreenController } from '../screens/controller'
 import type { ScreenCommandPorts, ScreenOptions } from '../screens/controller'
 import type { ScreenView, ScreenViewDefinition } from '../screens/view'
+import { createScreenView } from '../screens/view-factory'
+import { decodeSearchTabs } from '../search/controller'
 import type { ModelAccessProvider, ModelChat, ModelName } from '../services/metadata'
 import type { ModelHistory } from '../services/metadata'
-import { CalendarController } from '../views/calendar/controller'
-import { FormViewController } from '../views/form/controller'
-import type { FormActionPorts, FormDescriptor } from '../views/form/state'
-import { GraphController } from '../views/graph/controller'
-import { ListFormViewController } from '../views/list-form/controller'
-import { TreeViewController } from '../views/tree/controller'
+import type { FormActionPorts } from '../views/form/state'
 import type { TreeColumnPorts } from '../views/tree/columns'
-import type { CalendarView, GraphView, ListFormView, TreeView, ViewDescriptor, ViewId, ViewType } from '../views/schema'
+import type { ViewDescriptor, ViewId, ViewType } from '../views/schema'
 import { isWorkspaceListView } from './persistence'
 import { FormWorkspaceTab } from './tabs'
 import type { FormTabPorts, WorkspaceScreenLike } from './tabs'
@@ -64,41 +61,6 @@ export interface CreateFormWorkspaceTabOptions {
   readonly createView?: (view: ViewDescriptor, screen: ScreenController) => ScreenView
 }
 
-export function createScreenView(
-  view: ViewDescriptor,
-  screen: ScreenController,
-  formPorts: FormActionPorts = {},
-): ScreenView {
-  switch (view.type) {
-    case 'tree':
-      return new TreeViewController(view as TreeView, screen, {
-        ...(formPorts.openRecord ? { openRecord: formPorts.openRecord } : {}),
-      })
-    case 'form':
-      return new FormViewController(view as FormDescriptor, screen, formPorts)
-    case 'graph':
-      return new GraphController(view as GraphView, screen, {
-        openKeyword: (keyword, data, context, warning) => screen.openKeyword(keyword, data, context, warning),
-      })
-    case 'calendar':
-      return new CalendarController(view as CalendarView, screen)
-    case 'list-form':
-      return new ListFormViewController(view as ListFormView, screen, formPorts)
-    default: {
-      const exhaustive: never = view
-      throw new TypeError(`Unsupported view type: ${JSON.stringify(exhaustive)}`)
-    }
-  }
-}
-
-function searchTabs(value: RpcValue | undefined) {
-  if (!Array.isArray(value)) return []
-  return value.flatMap(entry => {
-    if (!Array.isArray(entry) || typeof entry[0] !== 'string') return []
-    return [{ label: entry[0], domain: (entry[1] ?? []) as Domain, count: entry[2] !== false }]
-  })
-}
-
 export function screenOptionsFor(attributes: WorkspaceTabAttributes, options: CreateFormWorkspaceTabOptions): ScreenOptions {
   const domain = (attributes.domain ?? []) as Domain
   return {
@@ -123,7 +85,7 @@ export function screenOptionsFor(attributes: WorkspaceTabAttributes, options: Cr
       initialDomain: attributes.search_value as Domain | undefined,
       contextDomain: attributes.context_domain,
       contextModel: attributes.context_model,
-      tabs: searchTabs(attributes.tab_domain),
+      tabs: decodeSearchTabs(attributes.tab_domain),
       limit: attributes.limit === undefined ? undefined : attributes.limit,
       order: attributes.order as ScreenOptions['order'],
     },

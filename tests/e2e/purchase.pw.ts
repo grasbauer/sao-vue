@@ -31,7 +31,11 @@ test.beforeAll(async () => {
             outgoing.writeHead(200, { 'Content-Type': contentType }).end()
           } else if (pathname === '/rpc/' || pathname.startsWith('/demo8.2/') || pathname.startsWith('/avatar/')) {
             const forward = () => {
-              if (!outgoing.destroyed) return proxy(incoming, outgoing, undefined, agent)
+              if (!outgoing.destroyed) {
+                return proxy(incoming, outgoing, undefined, {
+                  agent, backend: 'https://demo8.2.tryton.org/', databases: ['demo8.2'],
+                })
+              }
             }
             // Keep the long poll from occupying the only upstream socket during the workflow.
             void (pathname === '/demo8.2/bus' ? workflowFinished.then(forward) : Promise.resolve(forward())).catch(next)
