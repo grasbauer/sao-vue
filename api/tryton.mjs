@@ -25,7 +25,7 @@ export function trytonRoute(pathname, databases = process.env.TRYTON_DATABASE) {
     const canonical = Buffer.from(database).toString('base64url')
     if (encoded !== canonical && encoded !== canonical.padEnd(Math.ceil(canonical.length / 4) * 4, '=')) return null
   } else return null
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(database) || database.includes('..')) return null
+  if (!/^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(database) || database.includes('..')) return null
   const allowed = (Array.isArray(databases) ? databases : (databases ?? '').split(','))
     .map(value => value.trim()).filter(Boolean)
   if (allowed.length && !allowed.includes(database)) return null

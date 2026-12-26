@@ -67,6 +67,10 @@ test('Vercel proxy uses the configured HTTPS backend and base path with unrestri
     expect((await globalThis.fetch(`${base}/api/tryton?path=${encodeURIComponent(path)}`, { method: 'POST' })).status).toBe(404)
   }
   expect(request).toHaveBeenCalledTimes(1)
+  vi.stubEnv('TRYTON_DATABASE', '_accounts')
+  const underscored = await globalThis.fetch(`${base}/api/tryton?path=_accounts/rpc/`, { method: 'POST' })
+  expect(underscored.status).toBe(200)
+  expect(request.mock.calls[1][0].href).toBe('https://backend.example/tryton/_accounts/rpc/')
 })
 
 test('Vercel proxy rejects unsupported and malformed backend URLs', async () => {
