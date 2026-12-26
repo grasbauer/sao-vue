@@ -122,6 +122,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
 }
 
 .sao-screen-tab > :deep(.search-panel) {
+  container-type: inline-size;
   padding: 0.625rem var(--sao-workspace-padding-inline, 1.5rem);
   border: 0;
   border-block-end: 1px solid var(--sao-border);
@@ -143,7 +144,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
   padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
 }
 
-@media (min-width: 992px) {
+@container (min-width: 44rem) {
   .sao-screen-tab > :deep(.search-panel > .search-panel__row) {
     flex-wrap: nowrap;
   }
