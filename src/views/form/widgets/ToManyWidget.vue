@@ -396,6 +396,7 @@ function sequenceField(): string | null {
 }
 
 async function applySequence(): Promise<void> {
+  if (!writeAccess.value) return
   const sequence = sequenceField()
   if (sequence) await screen.group.setSequence(sequence, screen.newPosition)
 }

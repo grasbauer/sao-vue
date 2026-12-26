@@ -872,6 +872,56 @@ describe('to-many form widgets', () => {
     wrapper.unmount()
   })
 
+  test('preserves sequence values when linking read-only many2many records', async () => {
+    const { handler } = lineRpc({
+      'model.test.line.read': params => (params[0] as number[]).map(id => ({
+        id,
+        name: names[id],
+        rec_name: names[id],
+        sequence: id === 7 ? -5 : 3,
+        _write: false,
+      })),
+    })
+    const setup = await createRecordSetup(
+      {
+        tags: {
+          type: 'many2many',
+          relation: 'test.line',
+          views: {
+            tree: {
+              ...treeDefinition,
+              arch: '<tree sequence="sequence"><field name="name"/><field name="sequence"/></tree>',
+              fields: { ...treeDefinition.fields, sequence: { name: 'sequence', type: 'integer' } },
+            },
+          },
+        },
+      },
+      {},
+      {
+        rpc: handler,
+        modelAccess: new Map([['test.line', { read: true, write: false, create: false, delete: false }]]),
+      },
+    )
+    await setup.model.fields.tags.set(setup.record, [7])
+    const { wrapper } = await mountCollectionForm('<form><field name="tags"/></form>', setup)
+    const tags = setup.model.fields.tags.getClient(setup.record) as Group
+    await tags.get(7)!.load('sequence')
+    expect(tags.get(7)?.fieldGet('sequence')).toBe(-5)
+
+    await wrapper.get('.form-to-many__add').trigger('click')
+    await settle()
+    const chooser = wrapper.get('.sao-window-search')
+    await chooser.get('tbody tr').trigger('click')
+    await chooser.get('form').trigger('submit')
+    await settle()
+
+    await tags.get(9)!.load('sequence')
+    expect(tags.get(7)?.fieldGet('sequence')).toBe(-5)
+    expect(tags.get(9)?.fieldGet('sequence')).toBe(3)
+    expect(collectionPayload(setup, 'tags')).toEqual([['add', [9]]])
+    wrapper.unmount()
+  })
+
   test('uses the relation search order for the detached many2many chooser', async () => {
     const { calls, handler } = lineRpc({ 'model.test.line.search': [] })
     const setup = await createRecordSetup(
