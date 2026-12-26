@@ -6,6 +6,8 @@
 
 .sao-workspace-tabs {
   --sao-workspace-padding-inline: 1.5rem;
+  --sao-workspace-toolbar-button-size: 2.375rem;
+  --sao-workspace-rail-size: 3.25rem;
   display: flex;
   flex-direction: column;
   min-block-size: 100%;
@@ -18,12 +20,6 @@
   align-items: center;
   border-block-end: 1px solid var(--sao-border);
   background: var(--sao-surface-subtle, #fafafa);
-}
-
-@media (width > 991px) {
-  .sao-workspace-tabs__bar {
-    min-block-size: var(--sao-desktop-header-block-size);
-  }
 }
 
 .sao-workspace-tabs__list {
@@ -231,7 +227,7 @@
 }
 
 .sao-workspace-tabs__rail {
-  flex: 0 0 3.25rem;
+  flex: 0 0 var(--sao-workspace-rail-size);
   border-inline-start: 1px solid var(--sao-border);
 }
 
@@ -430,7 +426,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 2.375rem;
+  min-inline-size: var(--sao-workspace-toolbar-button-size, 2.375rem);
   min-block-size: 2.375rem;
   padding-inline: 0.4375rem;
   border: 1px solid var(--sao-border);
@@ -610,6 +606,52 @@
 .sao-record-toolbar__mobile-save,
 .sao-record-toolbar__more {
   display: none;
+}
+
+@media (width > 991px) {
+  .sao-workspace-tabs {
+    --sao-workspace-control-gutter: calc((var(--sao-workspace-rail-size) - var(--sao-workspace-toolbar-button-size) - 1px) / 2);
+  }
+
+  .sao-workspace-tabs__bar,
+  .sao-workspace-tabs__panel {
+    scrollbar-gutter: stable;
+  }
+
+  .sao-workspace-tabs__bar {
+    min-block-size: var(--sao-desktop-header-block-size);
+    overflow: hidden;
+  }
+
+  .sao-workspace-tabs__picker,
+  .sao-record-toolbar {
+    padding-inline-end: var(--sao-workspace-control-gutter);
+  }
+
+  .sao-workspace-tabs__picker > summary {
+    display: grid;
+    grid-template-columns: auto calc(var(--sao-workspace-toolbar-button-size) - 2px);
+    padding-inline-end: 0;
+  }
+
+  .sao-workspace-tabs__picker .sao-chevron-down {
+    justify-self: center;
+    margin-inline-start: 0;
+  }
+
+  .sao-workspace-tabs__rail {
+    padding-inline-end: var(--sao-workspace-control-gutter);
+  }
+
+  .sao-workspace-tabs__rail > .sao-record-toolbar__group {
+    align-items: end;
+    padding-inline: 0;
+  }
+
+  .sao-workspace-tabs__rail .sao-record-toolbar__button {
+    inline-size: var(--sao-workspace-toolbar-button-size);
+    padding-inline: 0;
+  }
 }
 
 @media (max-width: 991px) {
