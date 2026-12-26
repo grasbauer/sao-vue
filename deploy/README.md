@@ -2,9 +2,10 @@
 
 The Vue frontend is static and hosted by GitHub Pages. The proxy runs on a
 separate HTTPS host with a **stable outbound IP**; Tryton binds sessions to that
-IP. Only the official `https://demo8.2.tryton.org` backend, database `demo8.2`,
-and the required RPC/session/bus routes are supported. No Tryton secrets are
-needed. This is shared public data, reset daily; use read-only exploration.
+IP. The proxy defaults to the official `https://demo8.2.tryton.org/` backend
+and serves only the required RPC/session/bus routes. No Tryton secrets are
+needed for the demo. This is shared public data, reset daily; use read-only
+exploration.
 
 ## 1. Start the proxy
 
@@ -14,12 +15,21 @@ From a checkout of this repository, with Node.js 24:
 SAO_DEMO_ORIGIN=https://grasbauer.github.io node deploy/demo-proxy.mjs
 ```
 
+To use another Tryton server, set `TRYTON_BACKEND_URL` to its HTTP(S) base URL,
+including any path prefix. Set `TRYTON_DATABASE` to a comma-separated list of
+allowed database names; if unset or empty, any valid database name is accepted.
+These variables also configure the Vercel proxy. The database list applies
+to database-scoped routes, not to the server-level `/rpc/` endpoint.
+
 The process listens on `127.0.0.1:8787`. Keep it running using your existing
 process supervisor. Or, if Docker Compose is already available:
 
 ```sh
 docker compose -f deploy/compose.yaml up -d --build
 ```
+
+For a custom backend or allowlist with Compose, add these variables to the
+`proxy` service's `environment` section.
 
 Put it behind your existing HTTPS reverse proxy. For Caddy, replace
 `tryton-proxy.example.org` in `deploy/Caddyfile` with your proxy hostname and

@@ -23,14 +23,15 @@ import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
 import type { RpcObject } from '../protocol/codec'
 import type { ScreenController } from '../screens/controller'
-import { ModelAccess, ModelHistory, ModelName } from '../services/metadata'
+import { createScreenView } from '../screens/view-factory'
+import { ModelAccess, ModelChat, ModelHistory, ModelName } from '../services/metadata'
 import type { BusMessage, BusService } from '../services/bus'
 import { showNotification } from '../services/notifications'
 import WorkspaceView from '../workspace/WorkspaceView.vue'
 import ScreenTabPanel from '../workspace/ScreenTabPanel.vue'
 import { BoardWorkspaceTab, createWorkspaceTab } from '../workspace/board-tab'
 import { WorkspacePersistence } from '../workspace/persistence'
-import { createScreenView, treeOpenRecordTabAttributes } from '../workspace/screen-tab'
+import { treeOpenRecordTabAttributes } from '../workspace/screen-tab'
 import { FormWorkspaceTab, Workspace } from '../workspace/tabs'
 import { SaoBoard } from '../views/board'
 import type { WorkspaceTab } from '../workspace/tabs'
@@ -116,6 +117,8 @@ const csvWorkspaceCommand = workspaceCsvPorts(csvDialogs).command
 const emailWorkspaceCommand = workspaceEmailPorts(emailDialogs, selectEmailTemplate).command
 const icons = new IconFactory(props.session)
 const modelAccess = new ModelAccess(props.session)
+const modelChat = new ModelChat(props.session)
+const chatModelsReady = modelChat.loadNames().catch(() => [])
 const modelHistory = new ModelHistory(props.session)
 const modelName = new ModelName(props.session)
 
@@ -220,12 +223,17 @@ function chooseTemplate(template?: number) {
 
 workspace = new Workspace(async (attributes, { restoring }) => {
   try {
-    if (typeof attributes.model === 'string') await modelAccess.load(attributes.model)
+    if (typeof attributes.model === 'string') {
+      await Promise.all([modelAccess.load(attributes.model), chatModelsReady])
+    }
     const tab = await createWorkspaceTab(attributes, {
       session: props.session,
       restoring,
       userId: () => props.identity.userId,
+      login: () => props.identity.login,
+      chatBus: props.bus,
       modelAccess,
+      modelChat: { hasOwn: model => modelChat.hasOwn(model) },
       modelHistory,
       modelName,
       formPorts,
@@ -408,6 +416,7 @@ async function initialize() {
   try {
     await Promise.all([
       modelAccess.loadModels().catch(() => []),
+      chatModelsReady,
       modelHistory.loadHistory().catch(() => []),
       modelName.loadNames().catch(() => ({})),
     ])
@@ -1146,14 +1155,5 @@ onBeforeUnmount(() => {
 
 .sao-action-choice__panel h2 {
   margin: 0;
-}
-
-.sao-inline-dialog {
-  position: fixed;
-  z-index: 90;
-}
-
-.sao-inline-dialog__body {
-  padding-inline: 1rem;
 }
 </style>

@@ -77,4 +77,3 @@ export interface CalendarView extends View<'calendar', ViewNodeAttributes> {
 }
 
 export type ViewDescriptor = TreeView | FormView | GraphView | CalendarView | ListFormView
-export type ViewOf<T extends ViewType> = Extract<ViewDescriptor, { type: T }>

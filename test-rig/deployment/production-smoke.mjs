@@ -2,6 +2,7 @@
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import path from 'node:path'
+import { expect } from '@playwright/test'
 import {
   assert,
   assertAuthenticatedUser,
@@ -117,8 +118,9 @@ function main() {
     const avatar = page.locator('img.sao-user-menu__avatar')
     assert(await avatar.count() === 1, 'authenticated shell did not render the fixture user avatar')
     await avatar.waitFor({ state: 'visible' })
-    assert(await avatar.evaluate(image => image.complete && image.naturalWidth > 0),
-      'fixture user avatar did not load through the deployment proxy')
+    await expect.poll(() => avatar.evaluate(image => image.complete && image.naturalWidth > 0), {
+      message: 'fixture user avatar did not load through the deployment proxy',
+    }).toBe(true)
     assert(proxiedRequests.some(request => request.path.startsWith(`${base}avatar/`) && request.status === 200),
       'fixture user avatar request did not stay below the deployment subpath')
     await assertDeploymentPage(page, base, encodeURIComponent(database))

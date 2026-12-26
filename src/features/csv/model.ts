@@ -79,20 +79,6 @@ function fieldString(field: FieldDescription, fallback: string): string {
   return typeof field.string === 'string' && field.string ? field.string : fallback
 }
 
-function upstreamSortedKeys<T>(nodes: Record<string, { readonly string: string }>, typed: Record<string, T>): string[] {
-  void typed
-  return Object.keys(nodes).sort((left, right) =>
-    nodes[right].string < nodes[left].string ? -1 : 1).reverse()
-}
-
-export function sortedImportFieldKeys(nodes: Record<string, ImportFieldNode>): string[] {
-  return upstreamSortedKeys(nodes, nodes)
-}
-
-export function sortedExportFieldKeys(nodes: Record<string, ExportFieldNode>): string[] {
-  return upstreamSortedKeys(nodes, nodes)
-}
-
 export function populateImportFields(
   descriptions: Readonly<Record<string, FieldDescription>>,
   languages: readonly CsvLanguage[],

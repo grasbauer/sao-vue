@@ -222,10 +222,9 @@ export function buildFormGrid(
 
   const effectiveCols = col <= 0 ? curCol : col
   const baseCols: string[] = []
+  const minColumn = 'var(--form-column-min, min-content)'
   for (let i = 1; i <= effectiveCols; i++) {
-    baseCols.push(xexpandCols.size && xexpandCols.has(i)
-      ? `minmax(min-content, ${effectiveCols}fr)`
-      : 'min-content')
+    baseCols.push(`minmax(${minColumn}, ${xexpandCols.has(i) ? `${effectiveCols}fr` : 'min-content'})`)
   }
 
   const baseRows: string[] = []

@@ -156,6 +156,22 @@ restore() {
     printf 'Restored Tryton database: %s\n' "$1"
 }
 
+install_sales_modules() {
+    local module
+    local upstream="$work_dir/sales-upstream"
+    local modules=(country currency party company product stock account account_product
+        account_invoice account_invoice_stock sale)
+    local sources=()
+    for module in "${modules[@]}"; do
+        bash "$rig_dir/fetch-tryton.sh" "modules/$module" "$upstream"
+        sources+=("$upstream/modules/$module")
+    done
+    "$venv/bin/python" -m pip install --disable-pip-version-check -r "$fixture_dir/sales-requirements.lock"
+    "$venv/bin/python" -m pip install --disable-pip-version-check \
+        --no-build-isolation --no-deps "${sources[@]}"
+    "$venv/bin/python" -m pip check
+}
+
 case "${1:-}" in
     setup) setup ;;
     setup-invoices) setup_invoices ;;
@@ -224,6 +240,26 @@ case "${1:-}" in
         report_event smoke "$source_state"
         printf 'Tryton fixture smoke passed: authenticated RPC mutation removed by restore.\n'
         ;;
+    sales)
+        source_state=$("$python" "$rig_dir/parity/source_state.py")
+        repo_dir=$(dirname -- "$rig_dir")
+        if [[ ! -f "$snapshot" ]]; then
+            seed
+        fi
+        install_sales_modules
+        export PYTHONDONTWRITEBYTECODE=1
+        (
+            cd -- "$repo_dir"
+            npm exec -- vite build --outDir "$work_dir/sales-dist" --emptyOutDir
+        )
+        restore sales-e2e
+        "$venv/bin/trytond-admin" -d sales-e2e -u sale --activate-dependencies
+        "$venv/bin/python" "$fixture_dir/sales.py" populate sales-e2e
+        TRYTOND_WEB__ROOT="$work_dir/sales-dist" \
+            "$venv/bin/python" "$fixture_dir/sales.py" test sales-e2e
+        report_event sales "$source_state"
+        printf 'Tryton sales E2E passed against the pinned backend.\n'
+        ;;
     production-smoke)
         source_state=$("$python" "$rig_dir/parity/source_state.py")
         repo_dir=$(dirname -- "$rig_dir")
@@ -252,5 +288,5 @@ case "${1:-}" in
         restore invoices
         "$venv/bin/python" "$fixture_dir/fixture.py" probe invoices invoices
         ;;
-    *) printf 'Usage: %s {setup|setup-invoices|seed|seed-invoices|restore NAME|serve NAME|handshake|csv|email|smoke|production-smoke|invoices}\n' "$0" >&2; exit 1 ;;
+    *) printf 'Usage: %s {setup|setup-invoices|seed|seed-invoices|restore NAME|serve NAME|handshake|csv|email|smoke|sales|production-smoke|invoices}\n' "$0" >&2; exit 1 ;;
 esac

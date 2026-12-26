@@ -10,9 +10,11 @@
     { "source": "/rpc", "destination": "/api/tryton?path=rpc/" },
     { "source": "/avatar/:path*", "destination": "/api/tryton?path=avatar/:path*" },
     { "source": "/rpc/", "destination": "/api/tryton?path=rpc/" },
-    { "source": "/demo8.2/rpc", "destination": "/api/tryton?path=demo8.2/rpc/" },
-    { "source": "/demo8.2/rpc/", "destination": "/api/tryton?path=demo8.2/rpc/" },
-    { "source": "/rpc/:path*", "destination": "/api/tryton?path=rpc/:path*" },
-    { "source": "/demo8.2/:path*", "destination": "/api/tryton?path=demo8.2/:path*" }
+    { "source": "/:db/rpc", "destination": "/api/tryton?path=:db/rpc/" },
+    { "source": "/:db/rpc/", "destination": "/api/tryton?path=:db/rpc/" },
+    { "source": "/:db/session/login", "destination": "/api/tryton?path=:db/session/login" },
+    { "source": "/:db/session/logout", "destination": "/api/tryton?path=:db/session/logout" },
+    { "source": "/:db/bus", "destination": "/api/tryton?path=:db/bus" },
+    { "source": "/rpc/:path*", "destination": "/api/tryton?path=rpc/:path*" }
   ]
 }
