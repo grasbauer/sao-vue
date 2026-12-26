@@ -63,12 +63,27 @@ dialog.sao-window-form {
   font-size: 0.75rem;
 }
 
+.sao-window-search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .sao-dialog.sao-window-search form {
   padding: 0;
   text-align: start;
 }
 
-.sao-window-search__content > p {
+.sao-window-search__content > :not(.sao-window-search__results) {
+  flex: none;
+}
+
+.sao-window-search__results {
+  min-block-size: 0;
+  max-block-size: min(58vh, 36rem);
+  overflow: auto;
+}
+
+.sao-window-search__results > p {
   margin-inline: 1rem;
 }
 
@@ -98,14 +113,10 @@ dialog.sao-window-form {
   block-size: 1rem;
 }
 
-.sao-window-form__body,
-.sao-window-search__results {
+.sao-window-form__body {
   min-block-size: 12rem;
   max-block-size: min(58vh, 36rem);
   overflow: auto;
-}
-
-.sao-window-form__body {
   padding-inline: 1rem;
 }
 

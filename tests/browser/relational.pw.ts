@@ -39,6 +39,68 @@ test('many2one lookup applies the typed filter and selects a row', async ({ page
   expect(await partyState(page)).toEqual([2, 'Beta'])
 })
 
+test('search dialog keeps its controls in view while long results scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 360 })
+  await page.goto('/tests/browser/relational.html?long-search')
+  await page.getByRole('button', { name: 'Clear the field' }).click()
+  await page.getByRole('button', { name: 'Search a record' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Search Party' })
+  const results = dialog.locator('.sao-window-search__results')
+  const lastRow = dialog.getByRole('row', { name: 'Party 35' })
+  const ok = dialog.getByRole('button', { name: 'OK' })
+  const controls = [
+    dialog.getByRole('heading', { name: 'Search Party' }),
+    dialog.getByRole('searchbox'),
+    dialog.getByRole('button', { name: 'Find' }),
+    dialog.getByRole('button', { name: 'Cancel' }),
+    ok,
+  ]
+  await expect(ok).toBeEnabled()
+  for (const control of controls) await expect(control).toBeInViewport({ ratio: 1 })
+  await expect(lastRow).not.toBeInViewport()
+  const before = await Promise.all(controls.map(control => control.boundingBox()))
+
+  const scrollTop = await results.evaluate(element => {
+    element.scrollTop = element.scrollHeight
+    return element.scrollTop
+  })
+  expect(scrollTop).toBeGreaterThan(0)
+  await expect(lastRow).toBeInViewport({ ratio: 0.95 })
+  expect(await Promise.all(controls.map(control => control.boundingBox()))).toEqual(before)
+  expect(await dialog.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+
+  await lastRow.click()
+  await ok.click()
+  await expect(dialog).toBeHidden()
+  expect(await partyState(page)).toEqual([35, 'Party 35'])
+})
+
+test('search dialog keeps actions in view for empty results and errors', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 360 })
+  await page.goto('/tests/browser/relational.html?long-search')
+  await page.getByRole('button', { name: 'Clear the field' }).click()
+  await page.getByRole('button', { name: 'Search a record' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Search Party' })
+  const entry = dialog.getByRole('searchbox')
+  const find = dialog.getByRole('button', { name: 'Find' })
+  const ok = dialog.getByRole('button', { name: 'OK' })
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+
+  await entry.fill('Missing')
+  await find.click()
+  await expect(dialog.getByText('No records found')).toBeInViewport({ ratio: 1 })
+  await expect(ok).toBeInViewport({ ratio: 1 })
+  await expect(cancel).toBeInViewport({ ratio: 1 })
+
+  await entry.fill('Failed')
+  await find.click()
+  await expect(dialog.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  await expect(ok).toBeInViewport({ ratio: 1 })
+  await expect(cancel).toBeInViewport({ ratio: 1 })
+  await cancel.click()
+  await expect(dialog).toBeHidden()
+})
+
 test('completion create action opens a defaulted new record', async ({ page }) => {
   await page.goto('/tests/browser/relational.html')
   const input = page.locator('input[name="party"]')
