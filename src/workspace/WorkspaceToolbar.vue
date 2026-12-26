@@ -14,7 +14,6 @@ import type { SaoPluginKeyword, SaoPluginMenuEntry } from '../extensions/plugins
 import type { ModelAccessProvider } from '../services/metadata'
 import SaoIcon from '../shell/SaoIcon.vue'
 import type { IconName } from '../shell/assets'
-import type { ViewType } from '../views/schema'
 import { splitWorkspaceHash, workspaceHash } from './route'
 import { workspaceShortcutDefinitions } from './shortcuts'
 import { workspaceToolbarItems } from './tabs'
@@ -25,7 +24,8 @@ const props = withDefaults(defineProps<{
   locale?: Locale
   history?: boolean
   chat?: boolean
-}>(), { locale: () => english, history: false, chat: true })
+  rail?: HTMLElement | null
+}>(), { locale: () => english, history: false, chat: true, rail: null })
 
 const emit = defineEmits<{
   command: [id: WorkspaceCommandId, tab: WorkspaceTab]
@@ -326,8 +326,8 @@ const quickGroups = computed(() => {
     pick('resources', ['attach', 'note', 'chat']),
     pick('actions', ['action', 'relate', 'print', 'email']),
     pick('navigation', listView.value ? [] : ['previous', 'next']),
-    pick('view', viewModes.value.length ? [] : ['switch_']),
-  ].filter(group => group.items.length || (group.name === 'view' && viewModes.value.length))
+    pick('view', ['switch_']),
+  ].filter(group => group.items.length)
 })
 
 function visibleLabel(id: WorkspaceCommandId | null): string | undefined {
@@ -339,20 +339,10 @@ function visibleLabel(id: WorkspaceCommandId | null): string | undefined {
   }
 }
 
-function viewLabel(type: ViewType): string {
-  switch (type) {
-    case 'tree': return props.locale.gettext('List')
-    case 'form': return props.locale.gettext('Form')
-    case 'graph': return props.locale.gettext('Graph')
-    case 'calendar': return props.locale.gettext('Calendar')
-    case 'list-form': return props.locale.gettext('List form')
-  }
-}
-
-async function showView(type: ViewType) {
-  const tab = props.tab as WorkspaceTab & { showView?(type: ViewType): Promise<void> }
+async function showList() {
+  const tab = props.tab as WorkspaceTab & { showView?(type: 'tree'): Promise<void> }
   try {
-    await tab.showView?.(type)
+    await tab.showView?.('tree')
   } catch (error) {
     emit('error', error)
   }
@@ -363,7 +353,6 @@ const tabUrl = computed(() => {
   return props.tab.url
 })
 const linkCopied = shallowRef(false)
-const copyLinkLabel = computed(() => props.locale.gettext(linkCopied.value ? 'Link copied' : 'Copy link'))
 let linkCopiedTimer: number | undefined
 onBeforeUnmount(() => window.clearTimeout(linkCopiedTimer))
 
@@ -398,9 +387,9 @@ async function copyLink() {
       v-if="listReturn"
       class="sao-record-toolbar__button sao-record-toolbar__mobile-back"
       type="button"
-      :title="viewLabel(listReturn.type)"
-      :aria-label="viewLabel(listReturn.type)"
-      @click="void showView(listReturn.type)"
+      :title="locale.gettext('List')"
+      :aria-label="locale.gettext('List')"
+      @click="void showList()"
     >
       <SaoIcon name="tryton-back" />
     </button>
@@ -491,276 +480,255 @@ async function copyLink() {
         v-for="group in quickGroups"
         :key="group.name"
       >
-        <div
-          class="sao-record-toolbar__group"
-          :class="`sao-record-toolbar__group--${group.name}`"
-          role="group"
+        <Teleport
+          :to="rail"
+          :disabled="!rail || group.name !== 'resources'"
         >
-          <span
-            v-if="group.name === 'navigation' && state.status"
-            class="sao-record-toolbar__status"
-            :title="state.status"
-          >{{ state.status }}</span>
-          <template
-            v-for="item in group.items"
-            :key="String(item.id)"
+          <div
+            class="sao-record-toolbar__group"
+            :class="`sao-record-toolbar__group--${group.name}`"
+            role="group"
           >
-            <details
-              v-if="item.id === 'attach'"
-              class="sao-record-toolbar__attachments"
-              data-sao-dropdown="true"
-              @toggle="prepareAttachments"
-              @dragover.prevent
-              @drop="void dropAttachments($event)"
+            <span
+              v-if="group.name === 'navigation' && state.status"
+              class="sao-record-toolbar__status"
+              :title="state.status"
+            >{{ state.status }}</span>
+            <template
+              v-for="item in group.items"
+              :key="String(item.id)"
             >
-              <summary
-                class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
-                :title="tooltip(item)"
-                :aria-label="tooltip(item)"
-                :aria-keyshortcuts="shortcuts.get(item.id)"
-                :aria-disabled="!enabled(item.id)"
+              <details
+                v-if="item.id === 'attach'"
+                class="sao-record-toolbar__attachments"
+                data-sao-dropdown="true"
+                @toggle="prepareAttachments"
+                @dragover.prevent
+                @drop="void dropAttachments($event)"
               >
-                <SaoIcon
-                  v-if="item.icon"
-                  :name="item.icon as IconName"
-                />
-                <span
-                  v-if="state.badges?.attach?.text"
-                  class="sao-record-toolbar__badge"
-                >{{ state.badges.attach.text }}</span>
-                <span
-                  class="sao-chevron-down"
-                  aria-hidden="true"
-                />
-              </summary>
-              <ul
-                class="sao-record-toolbar__dropdown-menu sao-record-toolbar__attachment-menu"
-                role="menu"
-              >
-                <li
-                  v-for="entry in attachmentEntries"
-                  :key="entry.id"
-                  role="presentation"
+                <summary
+                  class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
+                  :title="tooltip(item)"
+                  :aria-label="tooltip(item)"
+                  :aria-keyshortcuts="shortcuts.get(item.id)"
+                  :aria-disabled="!enabled(item.id)"
                 >
-                  <a
-                    v-if="entry.link"
-                    role="menuitem"
-                    :href="entry.link"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    @click="closeAttachmentMenu"
-                  >{{ entry.name }}</a>
-                  <button
-                    v-else
-                    type="button"
-                    role="menuitem"
-                    @click="void openAttachmentEntry(entry, $event)"
+                  <SaoIcon
+                    v-if="item.icon"
+                    :name="item.icon as IconName"
+                  />
+                  <span
+                    v-if="state.badges?.attach?.text"
+                    class="sao-record-toolbar__badge"
+                  >{{ state.badges.attach.text }}</span>
+                  <span
+                    class="sao-chevron-down"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul
+                  class="sao-record-toolbar__dropdown-menu sao-record-toolbar__attachment-menu"
+                  role="menu"
+                >
+                  <li
+                    v-for="entry in attachmentEntries"
+                    :key="entry.id"
+                    role="presentation"
                   >
-                    {{ entry.name }}
-                  </button>
-                </li>
-                <li
-                  v-if="!attachmentEntries.length"
-                  class="sao-record-toolbar__attachment-empty"
-                >
-                  {{ locale.gettext('No attachments') }}
-                </li>
-                <li
-                  class="sao-record-toolbar__separator"
-                  role="separator"
-                />
-                <li role="presentation">
-                  <label class="sao-record-toolbar__attachment-add">
-                    {{ locale.gettext('Add...') }}
-                    <input
-                      type="file"
-                      multiple
-                      :disabled="!enabled(item.id)"
-                      @change="void uploadAttachments($event)"
+                    <a
+                      v-if="entry.link"
+                      role="menuitem"
+                      :href="entry.link"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      @click="closeAttachmentMenu"
+                    >{{ entry.name }}</a>
+                    <button
+                      v-else
+                      type="button"
+                      role="menuitem"
+                      @click="void openAttachmentEntry(entry, $event)"
                     >
-                  </label>
-                </li>
-                <li role="presentation">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    :disabled="!enabled(item.id)"
-                    @click="closeAttachmentMenu($event); activate(item)"
+                      {{ entry.name }}
+                    </button>
+                  </li>
+                  <li
+                    v-if="!attachmentEntries.length"
+                    class="sao-record-toolbar__attachment-empty"
                   >
-                    {{ locale.gettext('Manage...') }}
-                  </button>
-                </li>
-              </ul>
-            </details>
-            <details
-              v-else-if="item.id && item.dropdown && isToolbarMenuId(item.id)"
-              class="sao-record-toolbar__action-menu"
-              data-sao-dropdown="true"
-              @toggle="void prepareToolbarMenu(item, $event)"
-            >
-              <summary
+                    {{ locale.gettext('No attachments') }}
+                  </li>
+                  <li
+                    class="sao-record-toolbar__separator"
+                    role="separator"
+                  />
+                  <li role="presentation">
+                    <label class="sao-record-toolbar__attachment-add">
+                      {{ locale.gettext('Add...') }}
+                      <input
+                        type="file"
+                        multiple
+                        :disabled="!enabled(item.id)"
+                        @change="void uploadAttachments($event)"
+                      >
+                    </label>
+                  </li>
+                  <li role="presentation">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      :disabled="!enabled(item.id)"
+                      @click="closeAttachmentMenu($event); activate(item)"
+                    >
+                      {{ locale.gettext('Manage...') }}
+                    </button>
+                  </li>
+                </ul>
+              </details>
+              <details
+                v-else-if="item.id && item.dropdown && isToolbarMenuId(item.id)"
+                class="sao-record-toolbar__action-menu"
+                data-sao-dropdown="true"
+                @toggle="void prepareToolbarMenu(item, $event)"
+              >
+                <summary
+                  :id="item.id"
+                  class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
+                  :title="tooltip(item)"
+                  :aria-label="tooltip(item)"
+                  :aria-keyshortcuts="shortcuts.get(item.id)"
+                  aria-haspopup="menu"
+                  :aria-disabled="!menuEnabled(item.id)"
+                  @click="preventDisabled(item, $event)"
+                >
+                  <SaoIcon
+                    v-if="item.icon"
+                    :name="item.icon as IconName"
+                  />
+                  <span
+                    v-if="state.badges?.[item.id]?.text"
+                    class="sao-record-toolbar__badge"
+                    :class="{ 'sao-record-toolbar__badge--attention': state.badges[item.id]?.attention }"
+                  >{{ state.badges[item.id]?.text }}</span>
+                  <span
+                    class="sao-chevron-down"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul
+                  class="sao-record-toolbar__dropdown-menu"
+                  role="menu"
+                  :aria-labelledby="item.id"
+                >
+                  <li
+                    v-if="enabled(item.id) && toolbarMenusLoading[item.id]"
+                    class="sao-record-toolbar__dropdown-empty"
+                  >
+                    {{ locale.gettext('Loading...') }}
+                  </li>
+                  <template v-else>
+                    <li
+                      v-for="(action, actionIndex) in toolbarMenuEntries(item.id)"
+                      :key="`${action.type}:${action.id}:${actionIndex}`"
+                      role="presentation"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        @click="void activateToolbarAction(action, $event)"
+                      >
+                        {{ action.name }}
+                      </button>
+                    </li>
+                    <li
+                      v-if="toolbarMenuEntries(item.id).length && toolbarExportEntries(item.id).length"
+                      class="sao-record-toolbar__separator"
+                      role="separator"
+                    />
+                    <li
+                      v-for="(template, exportIndex) in toolbarExportEntries(item.id)"
+                      :key="`export:${template.id}:${exportIndex}`"
+                      role="presentation"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        @click="void activateToolbarExport(template, $event)"
+                      >
+                        {{ template.name }}
+                      </button>
+                    </li>
+                    <li
+                      v-if="!toolbarMenuEntries(item.id).length && !toolbarExportEntries(item.id).length && !toolbarPluginEntries(item.id).length"
+                      class="sao-record-toolbar__dropdown-empty"
+                    >
+                      {{ locale.gettext('No actions') }}
+                    </li>
+                    <li
+                      v-if="toolbarPluginEntries(item.id).length && (toolbarMenuEntries(item.id).length || toolbarExportEntries(item.id).length)"
+                      class="sao-record-toolbar__separator"
+                      role="separator"
+                    />
+                  </template>
+                  <li
+                    v-for="(entry, index) in toolbarPluginEntries(item.id)"
+                    :key="`plugin:${entry.name}:${index}`"
+                    role="presentation"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      :data-plugin-keyword="entry.keyword"
+                      @click="void activatePluginEntry(entry, $event)"
+                    >
+                      {{ entry.name }}
+                    </button>
+                  </li>
+                </ul>
+              </details>
+              <button
+                v-else-if="item.id"
                 :id="item.id"
-                class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
+                class="sao-record-toolbar__button"
+                :class="{
+                  'sao-record-toolbar__button--dropdown': item.dropdown,
+                  'sao-record-toolbar__button--primary': item.id === 'save',
+                }"
+                type="button"
                 :title="tooltip(item)"
                 :aria-label="tooltip(item)"
                 :aria-keyshortcuts="shortcuts.get(item.id)"
-                aria-haspopup="menu"
-                :aria-disabled="!menuEnabled(item.id)"
-                @click="preventDisabled(item, $event)"
+                :aria-haspopup="item.dropdown ? 'menu' : undefined"
+                :disabled="!enabled(item.id)"
+                @click="activate(item, $event)"
               >
                 <SaoIcon
                   v-if="item.icon"
                   :name="item.icon as IconName"
                 />
                 <span
-                  v-if="state.badges?.[item.id]?.text"
+                  v-if="visibleLabel(item.id)"
+                  class="sao-record-toolbar__label"
+                >{{ visibleLabel(item.id) }}</span>
+                <span
+                  v-if="item.id && state.badges?.[item.id]?.text"
                   class="sao-record-toolbar__badge"
                   :class="{ 'sao-record-toolbar__badge--attention': state.badges[item.id]?.attention }"
                 >{{ state.badges[item.id]?.text }}</span>
                 <span
+                  v-if="item.dropdown"
                   class="sao-chevron-down"
                   aria-hidden="true"
                 />
-              </summary>
-              <ul
-                class="sao-record-toolbar__dropdown-menu"
-                role="menu"
-                :aria-labelledby="item.id"
-              >
-                <li
-                  v-if="enabled(item.id) && toolbarMenusLoading[item.id]"
-                  class="sao-record-toolbar__dropdown-empty"
-                >
-                  {{ locale.gettext('Loading...') }}
-                </li>
-                <template v-else>
-                  <li
-                    v-for="(action, actionIndex) in toolbarMenuEntries(item.id)"
-                    :key="`${action.type}:${action.id}:${actionIndex}`"
-                    role="presentation"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      @click="void activateToolbarAction(action, $event)"
-                    >
-                      {{ action.name }}
-                    </button>
-                  </li>
-                  <li
-                    v-if="toolbarMenuEntries(item.id).length && toolbarExportEntries(item.id).length"
-                    class="sao-record-toolbar__separator"
-                    role="separator"
-                  />
-                  <li
-                    v-for="(template, exportIndex) in toolbarExportEntries(item.id)"
-                    :key="`export:${template.id}:${exportIndex}`"
-                    role="presentation"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      @click="void activateToolbarExport(template, $event)"
-                    >
-                      {{ template.name }}
-                    </button>
-                  </li>
-                  <li
-                    v-if="!toolbarMenuEntries(item.id).length && !toolbarExportEntries(item.id).length && !toolbarPluginEntries(item.id).length"
-                    class="sao-record-toolbar__dropdown-empty"
-                  >
-                    {{ locale.gettext('No actions') }}
-                  </li>
-                  <li
-                    v-if="toolbarPluginEntries(item.id).length && (toolbarMenuEntries(item.id).length || toolbarExportEntries(item.id).length)"
-                    class="sao-record-toolbar__separator"
-                    role="separator"
-                  />
-                </template>
-                <li
-                  v-for="(entry, index) in toolbarPluginEntries(item.id)"
-                  :key="`plugin:${entry.name}:${index}`"
-                  role="presentation"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    :data-plugin-keyword="entry.keyword"
-                    @click="void activatePluginEntry(entry, $event)"
-                  >
-                    {{ entry.name }}
-                  </button>
-                </li>
-              </ul>
-            </details>
-            <button
-              v-else-if="item.id"
-              :id="item.id"
-              class="sao-record-toolbar__button"
-              :class="{
-                'sao-record-toolbar__button--dropdown': item.dropdown,
-                'sao-record-toolbar__button--primary': item.id === 'save',
-              }"
-              type="button"
-              :title="tooltip(item)"
-              :aria-label="tooltip(item)"
-              :aria-keyshortcuts="shortcuts.get(item.id)"
-              :aria-haspopup="item.dropdown ? 'menu' : undefined"
-              :disabled="!enabled(item.id)"
-              @click="activate(item, $event)"
-            >
-              <SaoIcon
-                v-if="item.icon"
-                :name="item.icon as IconName"
-              />
-              <span
-                v-if="visibleLabel(item.id)"
-                class="sao-record-toolbar__label"
-              >{{ visibleLabel(item.id) }}</span>
-              <span
-                v-if="item.id && state.badges?.[item.id]?.text"
-                class="sao-record-toolbar__badge"
-                :class="{ 'sao-record-toolbar__badge--attention': state.badges[item.id]?.attention }"
-              >{{ state.badges[item.id]?.text }}</span>
-              <span
-                v-if="item.dropdown"
-                class="sao-chevron-down"
-                aria-hidden="true"
-              />
-            </button>
-          </template>
-          <button
-            v-if="group.name === 'actions' && tabUrl"
-            type="button"
-            class="sao-record-toolbar__button"
-            :title="copyLinkLabel"
-            :aria-label="copyLinkLabel"
-            @click="void copyLink()"
-          >
-            <SaoIcon :name="linkCopied ? 'tryton-ok' : 'tryton-copy'" />
-          </button>
-          <template v-if="group.name === 'view'">
-            <button
-              v-for="mode in viewModes"
-              :key="mode.type"
-              type="button"
-              class="sao-record-toolbar__view"
-              :data-view-type="mode.type"
-              :title="`${locale.gettext('Switch view')}: ${viewLabel(mode.type)}`"
-              :aria-pressed="mode.active"
-              :aria-keyshortcuts="shortcuts.get('switch_')"
-              :disabled="mode.disabled"
-              @click="void showView(mode.type)"
-            >
-              {{ viewLabel(mode.type) }}
-            </button>
-          </template>
-        </div>
+              </button>
+            </template>
+          </div>
+        </Teleport>
       </template>
       <span
         class="sao-record-toolbar__announcement"
         role="status"
-      >{{ linkCopied ? copyLinkLabel : '' }}</span>
+      >{{ linkCopied ? locale.gettext('Link copied') : '' }}</span>
     </div>
   </nav>
 </template>
