@@ -364,7 +364,7 @@ describe('AuthenticatedShell workspace persistence', () => {
   })
 
   it('searches for the full list when switching from a restored record', async () => {
-    for (const [ids, status] of [[[], '0 records'], [[4, 5], '1 of 2']] as const) {
+    for (const [ids, status] of [[[], '0 of 0'], [[4, 5], '1–2 of 2']] as const) {
       localStorage.setItem(key, JSON.stringify({
         version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
       }))
@@ -389,7 +389,7 @@ describe('AuthenticatedShell workspace persistence', () => {
         await wrapper.get('button[data-view-type="tree"]').trigger('click')
         await vi.waitFor(() => {
           expect(window.location.hash).toBe('#fixture/model/party.party;name=%22Saved%20Party%22&views=%5B17%2C29%5D')
-          expect(wrapper.get('.sao-record-toolbar__status').text()).toBe(status)
+          expect(wrapper.get('.result-range').text()).toBe(status)
         })
         expect(search).toHaveBeenCalledOnce()
         expect(wrapper.get('button[data-view-type="tree"]').attributes('aria-pressed')).toBe('true')

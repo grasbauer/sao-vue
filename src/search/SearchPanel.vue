@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* global KeyboardEvent */
-import { computed, nextTick, onMounted, ref, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef } from 'vue'
 import { humanize } from '../core/values/humanize'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
@@ -11,7 +11,9 @@ import type { Bookmark, SearchBookmarks } from './bookmarks'
 import type { SearchController, SearchInput, SearchPage } from './controller'
 
 const props = withDefaults(defineProps<{
-  controller: Pick<SearchController, 'page' | 'parser' | 'group' | 'search' | 'tabs' | 'canShowInactive'>
+  controller: Pick<SearchController, 'page' | 'parser' | 'group' | 'search' | 'tabs' | 'canShowInactive'> & {
+    subscribe?(listener: () => void): () => void
+  }
   bookmarks?: SearchBookmarks
   locale?: Locale
   localeDateFormat?: string
@@ -182,6 +184,16 @@ function activate(bookmark: Bookmark) {
   text.value = parser.value.string(bookmark[2])
   void submit()
 }
+
+// The screen also searches on its own, e.g. on reload or when leaving a restored record.
+const unsubscribe = props.controller.subscribe?.(() => {
+  const next = props.controller.page
+  if (next === page.value) return
+  page.value = next
+  text.value = next.text
+  lastValidText.value = next.text
+})
+onBeforeUnmount(() => unsubscribe?.())
 
 onMounted(() => {
   if (props.autoSearch) void run()
