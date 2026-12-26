@@ -581,6 +581,12 @@
     -webkit-text-fill-color: currentcolor;
   }
 
+  .form-field.readonly &,
+  &[readonly] {
+    caret-color: transparent;
+    cursor: default;
+  }
+
   .form-field.readonly &:not(.input-group > *),
   &[readonly]:not(.input-group > *) {
     border-bottom: 1px dotted var(--sao-border, #e4e4e7);
@@ -1190,6 +1196,12 @@
 
 .sao-form .form-richtext__editor[contenteditable='false'] {
   background: var(--sao-menu-surface, #f8f8f8);
+  caret-color: transparent;
+  cursor: default;
+
+  &[data-pointer-focused]:focus {
+    outline: none;
+  }
 }
 
 .sao-form .form-richtext__editor:focus {

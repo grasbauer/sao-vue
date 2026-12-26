@@ -194,25 +194,30 @@ test('readonly fields have dotted underlines and show a focus outline only for k
   const empty = page.locator('input[name="empty_code"]')
   const filled = page.locator('input[name="code"]')
   const party = page.locator('input[name="party"]')
+  const expiry = page.locator('input[name="expiry"]')
+  const notes = page.locator('textarea[name="notes"]')
   const group = (control: typeof editable) => page.locator('.input-group').filter({ has: control })
   const partyGroup = group(party)
 
   await expect(group(editable)).toHaveCSS('border-bottom-style', 'solid')
+  await expect(editable).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)')
   await expect(empty).toHaveValue('')
   await expect(filled).toHaveValue('ORD-042')
   await expect(party).toHaveValue('Example customer')
   await expect(partyGroup.getByRole('button', { name: 'Open the record' })).toBeVisible()
   await expect(party).toHaveCSS('border-bottom-style', 'none')
-  for (const control of [group(empty), group(filled), partyGroup]) {
+  for (const control of [group(empty), group(filled), partyGroup, group(expiry), group(notes)]) {
     await expect(control).toHaveCSS('border-bottom-style', 'dotted')
     await expect(control).toHaveCSS('border-bottom-width', '1px')
     await expect(control).toHaveCSS('border-bottom-color', 'rgb(228, 228, 231)')
   }
 
-  for (const control of [empty, filled, party]) {
+  for (const control of [expiry, notes, empty, filled, party]) {
     await control.click()
     await expect(control).toBeFocused()
     await expect(control).toHaveCSS('outline-style', 'none')
+    await expect(control).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)')
+    await expect(control).toHaveCSS('cursor', 'default')
   }
 
   await page.keyboard.press('Shift+Tab')
@@ -221,6 +226,10 @@ test('readonly fields have dotted underlines and show a focus outline only for k
   await expect(filled).toHaveCSS('outline-color', 'rgb(113, 113, 122)')
   await filled.click()
   await expect(filled).toHaveCSS('outline-style', 'none')
+
+  await filled.selectText()
+  await expect(filled).toHaveJSProperty('selectionStart', 0)
+  await expect(filled).toHaveJSProperty('selectionEnd', 'ORD-042'.length)
 })
 
 test('terminal action groups have vertical breathing room without changing the grid', async ({ page }) => {
