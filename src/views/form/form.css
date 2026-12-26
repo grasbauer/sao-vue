@@ -43,6 +43,22 @@
   min-inline-size: 0;
 }
 
+.sao-window-form__body .sao-form {
+  --form-column-min: auto;
+}
+
+.sao-window-form__body .sao-form .form-item {
+  max-inline-size: 100%;
+}
+
+.sao-window-form__body .sao-form .form-item:has(> .form-label:only-child) {
+  min-inline-size: min-content;
+}
+
+.sao-window-form__body .sao-form :is(.form-integer, .form-float) > .input-group {
+  max-inline-size: 100%;
+}
+
 .sao-form .form-item.empty {
   display: none;
 }
@@ -166,7 +182,7 @@
 }
 
 .sao-form label.required::after {
-  content: ' *';
+  content: '\00a0*';
   color: var(--sao-danger, #c62828);
   font-weight: 600;
 }
