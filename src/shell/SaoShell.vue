@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* global Element, Event, HTMLButtonElement, HTMLDetailsElement, HTMLElement, document, window */
+/* global Element, Event, HTMLButtonElement, HTMLDetailsElement, HTMLElement, HTMLFormElement, document, window */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
@@ -49,6 +49,7 @@ const menuClose = ref<HTMLButtonElement>()
 const drawerOpen = computed(() => Boolean(slots.menu) && compact.value && menuOpen.value)
 const navbarSearch = ref<HTMLElement>()
 const sidebarSearch = ref<HTMLElement>()
+const searchForm = ref<HTMLFormElement>()
 const searchHost = computed(() => compact.value || !slots.menu ? navbarSearch.value : sidebarSearch.value)
 const brandIconUrl = `${import.meta.env.BASE_URL}images/tryton-icon.png`
 watch(query, value => emit('searchInput', value))
@@ -77,6 +78,10 @@ async function closeDrawer() {
 function closeOutsideDropdowns(event: Event) {
   const target = event.target
   if (!(target instanceof Element)) return
+  if (searchForm.value && !searchForm.value.contains(target) && !searchToggle.value?.contains(target)) {
+    emit('searchDismiss')
+    if (phone.value && searchOpen.value) searchOpen.value = false
+  }
   for (const details of document.querySelectorAll<HTMLDetailsElement>('details[data-sao-dropdown][open]')) {
     if (!details.contains(target)) details.removeAttribute('open')
   }
@@ -286,6 +291,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
     >
       <form
         :id="`${id}-search`"
+        ref="searchForm"
         class="sao-navbar__search"
         role="search"
         @submit.prevent="submitSearch"

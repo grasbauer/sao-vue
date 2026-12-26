@@ -95,6 +95,11 @@ test('compact search and menu stay keyboard-accessible without viewport overflow
   await page.keyboard.press('Escape')
   await expect(help).toBeHidden()
   await expect(searchToggle).toBeFocused()
+  await searchToggle.click()
+  await expect(search).toBeFocused()
+  await workspace.click()
+  await expect(search).toBeHidden()
+  await expect(searchToggle).not.toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 })
 

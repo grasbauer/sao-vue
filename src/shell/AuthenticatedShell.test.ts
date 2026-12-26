@@ -677,6 +677,29 @@ describe('AuthenticatedShell sidebar', () => {
 })
 
 describe('AuthenticatedShell sidebar chrome', () => {
+  it('dismisses global search results only when clicking outside the search form', async () => {
+    mockMatchMedia()
+    const { session } = shellSession([{ id: 1, name: 'Sales', icon: null, favorite: false, childs: [] }])
+    const wrapper = mount(AuthenticatedShell, {
+      attachTo: document.body,
+      props: {
+        session,
+        identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
+      },
+    })
+    try {
+      const menuItem = await vi.waitFor(() => wrapper.get('.sao-menu-tree__label'))
+      await wrapper.get('input[type="search"]').setValue('Sales')
+      const results = wrapper.get('#search-results')
+      await results.trigger('pointerdown')
+      expect(wrapper.find('#search-results').exists()).toBe(true)
+      await menuItem.trigger('pointerdown')
+      expect(wrapper.find('#search-results').exists()).toBe(false)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('places search and identity in the desktop sidebar and reduces both to icons when collapsed', async () => {
     mockMatchMedia()
     const { session } = shellSession()
