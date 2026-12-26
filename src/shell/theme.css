@@ -139,6 +139,7 @@ body {
 .sao-menu__search-host {
   flex: 1;
   min-inline-size: 0;
+  container-type: inline-size;
   --sao-search-results-width: 24rem;
 }
 
@@ -403,6 +404,16 @@ body {
   font-weight: 600;
   line-height: 1.4;
   pointer-events: none;
+}
+
+@container (max-width: 10.5rem) {
+  .sao-menu__search-host .sao-navbar__search-hint {
+    display: none;
+  }
+
+  .sao-menu__search-host .sao-input {
+    padding-inline-end: 0.5rem;
+  }
 }
 
 .sao-dialog {

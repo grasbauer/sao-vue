@@ -642,6 +642,16 @@ test('menu, favorites and global search open shared workspace URLs', async ({ pa
   await expect(hamburger).toHaveAttribute('aria-expanded', 'true')
   await expect(search).toBeVisible()
 
+  const navigation = page.getByRole('navigation')
+  const searchHint = sidebarHeader.locator('.sao-navbar__search-hint')
+  await navigation.evaluate(menu => menu.style.inlineSize = '0')
+  await expect(searchHint).toBeHidden()
+  await expect(search).toHaveCSS('padding-inline-end', '8px')
+  await navigation.evaluate(menu => menu.style.inlineSize = '22rem')
+  await expect(searchHint).toBeVisible()
+  await expect(search).toHaveCSS('padding-inline-end', '60px')
+  await navigation.evaluate(menu => menu.style.removeProperty('inline-size'))
+
   await page.locator('.sao-favorites__toggle').click()
   const favorite = page.getByRole('menuitem', { name: 'Parties' })
   await expect(favorite).toBeInViewport({ ratio: 1 })
