@@ -25,11 +25,14 @@ export function handleServiceCallback(window: Window): boolean {
   const userId = Number(url.searchParams.get('user_id'))
   const busUrlHost = url.searchParams.get('bus_url_host') || null
   if (isDatabase(database) && login && isUserId(userId)
-    && (!url.searchParams.has('renew') || Number(url.searchParams.get('renew')) === userId)) {
+    && (!url.searchParams.has('renew') || Number(url.searchParams.get('renew')) === userId)
+    && window.opener) {
     const identity: SessionIdentity = { database, login, userId, busUrlHost, loginService }
-    window.opener?.postMessage({ type: 'sao-auth-callback', identity }, url.origin)
+    window.opener.postMessage({ type: 'sao-auth-callback', identity }, url.origin)
+    window.setTimeout(() => window.close(), 1000)
+  } else {
+    window.close()
   }
-  window.close()
   return true
 }
 
@@ -45,6 +48,7 @@ export function openServicePopup(window: Window, database: string, service: stri
   const popup = window.open(url.href, '_blank', 'popup=1')
   if (!popup) return Promise.resolve(null)
   return new Promise<SessionIdentity | null>(resolve => {
+    let closed = false
     function finish(identity: SessionIdentity | null) {
       window.removeEventListener('message', onMessage)
       window.clearInterval(timer)
@@ -58,12 +62,15 @@ export function openServicePopup(window: Window, database: string, service: stri
         && (value.busUrlHost === null || typeof value.busUrlHost === 'string')
         && (!renew || (value.userId === renew.userId && value.login === renew.login))) {
         const { login, userId, busUrlHost } = value
+        popup?.close()
         finish({ database, login, userId, busUrlHost, loginService: service })
       }
     }
     window.addEventListener('message', onMessage)
     const timer = window.setInterval(() => {
-      if (popup.closed) finish(null)
-    }, 500)
+      if (!popup.closed) return
+      if (closed) finish(null)
+      else closed = true
+    }, 250)
   })
 }
