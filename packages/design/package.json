@@ -4,11 +4,24 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
     "./tokens": "./src/tokens/index.css",
     "./tokens/*": "./src/tokens/*"
   },
   "files": [
     "src"
   ],
-  "sideEffects": true
+  "sideEffects": true,
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3.4.2"
+  }
 }
