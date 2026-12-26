@@ -135,6 +135,18 @@ test('relate links are borderless while action buttons keep their border', async
   const link = page.locator('button[name="invoices"]')
   const action = page.locator('button[name="confirm"]')
 
+  await expect(link).toHaveAccessibleName('Invoices 99+')
+  const [icon, label, count] = await link.evaluate(button =>
+    ['.icon', '.form-link__name', '.badge'].map(selector => {
+      const { x, y, height, right } = button.querySelector(selector)!.getBoundingClientRect()
+      return { x, centerY: y + height / 2, right }
+    }),
+  )
+  expect(icon.right).toBeLessThan(label.x)
+  expect(label.right).toBeLessThan(count.x)
+  expect(Math.abs(icon.centerY - label.centerY)).toBeLessThanOrEqual(1)
+  expect(Math.abs(count.centerY - label.centerY)).toBeLessThanOrEqual(1)
+
   await expect(link).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
   await expect(link).toHaveCSS('box-shadow', 'none')
   await expect(action).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
@@ -173,7 +185,8 @@ test('multi-line relate links share a left edge, mute zero counts and use hairli
     return [button.querySelector('.icon')!.getBoundingClientRect().x, starts] as const
   })
   expect(rows.length).toBe(3)
-  for (const x of rows) expect(Math.abs(x - icon)).toBeLessThanOrEqual(1)
+  expect(rows[0]).toBeGreaterThan(icon)
+  for (const x of rows.slice(1)) expect(Math.abs(x - icon)).toBeLessThanOrEqual(1)
 
   await expect(link.locator('..')).toHaveCSS('border-left-width', '1px')
   await expect(page.locator('button[name="invoices"]').locator('..')).toHaveCSS('border-left-width', '0px')

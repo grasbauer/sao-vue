@@ -25,6 +25,7 @@ const { controller, ports } = useFormContext()
 
 const actionName = ref('')
 const badges = ref<{ readonly label?: string; readonly count: number | string }[]>([])
+const totalBadge = computed(() => badges.value.find(badge => badge.label === undefined))
 const emptyHidden = ref(false)
 const resolvedIcon = ref<string | undefined>(undefined)
 
@@ -175,15 +176,23 @@ async function onClick() {
     :accesskey="keyHint"
     @click="onClick"
   >
-    <img
-      v-if="resolvedIcon"
-      class="icon"
-      :src="resolvedIcon"
-      alt=""
-      aria-hidden="true"
-    >
-    <div class="form-link__label">
-      <span>{{ actionName }}</span>
+    <span class="form-link__label">
+      <span class="form-link__heading">
+        <img
+          v-if="resolvedIcon"
+          class="icon"
+          :src="resolvedIcon"
+          alt=""
+          aria-hidden="true"
+        >
+        <span class="form-link__name">{{ actionName }}</span>
+        <template v-if="totalBadge">
+          {{ ' ' }}<span
+            class="badge"
+            :class="{ 'badge--zero': totalBadge.count === 0 }"
+          >{{ totalBadge.count }}</span>
+        </template>
+      </span>
       <template
         v-for="(badge, idx) in badges"
         :key="idx"
@@ -194,13 +203,7 @@ async function onClick() {
             :class="{ 'badge--zero': badge.count === 0 }"
           >{{ badge.count }}</span>
         </template>
-        <template v-else>
-          {{ ' ' }}<span
-            class="badge"
-            :class="{ 'badge--zero': badge.count === 0 }"
-          >{{ badge.count }}</span>
-        </template>
       </template>
-    </div>
+    </span>
   </button>
 </template>

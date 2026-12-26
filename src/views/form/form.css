@@ -479,10 +479,29 @@
 }
 
 .sao-form .form-link.btn {
-  flex-direction: column;
-  align-items: flex-start;
   justify-content: flex-start;
   text-align: start;
+}
+
+.sao-form .form-link__label {
+  min-inline-size: 0;
+}
+
+.sao-form .form-link__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-inline-size: 100%;
+}
+
+.sao-form .form-link__heading > :is(.icon, .badge) {
+  flex: none;
+}
+
+.sao-form .form-link__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sao-form .form-item:not(.empty):has(> .form-link) ~ .form-item:has(> .form-link) {
@@ -944,9 +963,6 @@
   }
 
   .sao-form .form-item > .form-link.btn {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.25rem;
     inline-size: auto;
     margin-block: 0;
     padding-inline: 0.5rem;
@@ -961,8 +977,8 @@
     background: var(--sao-primary-soft, #f4f4f5);
   }
 
-  .sao-form .form-link .icon {
-    flex: none;
+  .sao-form .form-link__heading {
+    gap: 0.25rem;
   }
 
   .sao-form .form-link__label {
