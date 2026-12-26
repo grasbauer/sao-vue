@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { iconUrl, playSound, sizedAvatarUrl } from './assets'
 import { IconFactory } from './icons'
@@ -10,6 +11,14 @@ test('resolves local icon names without allowing arbitrary paths', () => {
   expect(iconUrl('tryton-search')).toBe('/images/tryton-search.svg')
   expect(iconUrl('tryton-party')).toBeUndefined()
   expect(iconUrl('tryton-../../other')).toBeUndefined()
+})
+
+test('uses the default dark fill for the record chat icon', () => {
+  const svg = readFileSync('public/images/tryton-chat.svg', 'utf8')
+  const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  expect(document.documentElement.localName).toBe('svg')
+  expect(document.querySelector('path[d]')).not.toBeNull()
+  expect(document.querySelector('[fill]')).toBeNull()
 })
 
 test('resolves non-bundled icons through Tryton without a local request', async () => {
