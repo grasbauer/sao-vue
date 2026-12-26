@@ -144,7 +144,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
   padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
 }
 
-@container (min-width: 44rem) {
+@container (min-width: 48rem) {
   .sao-screen-tab > :deep(.search-panel > .search-panel__row) {
     flex-wrap: nowrap;
   }
