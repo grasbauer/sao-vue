@@ -248,6 +248,49 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
   expect(Math.abs(rightEdge(pickerButton) - rightEdge((await viewSwitch.boundingBox())!))).toBeLessThanOrEqual(1)
 })
 
+test('desktop command row stays above scrolling forms and lists', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await page.goto('/tests/browser/workspace.html?form=1&long=1')
+  const panel = page.locator('.sao-workspace-tabs__panel:visible')
+  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
+  const rail = panel.locator('.sao-workspace-tabs__rail:visible')
+  const titleMenu = toolbar.locator('.sao-record-toolbar__title-menu > summary')
+  const top = (await panel.boundingBox())!.y
+  await expect(rail).toBeVisible()
+
+  await panel.evaluate(element => { element.scrollTop = 400 })
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
+  const formToolbar = (await toolbar.boundingBox())!
+  expect(formToolbar.y).toBe(top)
+  expect((await rail.locator('.sao-record-toolbar__group').boundingBox())!.y).toBe(formToolbar.y + formToolbar.height)
+  await titleMenu.click()
+  await expect(toolbar.getByRole('menuitem', { name: 'Search', exact: true })).toBeVisible()
+  await titleMenu.click()
+
+  await toolbar.locator('button#switch_').click()
+  await expect(panel.getByRole('row', { name: /Record 50/ })).toBeAttached()
+  await expect(rail).toHaveCount(0)
+  await panel.evaluate(element => { element.scrollTop = 400 })
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
+  expect((await toolbar.boundingBox())!.y).toBe(top)
+  await expect(toolbar.locator('button#switch_')).toBeInViewport()
+})
+
+test('the mobile command row scrolls away with the form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.goto('/tests/browser/workspace.html?form=1&long=1')
+  const panel = page.locator('.sao-workspace-tabs__panel:visible')
+  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
+  await expect(toolbar).toBeInViewport()
+
+  const top = (await toolbar.boundingBox())!.y
+  await panel.evaluate(element => { element.scrollTop = 400 })
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
+  expect((await toolbar.boundingBox())!.y).toBe(top - 400)
+  await expect(toolbar).not.toBeInViewport()
+  await expect(panel.locator('.sao-workspace-tabs__rail')).toBeHidden()
+})
+
 test('phones merge the tab strip and record heading into one bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/tests/browser/workspace.html?form=1')

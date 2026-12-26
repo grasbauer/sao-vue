@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* global Event, HTMLDetailsElement, HTMLElement, KeyboardEvent, MouseEvent, Node, document, window */
+/* global Event, HTMLDetailsElement, HTMLElement, KeyboardEvent, MouseEvent, Node, ResizeObserver, document, window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { english } from '../i18n/locale'
@@ -86,6 +86,7 @@ const unsubscribe = props.workspace.subscribe(() => {
 const menu = shallowRef<{ tab: WorkspaceTab; x: number; y: number }>()
 const menuElement = useTemplateRef<HTMLElement>('menuElement')
 const picker = useTemplateRef<HTMLDetailsElement>('picker')
+const root = useTemplateRef<HTMLElement>('root')
 
 const menuEntries = computed(() => {
   const target = menu.value?.tab
@@ -291,15 +292,26 @@ function keydownTab(event: KeyboardEvent, index: number) {
   void nextTick(() => document.getElementById(`${next.id}-tab`)?.focus())
 }
 
-watch(current, async tab => {
-  await nextTick()
+watch([current, root], ([tab, workspace], _, onCleanup) => {
+  if (!workspace) return
   const element = tab && document.getElementById(`${tab.id}-panel`)
-  if (element) element.scrollTop = tab.scrollTop
-})
+  const row = element?.querySelector('.sao-workspace-tabs__command-row')
+  if (!element || !row) return
+  element.scrollTop = tab.scrollTop
+  const measure = () => {
+    element.style.setProperty('--sao-workspace-command-row-size', `${row.getBoundingClientRect().height}px`)
+  }
+  measure()
+  if (typeof ResizeObserver === 'undefined') return
+  const observer = new ResizeObserver(measure)
+  observer.observe(row, { box: 'border-box' })
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
 </script>
 
 <template>
   <div
+    ref="root"
     class="sao-workspace-tabs"
     :lang="locale.language"
     :dir="locale.direction"

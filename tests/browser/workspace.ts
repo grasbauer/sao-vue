@@ -20,6 +20,7 @@ import { workspaceDialogPorts } from '../../src/workspace/dialog-ports'
 
 const params = new URLSearchParams(location.search)
 const formMode = params.get('form') === '1'
+const longPanel = params.get('long') === '1'
 if (formMode) await import('../../src/shell/theme.css')
 const log = ref('')
 const workspace = new Workspace(attributes => new DeepTab(attributes))
@@ -134,6 +135,7 @@ if (formMode) {
           <label name="untaxed_amount" xalign="1.0" xexpand="1"/>
           <field name="untaxed_amount" xalign="1.0" xexpand="0" symbol="currency"/>
         </group>
+        ${longPanel ? '<label name="party"/><field name="party"/>'.repeat(50) : ''}
       </page>
       <page string="Sonstiges" id="other">
         <label name="party"/>
@@ -142,9 +144,12 @@ if (formMode) {
   </form>`
   const formSession: DataSession = {
     context: {},
-    async call({ method }) {
+    async call({ method, params: args }) {
       if (method === 'model.currency.currency.get_symbol') return ['USD', 1]
       if (method === 'model.sale.sale.fields_view_get') {
+        if (longPanel && args?.[1] === 'tree') {
+          return { view_id: 2, type: 'tree', arch: '<tree><field name="party"/></tree>', fields }
+        }
         return { view_id: 1, type: 'form', arch, fields }
       }
       return []
@@ -152,11 +157,14 @@ if (formMode) {
   }
   const model = new Model('sale.sale', formSession)
   model.addFields(fields)
-  const group = new Group(model)
-  const record = group.newRecord(false, 1)
-  group.add(record)
+  const group = new Group(model, longPanel ? { config: { displaySize: 50 } } : undefined)
+  const [record, ...rows] = group.load(Array.from({ length: longPanel ? 50 : 1 }, (_, index) => index + 1))
   Object.assign(record.values, { party: 'Dwight Schrute', sale_date: '16.10.2026', untaxed_amount: 397.84, currency: 1 })
   for (const key of Object.keys(fields)) record.loaded[key] = true
+  for (const row of rows) {
+    row.values.party = `Record ${row.id}`
+    row.loaded.party = true
+  }
 
   const formScreen = new ScreenController(group, {
     mode: ['tree', 'form'],
@@ -185,8 +193,8 @@ router.start()
 installWorkspaceShortcuts(window, workspace)
 
 createApp({
-  render: () => h('div', [
-    h(WorkspaceView, {
+  render: () => {
+    const view = h(WorkspaceView, {
       workspace,
       locale: english,
       confirm: async (message: string) => {
@@ -202,8 +210,14 @@ createApp({
         ? h(ScreenTabPanel, { tab, locale: english })
         : h('p', `Panel ${tab.name}`),
       empty: () => 'No workspace tab',
-    }),
-    h(CommonDialogHost, { dialogs, locale: english }),
-    h('output', { 'data-testid': 'event-log' }, log.value),
-  ]),
+    })
+    return h('div', [
+      longPanel
+        ? h('div', { class: 'sao-shell' },
+          h('div', { class: 'sao-layout' }, h('main', { class: 'sao-workspace' }, view)))
+        : view,
+      h(CommonDialogHost, { dialogs, locale: english }),
+      h('output', { 'data-testid': 'event-log' }, log.value),
+    ])
+  },
 }).mount('#app')

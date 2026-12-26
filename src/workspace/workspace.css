@@ -233,7 +233,7 @@
 
 .sao-workspace-tabs__rail > .sao-record-toolbar__group {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--sao-workspace-command-row-size, 0px);
   z-index: 7;
   flex-direction: column;
   padding-block: 0.625rem;
@@ -295,8 +295,7 @@
 }
 
 .sao-record-toolbar {
-  position: sticky;
-  inset-block-start: 0;
+  position: relative;
   z-index: 8;
   display: flex;
   align-items: center;
@@ -621,6 +620,27 @@
   .sao-workspace-tabs__bar {
     min-block-size: var(--sao-desktop-header-block-size);
     overflow: hidden;
+  }
+
+  .sao-workspace-tabs__panel {
+    scroll-padding-block-start: var(--sao-workspace-command-row-size, 0px);
+  }
+
+  .sao-workspace-tabs__command-row {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 8;
+    flex-shrink: 0;
+    background: var(--sao-surface, #fff);
+  }
+
+  .sao-workspace-tabs__command-row > .sao-record-toolbar {
+    background: transparent;
+  }
+
+  .sao-workspace-tabs__body {
+    flex: 1 0 auto;
+    isolation: isolate;
   }
 
   .sao-workspace-tabs__picker,
