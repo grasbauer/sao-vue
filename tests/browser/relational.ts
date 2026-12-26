@@ -13,6 +13,14 @@ const rows = new Map<number, { id: number; name: string; rec_name: string }>([
   [7, { id: 7, name: 'Alpha', rec_name: 'Alpha' }],
 ])
 
+const longSearch = new URLSearchParams(window.location.search).has('long-search')
+if (longSearch) {
+  for (let id = 8; id <= 35; id += 1) {
+    const name = `Party ${id}`
+    rows.set(id, { id, name, rec_name: name })
+  }
+}
+
 function containsText(value: unknown, text: string): boolean {
   if (Array.isArray(value)) return value.some(item => containsText(item, text))
   return typeof value === 'string' && value.toLowerCase().includes(text.toLowerCase())
@@ -43,6 +51,8 @@ async function call(request: RpcRequest): Promise<RpcValue> {
   }
   if (method.endsWith('.search')) {
     const [domain, offset, limit] = request.params as [unknown, number | null, number | null]
+    if (longSearch && containsText(domain, '%missing%')) return []
+    if (longSearch && containsText(domain, '%failed%')) throw new Error('Search failed')
     let ids = [...rows.keys()].sort((a, b) => a - b)
     if (containsText(domain, '%beta%')) ids = [2]
     else if (containsText(domain, '%alpha%')) ids = [7]

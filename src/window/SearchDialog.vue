@@ -207,61 +207,63 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <p v-if="loading">
-        {{ locale.gettext('Loading') }}
-      </p>
-      <p
-        v-else-if="errorText"
-        class="sao-alert sao-alert--danger"
-        role="alert"
-      >
-        {{ errorText }}
-      </p>
-      <table
-        v-else
-        class="sao-record-table sao-window-search__results"
-      >
-        <thead>
-          <tr>
-            <th
-              v-if="selectionMultiple"
-              scope="col"
-              :aria-label="locale.gettext('Selection')"
-            />
-            <th scope="col">
-              {{ locale.gettext('Name') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="record in records"
-            :key="record.id"
-            :aria-selected="selected.includes(record.id)"
-            :class="{ 'sao-record-table--selected': selected.includes(record.id) }"
-            tabindex="0"
-            @click="choose(record)"
-            @dblclick="props.controller.activate(selectedRecords)"
-            @keydown.enter.prevent="choose(record)"
-          >
-            <td v-if="selectionMultiple">
-              <input
-                type="checkbox"
-                :checked="selected.includes(record.id)"
-                :aria-label="String(record.values.rec_name ?? record.id)"
-                tabindex="-1"
-                @click.stop="choose(record)"
-              >
-            </td>
-            <td>{{ String(record.values.rec_name ?? record.id) }}</td>
-          </tr>
-          <tr v-if="!records.length">
-            <td :colspan="selectionMultiple ? 2 : 1">
-              {{ locale.gettext('No records found') }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="sao-window-search__results">
+        <p v-if="loading">
+          {{ locale.gettext('Loading') }}
+        </p>
+        <p
+          v-else-if="errorText"
+          class="sao-alert sao-alert--danger"
+          role="alert"
+        >
+          {{ errorText }}
+        </p>
+        <table
+          v-else
+          class="sao-record-table"
+        >
+          <thead>
+            <tr>
+              <th
+                v-if="selectionMultiple"
+                scope="col"
+                :aria-label="locale.gettext('Selection')"
+              />
+              <th scope="col">
+                {{ locale.gettext('Name') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="record in records"
+              :key="record.id"
+              :aria-selected="selected.includes(record.id)"
+              :class="{ 'sao-record-table--selected': selected.includes(record.id) }"
+              tabindex="0"
+              @click="choose(record)"
+              @dblclick="props.controller.activate(selectedRecords)"
+              @keydown.enter.prevent="choose(record)"
+            >
+              <td v-if="selectionMultiple">
+                <input
+                  type="checkbox"
+                  :checked="selected.includes(record.id)"
+                  :aria-label="String(record.values.rec_name ?? record.id)"
+                  tabindex="-1"
+                  @click.stop="choose(record)"
+                >
+              </td>
+              <td>{{ String(record.values.rec_name ?? record.id) }}</td>
+            </tr>
+            <tr v-if="!records.length">
+              <td :colspan="selectionMultiple ? 2 : 1">
+                {{ locale.gettext('No records found') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div
         v-if="page.hasPrevious || page.hasNext"
