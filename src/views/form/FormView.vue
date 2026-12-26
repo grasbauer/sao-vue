@@ -84,9 +84,10 @@ let unsubscribeScreen: (() => void) | undefined
 
 function markPointerFocus(event: MouseEvent): void {
   const target = event.target
-  if (event.detail > 0 && target instanceof HTMLElement &&
-    target === target.ownerDocument.activeElement && target.matches('input[readonly], textarea[readonly]')) {
-    target.setAttribute('data-pointer-focused', '')
+  if (event.detail <= 0 || !(target instanceof HTMLElement)) return
+  const control = target.closest('input[readonly], textarea[readonly], .form-richtext__editor[aria-readonly="true"]')
+  if (control && control === target.ownerDocument.activeElement) {
+    control.setAttribute('data-pointer-focused', '')
   }
 }
 

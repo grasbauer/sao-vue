@@ -69,6 +69,8 @@ if (saleTotalsMode) {
 if (readonlyStyleMode) {
   fields.empty_code = { name: 'empty_code', type: 'char', string: 'Empty code', readonly: true }
   fields.party = { name: 'party', type: 'many2one', string: 'Party', relation: 'test.party', readonly: true }
+  fields.expiry = { name: 'expiry', type: 'date', string: 'Expiry', readonly: true }
+  fields.notes = { name: 'notes', type: 'text', string: 'Notes', readonly: true }
 }
 if (mobilePolishMode) {
   fields.sale_date = { name: 'sale_date', type: 'date', string: 'Sale Date' }
@@ -90,7 +92,13 @@ if (saleTotalsMode) {
   Object.assign(record.values, { untaxed_amount: 100, tax_amount: 19, total_amount: 119, currency: 1 })
 }
 if (readonlyStyleMode) {
-  Object.assign(record.values, { empty_code: '', party: 7, 'party.': { rec_name: 'Example customer' } })
+  Object.assign(record.values, {
+    empty_code: '',
+    party: 7,
+    'party.': { rec_name: 'Example customer' },
+    expiry: new DateOnly({ year: 2026, month: 1, day: 15 }),
+    notes: 'Order notes',
+  })
 }
 if (mobilePolishMode) record.values.sale_date = new DateOnly({ year: 2026, month: 1, day: 15 })
 for (const key of Object.keys(fields)) record.loaded[key] = true
@@ -131,6 +139,10 @@ const arch = mobilePolishMode ? `
     <field name="code" readonly="1"/>
     <label name="party" string="Readonly party"/>
     <field name="party"/>
+    <label name="expiry"/>
+    <field name="expiry"/>
+    <label name="notes"/>
+    <field name="notes"/>
   </form>
 ` : saleTotalsMode ? `
   <form col="6">
