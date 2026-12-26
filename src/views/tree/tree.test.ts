@@ -189,6 +189,31 @@ describe('tree column registry', () => {
     }
   })
 
+  it('loads related currency digits once before formatting numeric cells', async () => {
+    const calls: string[] = []
+    const model = new Model('test.tree', {
+      context: { language: 'en' },
+      async call(request: RpcRequest) {
+        calls.push(request.method)
+        return [16, 2] as never
+      },
+    })
+    model.addFields({
+      currency: { name: 'currency', type: 'many2one', relation: 'test.currency' },
+      total: { name: 'total', type: 'numeric', digits: '"currency"' },
+    })
+    const records = loadRows(new Group(model), {
+      1: { currency: 3, total: 1320 },
+      2: { currency: 3, total: 0 },
+    })
+    const column = createTreeColumn(model, { kind: 'field', affixes: [], attributes: { name: 'total', widget: 'numeric' } } as never)
+
+    const cells = await Promise.all(records.map(record => column.render(record)))
+
+    expect(cells.map(cell => cell.text)).toEqual(['1,320.00', '0.00'])
+    expect(calls.filter(method => method.endsWith('.get_digits'))).toEqual(['model.test.currency.get_digits'])
+  })
+
   it('downloads binary cell data without an injected file port', async () => {
     const { group, model } = setup()
     const [record] = loadRows(group, {

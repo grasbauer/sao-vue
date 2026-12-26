@@ -456,6 +456,7 @@ function decimalQuotient(value: Decimal, factor: number, precision: number): Dec
 export class FloatField extends BaseField {
   readonly #digits = new Map<string, Digits>()
   readonly #symbols = new Map<string, FieldSymbol>()
+  readonly #pendingDigits = new Map<string, Promise<unknown>>()
 
   digits(record: DataRecordLike, factor = 1): Digits | undefined {
     const value = record.exprEval(this.description.digits)
@@ -471,10 +472,15 @@ export class FloatField extends BaseField {
     const value = record.exprEval(this.description.digits)
     const related = typeof value === 'string' ? relationKey(record, value) : undefined
     if (related && !this.#digits.has(related.key)) {
-      try {
-        const digits = asDigits(await record.model.session.call({
+      let pending = this.#pendingDigits.get(related.key)
+      if (!pending) {
+        pending = record.model.session.call({
           method: `model.${related.relation}.get_digits`, params: [related.id], context: {},
-        }))
+        }).finally(() => this.#pendingDigits.delete(related.key))
+        this.#pendingDigits.set(related.key, pending)
+      }
+      try {
+        const digits = asDigits(await pending)
         if (digits) this.#digits.set(related.key, digits)
       } catch {
         return undefined

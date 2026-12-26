@@ -23,7 +23,7 @@ for (const key of required) {
 }
 
 const release = ['1', 'true', 'yes'].includes(String(args.release ?? '').toLowerCase())
-const requiredFixtureSuites = ['handshake', 'csv', 'email', 'smoke', 'production-smoke']
+const requiredFixtureSuites = ['handshake', 'csv', 'email', 'smoke', 'production-smoke', 'sales']
 const failures = []
 function fail(message) {
   failures.push(message)

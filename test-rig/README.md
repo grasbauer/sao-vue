@@ -66,7 +66,7 @@ The checker rejects missing catalog entries, uncatalogued tests, skipped/todo/fl
 
 ## Tryton demo database
 
-Requires Bash, tar, sha256sum and Python 3.12 with venv/pip. The direct Heptapod download also requires curl. The browser-backed production smoke additionally requires the npm dependencies and Playwright Chromium (`npx playwright install --with-deps chromium`, as in CI). The fixture installs the pinned trytond source and locked Python dependencies into a local virtualenv. The starter SQLite snapshot initializes the core `ir` and `res` modules and seeds two related groups, a non-admin demo user and the fixture records used by the transport, CSV, email and production-smoke probes. It does not seed optional business modules.
+Requires Bash, tar, sha256sum and Python 3.12 with venv/pip. The direct Heptapod download also requires curl. The browser-backed production smoke additionally requires the npm dependencies and Playwright Chromium (`npx playwright install --with-deps chromium`, as in CI). The fixture installs the pinned trytond source and locked Python dependencies into a local virtualenv. The starter SQLite snapshot initializes the core `ir` and `res` modules and seeds two related groups, a non-admin demo user and the fixture records used by the transport, CSV, email and production-smoke probes. Only the sales check activates and seeds optional business modules.
 
 ```sh
 bash test-rig/fixture/run.sh setup
@@ -124,3 +124,15 @@ bash test-rig/fixture/run.sh production-smoke
 
 It writes `.artifacts/fixture/production-smoke-report.json` and records the
 `production-smoke` suite in `.artifacts/fixture/report.json` for the release matrix.
+
+The sales workflow check needs the same setup as the production smoke:
+
+```sh
+bash test-rig/fixture/run.sh sales
+```
+
+It installs the pinned Tryton `sale` module and its dependencies into the fixture
+virtualenv, activates them in a separate restored database, seeds a company,
+customer and goods, and lets trytond serve the built client. Playwright then
+enters a sale with three lines, quotes and confirms it, and opens the shipment
+and invoice through Relate.
