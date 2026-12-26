@@ -45,6 +45,7 @@ export interface WorkspaceRouterPorts {
 export class WorkspaceRouter {
   #listening = false
   #changing = false
+  #restoringHash: string | undefined
   #unsubscribeWorkspace?: () => void
 
   constructor(private readonly workspace: Workspace, private readonly ports: WorkspaceRouterPorts) {}
@@ -57,9 +58,8 @@ export class WorkspaceRouter {
     this.#unsubscribeWorkspace = this.workspace.subscribe(() => this.syncCurrent())
     this.window.addEventListener('hashchange', this.onHashChange)
     const { location, history } = this.window
-    if (restoreSelection && (history.state?.saoWorkspaceHash === location.hash
-      || !splitWorkspaceHash(location.hash)?.path)) this.syncCurrent()
-    else this.onHashChange()
+    if (restoreSelection && !splitWorkspaceHash(location.hash)?.path) this.syncCurrent()
+    else this.#navigate(restoreSelection && history.state?.saoWorkspaceHash === location.hash)
   }
 
   dispose(): void {
@@ -96,15 +96,20 @@ export class WorkspaceRouter {
   }
 
   syncCurrent(): void {
+    if (this.#restoringHash === this.window.location.hash) return
     const tab = this.workspace.current
     this.setUrl(tab?.url ?? '', tab?.nameShort)
   }
 
-  readonly onHashChange = (): void => {
+  readonly onHashChange = (): void => { this.#navigate() }
+
+  #navigate(restoring = false): void {
     if (this.#changing) return
+    const hash = this.window.location.hash
+    if (hash === this.#restoringHash) return
     const database = this.ports.database()
     if (!database) return
-    const split = splitWorkspaceHash(this.window.location.hash)
+    const split = splitWorkspaceHash(hash)
     if (!split || split.database !== database) return
     const url = split.path
     const current = this.workspace.current
@@ -126,15 +131,33 @@ export class WorkspaceRouter {
         return path === decoded
       }
     }
-    if (current && matches(current.url)) return
-    for (const tab of this.workspace.tabs) {
-      if (matches(tab.url)) {
-        this.workspace.select(tab)
-        this.setTitle(tab.nameShort)
+    const link = restoring ? decodeLegacyPath(url) : null
+    const restoreListLink = restoring && link?.type === 'model' && link.resId === undefined
+    if (!restoring || restoreListLink) {
+      if (current && matches(current.url)) {
+        this.setTitle(current.nameShort)
         return
       }
+      for (const tab of this.workspace.tabs) {
+        if (matches(tab.url)) {
+          this.workspace.select(tab)
+          this.setTitle(tab.nameShort)
+          return
+        }
+      }
     }
-    const link = decodeLegacyPath(url)
-    if (link) void this.ports.open(link)
+    if (restoreListLink) {
+      this.#restoringHash = hash
+      void this.workspace.create(link.attributes, { restoring: true })
+        .catch(() => null)
+        .finally(() => {
+          this.#restoringHash = undefined
+          if (this.#listening && this.window.location.hash === hash) this.syncCurrent()
+        })
+    } else if (restoring) this.syncCurrent()
+    else {
+      const target = decodeLegacyPath(url)
+      if (target) void this.ports.open(target)
+    }
   }
 }
