@@ -180,7 +180,7 @@ const arch = mobilePolishMode ? `
     </group>
     ${footerMode ? '' : `<group id="named_group" string="Actions" col="4" colspan="4">
       <button name="confirm" string="Confirm" states='${pyson({ readonly: new Equal(new Eval('state'), 'done') })}'/>
-      <link id="101" name="invoices"/>
+      <link id="101" name="invoices" icon="tryton-open"/>
       <link id="102" name="empty_moves" empty="hide"/>
       <link id="103" name="shipments" icon="tryton-open"/>
     </group>`}
