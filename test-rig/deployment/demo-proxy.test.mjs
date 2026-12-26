@@ -9,6 +9,7 @@ let server
 
 afterEach(async () => {
   if (server) await new Promise(resolve => server.close(resolve))
+  vi.unstubAllEnvs()
   vi.resetAllMocks()
 })
 
@@ -28,6 +29,7 @@ test('malformed lazy JSON receives 400 without opening an upstream request', asy
 })
 
 test('public demo proxy refuses arbitrary destinations and non-POST requests', async () => {
+  vi.stubEnv('TRYTON_DATABASE', ' , demo8.2, second_db, ')
   const base = await serve()
   for (const path of ['https://other.example/rpc/', 'other/rpc/', 'demo8.2/../admin']) {
     const response = await globalThis.fetch(`${base}/api/tryton?path=${encodeURIComponent(path)}`, { method: 'POST' })
@@ -36,6 +38,49 @@ test('public demo proxy refuses arbitrary destinations and non-POST requests', a
   const response = await globalThis.fetch(`${base}/api/tryton?path=rpc/`)
   expect(response.status).toBe(405)
   expect(response.headers.get('allow')).toBe('POST')
+  expect(request).not.toHaveBeenCalled()
+})
+
+test('Vercel proxy uses the configured HTTPS backend and base path with unrestricted databases', async () => {
+  vi.stubEnv('TRYTON_BACKEND_URL', 'https://backend.example/tryton//')
+  vi.stubEnv('TRYTON_DATABASE', '')
+  request.mockImplementation((target, options, receive) => {
+    const stream = new PassThrough()
+    stream.setTimeout = vi.fn()
+    stream.resume()
+    stream.on('finish', () => {
+      const response = new PassThrough()
+      response.statusCode = 200
+      response.headers = { 'set-cookie': ['tryton_session=example; Path=/tryton/accounts-2_eu.test; HttpOnly'] }
+      receive(response)
+      response.end('ok')
+    })
+    return stream
+  })
+  const base = await serve()
+  const response = await globalThis.fetch(`${base}/api/tryton?path=accounts-2_eu.test/session/login&x=1`, { method: 'POST' })
+  expect(response.status).toBe(200)
+  expect(response.headers.get('set-cookie')).toBe('tryton_session=example; Path=/accounts-2_eu.test; HttpOnly')
+  expect(request.mock.calls[0][0].href).toBe('https://backend.example/tryton/accounts-2_eu.test/session/login?x=1')
+  expect(request.mock.calls[0][1].headers.origin).toBe('https://backend.example')
+  for (const path of ['accounts..test/rpc/', 'accounts-2_eu.test/admin', 'ignored/%2e%2e/rpc/']) {
+    expect((await globalThis.fetch(`${base}/api/tryton?path=${encodeURIComponent(path)}`, { method: 'POST' })).status).toBe(404)
+  }
+  expect(request).toHaveBeenCalledTimes(1)
+  vi.stubEnv('TRYTON_DATABASE', '_accounts')
+  const underscored = await globalThis.fetch(`${base}/api/tryton?path=_accounts/rpc/`, { method: 'POST' })
+  expect(underscored.status).toBe(200)
+  expect(request.mock.calls[1][0].href).toBe('https://backend.example/tryton/_accounts/rpc/')
+})
+
+test('Vercel proxy rejects unsupported and malformed backend URLs', async () => {
+  const base = await serve()
+  for (const backend of ['ftp://backend.example', 'not a URL']) {
+    vi.stubEnv('TRYTON_BACKEND_URL', backend)
+    const response = await globalThis.fetch(`${base}/api/tryton?path=rpc/`, { method: 'POST' })
+    expect(response.status).toBe(502)
+    expect(await response.text()).toBe('Tryton backend unavailable')
+  }
   expect(request).not.toHaveBeenCalled()
 })
 
@@ -53,6 +98,7 @@ test('public demo proxy refuses avatar path traversal before URL normalization',
 })
 
 test('public demo proxy forwards avatar images with GET', async () => {
+  vi.stubEnv('TRYTON_DATABASE', 'demo8.2')
   const calls = []
   request.mockImplementation((target, options, receive) => {
     const stream = new PassThrough()
@@ -76,6 +122,8 @@ test('public demo proxy forwards avatar images with GET', async () => {
   expect(response.status).toBe(200)
   expect(response.headers.get('content-type')).toBe('image/jpeg')
   expect(await response.text()).toBe('jpeg')
+  const other = 'avatar/b3RoZXI=/2488241001c745378801089fab92183e'
+  expect((await globalThis.fetch(`${base}/api/tryton?path=${encodeURIComponent(other)}`)).status).toBe(404)
   expect(calls).toEqual([{ target: 'https://demo8.2.tryton.org/avatar/ZGVtbzguMg/2488241001c745378801089fab92183e?s=30', method: 'GET',
     headers: { 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest',
       origin: 'https://demo8.2.tryton.org' } }])
