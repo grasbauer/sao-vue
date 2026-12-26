@@ -201,7 +201,7 @@ function activateFavorite(entry: FavoriteEntry) {
       <div
         class="sao-menu-tree__row"
         :class="{ 'sao-menu-tree__row--active': isActive(entry) }"
-        :style="collapsed ? undefined : { paddingInlineStart: `${depth * 1.1 + 0.25}rem` }"
+        :style="collapsed || !depth ? undefined : { paddingInlineStart: `${depth * 1.1}rem` }"
       >
         <button
           type="button"
@@ -262,7 +262,7 @@ function activateFavorite(entry: FavoriteEntry) {
 .sao-menu-tree__heading {
   color: var(--sao-muted);
   font-size: 0.75rem;
-  margin: 0 0.5rem 0.25rem;
+  margin: 0 var(--sao-menu-icon-inset, 0.375rem) 0.25rem;
 }
 
 .sao-menu-tree__pinned {
@@ -354,7 +354,7 @@ function activateFavorite(entry: FavoriteEntry) {
   flex: 1;
   gap: 0.5rem;
   min-inline-size: 0;
-  padding: 0.4375rem 0.375rem;
+  padding: 0.4375rem var(--sao-menu-icon-inset, 0.375rem);
   text-align: start;
   font-size: 0.875rem;
   font-weight: 550;
@@ -362,9 +362,9 @@ function activateFavorite(entry: FavoriteEntry) {
 
 .sao-menu-tree__label .sao-icon {
   flex: 0 0 auto;
-  inline-size: 1.3rem;
-  block-size: 1.3rem;
-  padding: 0.1rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding: 0;
   border-radius: 0.35rem;
   background: transparent;
   color: var(--sao-muted);

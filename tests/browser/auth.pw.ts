@@ -672,6 +672,15 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
 
   const pinned = navigation.locator('.sao-menu-tree__pinned').getByRole('button', { name: 'Parties' })
   await expect(pinned).toBeInViewport({ ratio: 1 })
+  const hamburgerIconX = (await hamburger.locator('.sao-icon').boundingBox())!.x
+  const pinnedHeadingX = (await navigation.locator('.sao-menu-tree__heading').boundingBox())!.x
+  const pinnedIconX = (await pinned.locator('.sao-icon').boundingBox())!.x
+  const topLevelIconX = (await entries.first().locator('.sao-menu-tree__label .sao-icon').boundingBox())!.x
+  const avatarX = (await account.locator('.sao-user-menu__avatar').boundingBox())!.x
+  expect(pinnedHeadingX).toBeCloseTo(hamburgerIconX, 1)
+  expect(pinnedIconX).toBeCloseTo(hamburgerIconX, 1)
+  expect(topLevelIconX).toBeCloseTo(hamburgerIconX, 1)
+  expect(avatarX).toBeCloseTo(hamburgerIconX, 1)
   const menuActions = () => requests.filter(({ body }) => body.method === 'model.ir.action.keyword.get_keyword')
   const actionCount = menuActions().length
   await pinned.click()
