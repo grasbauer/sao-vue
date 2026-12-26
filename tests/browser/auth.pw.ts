@@ -619,6 +619,39 @@ test('menu, favorites and global search open shared workspace URLs', async ({ pa
   await expect(page.getByRole('tab', { name: /Parties/ })).toBeVisible()
   await expect(page).toHaveURL(/#fixture\/model\/party\.party/)
 
+  const sidebarHeader = page.locator('.sao-menu__header')
+  const tabStrip = page.locator('.sao-workspace-tabs__bar')
+  const hamburger = sidebarHeader.getByRole('button', { name: 'Menu', exact: true })
+  const search = sidebarHeader.getByRole('searchbox', { name: 'Global search' })
+  const headerBounds = (await sidebarHeader.boundingBox())!
+  const tabBounds = (await tabStrip.boundingBox())!
+  const searchBounds = (await search.boundingBox())!
+  expect(headerBounds.y).toBe(tabBounds.y)
+  expect(headerBounds.height).toBe(tabBounds.height)
+  expect(searchBounds.y).toBeGreaterThan(headerBounds.y)
+  expect(searchBounds.y + searchBounds.height).toBeLessThan(headerBounds.y + headerBounds.height)
+  await expect(sidebarHeader).toHaveCSS('border-bottom-width', '1px')
+  await hamburger.click()
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'false')
+  await expect(search).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Global search' })).toBeVisible()
+  const railHeader = (await sidebarHeader.boundingBox())!
+  expect(railHeader.y).toBe(tabBounds.y)
+  expect(railHeader.height).toBe(tabBounds.height)
+  await hamburger.click()
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'true')
+  await expect(search).toBeVisible()
+
+  const navigation = page.getByRole('navigation')
+  const searchHint = sidebarHeader.locator('.sao-navbar__search-hint')
+  await navigation.evaluate(menu => menu.style.inlineSize = '0')
+  await expect(searchHint).toBeHidden()
+  await expect(search).toHaveCSS('padding-inline-end', '8px')
+  await navigation.evaluate(menu => menu.style.inlineSize = '22rem')
+  await expect(searchHint).toBeVisible()
+  await expect(search).toHaveCSS('padding-inline-end', '60px')
+  await navigation.evaluate(menu => menu.style.removeProperty('inline-size'))
+
   await page.locator('.sao-favorites__toggle').click()
   const favorite = page.getByRole('menuitem', { name: 'Parties' })
   await expect(favorite).toBeInViewport({ ratio: 1 })
