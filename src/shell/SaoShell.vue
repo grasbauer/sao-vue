@@ -187,33 +187,43 @@ defineExpose({ clearSearch, openHelp, closeMenu })
               <SaoIcon name="tryton-close" />
             </button>
           </template>
-          <template v-else-if="menuCollapsed">
+          <template v-else>
             <button
-              v-if="searchable"
-              ref="searchToggle"
               class="sao-button sao-navbar__button"
               type="button"
-              :aria-label="locale.gettext('Global search')"
-              :title="locale.gettext('Global search')"
-              aria-keyshortcuts="Control+K"
-              @click="toggleSearch(true)"
+              :aria-label="locale.gettext('Menu')"
+              :aria-controls="`${id}-menu`"
+              :aria-expanded="menuOpen"
+              @click="menuOpen = !menuOpen"
             >
-              <SaoIcon name="tryton-search" />
+              <SaoIcon name="tryton-menu" />
             </button>
-          </template>
-          <template v-else>
-            <img
-              class="sao-navbar__brand-icon"
-              :src="brandIconUrl"
-              alt="Tryton"
-            >
-            <div
-              v-if="searchable"
-              ref="sidebarSearch"
-              class="sao-menu__search-host"
-            />
+            <template v-if="!menuCollapsed">
+              <img
+                class="sao-navbar__brand-icon"
+                :src="brandIconUrl"
+                alt="Tryton"
+              >
+              <div
+                v-if="searchable"
+                ref="sidebarSearch"
+                class="sao-menu__search-host"
+              />
+            </template>
           </template>
         </div>
+        <button
+          v-if="menuCollapsed && searchable"
+          ref="searchToggle"
+          class="sao-button sao-navbar__button sao-menu__rail-search"
+          type="button"
+          :aria-label="locale.gettext('Global search')"
+          :title="locale.gettext('Global search')"
+          aria-keyshortcuts="Control+K"
+          @click="toggleSearch(true)"
+        >
+          <SaoIcon name="tryton-search" />
+        </button>
         <div class="sao-menu__content">
           <slot
             name="menu"
