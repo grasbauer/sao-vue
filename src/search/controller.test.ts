@@ -94,6 +94,27 @@ describe('Screen search', () => {
     expect(group.records.map(record => record.id)).toEqual([8])
   })
 
+  it('loads the ordered search page containing a saved record', async () => {
+    const domain: SearchControllerOptions['domain'] = [['company', '=', 2]]
+    const order = [['name', 'DESC']] as const
+    const { call, group, search } = setup({ domain, order })
+    call.mockResolvedValueOnce([1, 2]).mockResolvedValueOnce([4])
+      .mockResolvedValueOnce([3, 4]).mockResolvedValueOnce(5)
+    await expect(search.search({ containingRecordId: 4 }))
+      .resolves.toMatchObject({ ids: [3, 4], count: 5, offset: 2, hasPrevious: true, hasNext: true })
+    expect(call.mock.calls.map(([{ params }]) => params)).toEqual([
+      [domain, 0, 2, order], [['AND', domain, ['id', '=', 4]], null, 1, null],
+      [domain, 2, 2, order], [domain, 0, 202],
+    ])
+    expect(group.records.map(record => record.id)).toEqual([3, 4])
+
+    const page = search.page
+    call.mockResolvedValueOnce([1, 2]).mockResolvedValueOnce([])
+    await expect(search.search({ containingRecordId: 8 })).resolves.toBeUndefined()
+    expect(search.page).toBe(page)
+    expect(group.records.map(record => record.id)).toEqual([3, 4])
+  })
+
   it('uses the initial domain directly and leaves the screen intact for an ids-only lookup', async () => {
     const initialDomain = [['name', 'ilike', '%bolt%']] as const
     const { call, group, search } = setup({ initialDomain: [['name', 'ilike', '%bolt%']], limit: null })

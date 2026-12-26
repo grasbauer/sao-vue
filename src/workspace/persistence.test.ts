@@ -27,6 +27,7 @@ function formTab(
     model: { name: attributes.model ?? 'party.party' },
     currentView: { type },
     currentRecord: id === undefined ? null : { id },
+    page: { ids: [] },
   } as unknown as WorkspaceScreenLike
   return new class extends FormWorkspaceTab {
     override get url() { return path }
