@@ -1,7 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/board.js (Sao.View.BoardXMLViewParser).
-import { ViewParseError } from '../parser'
 import type { ViewId, ViewNodeAttributes, XmlAttributes } from '../schema'
+import {
+  coerceAttributes, expectLeaf, expectTag, layoutColumns, parseRoot, unexpected, ViewParseError,
+  xmlAttributes,
+} from '../xml'
 
 export interface BoardViewDefinition {
   readonly arch: string
@@ -51,46 +54,15 @@ export interface BoardView {
   readonly children: readonly BoardNode[]
 }
 
-const numericAttributes = [
-  'yexpand', 'yfill', 'xexpand', 'xfill', 'colspan', 'position', 'height', 'width',
-  'xalign', 'yalign',
-] as const
-
-function xmlAttributes(node: Element): XmlAttributes {
-  return Object.fromEntries(Array.from(node.attributes, ({ name, value }) => [name, value]))
-}
-
-function unexpected(node: Element): never {
-  throw new ViewParseError(
-    `Unexpected <${node.tagName}> inside <${node.parentElement?.tagName}>`,
-  )
-}
-
-function expectTag(node: Element, tag: string): void {
-  if (node.tagName !== tag || node.namespaceURI) unexpected(node)
-}
-
-function expectLeaf(node: Element): void {
-  if (node.firstElementChild) unexpected(node.firstElementChild)
-}
-
 function nodeAttributes(node: Element): ViewNodeAttributes {
-  const raw = xmlAttributes(node)
-  const attributes: { [key: string]: unknown } = { ...raw }
-  for (const key of ['readonly', 'homogeneous']) {
-    if (raw[key]) attributes[key] = Number(raw[key]) === 1
-  }
-  for (const key of numericAttributes) {
-    if (raw[key]) attributes[key] = Number(raw[key])
-  }
-  return attributes
+  return coerceAttributes(xmlAttributes(node))
 }
 
 function grid<Tag extends string>(node: Element, type: Tag, attributes = nodeAttributes(node)): BoardGrid<Tag> {
   return {
     type,
     attributes,
-    columns: Number(node.getAttribute('col') || 4),
+    columns: layoutColumns(node),
     children: Array.from(node.children, child => parseNode(child)),
   }
 }
@@ -155,22 +127,13 @@ function parseNode(node: Element): BoardNode {
 }
 
 export function parseBoard(definition: BoardViewDefinition): BoardView {
-  const document = new DOMParser().parseFromString(definition.arch, 'application/xml')
-  if (document.getElementsByTagNameNS(
-    'http://www.mozilla.org/newlayout/xml/parsererror.xml', 'parsererror',
-  ).length) {
-    throw new ViewParseError('Invalid view XML')
-  }
-  const root = document.documentElement
-  if (root.tagName !== 'board' || root.namespaceURI) {
-    throw new ViewParseError(`Expected <board> for board, got <${root.tagName}>`)
-  }
+  const root = parseRoot(definition.arch, 'board')
   const attributes = xmlAttributes(root)
   return {
     type: 'board',
     id: definition.view_id ?? null,
     attributes,
-    columns: Number(root.getAttribute('col') || 4),
+    columns: layoutColumns(root),
     children: Array.from(root.children, child => parseNode(child)),
   }
 }
