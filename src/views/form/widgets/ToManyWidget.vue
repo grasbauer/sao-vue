@@ -1,24 +1,23 @@
 <script setup lang="ts">
-/* global Event, HTMLElement, HTMLInputElement, KeyboardEvent, window */
+/* global Event, HTMLElement, HTMLInputElement, KeyboardEvent */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.One2Many/Many2Many)
 // and the nested-form parts of sao/src/window.js.
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { DataRecord, Group, Model } from '../../../data'
 import type { SearchOrder } from '../../../data'
-import type { DataConfig, FieldAdapter } from '../../../data/types'
+import type { FieldAdapter } from '../../../data/types'
 import { DomainParser } from '../../../domain'
 import type { Domain } from '../../../domain'
 import { english } from '../../../i18n/locale'
 import type { RpcObject } from '../../../protocol/codec'
 import { humanize } from '../../../core/values/humanize'
 import { ScreenController } from '../../../screens/controller'
-import type { ScreenView, ScreenViewDefinition } from '../../../screens/view'
-import type { ModelAccessProvider, ModelAccessRights } from '../../../services/metadata'
+import type { ScreenView } from '../../../screens/view'
+import type { ModelAccessRights } from '../../../services/metadata'
 import { iconUrl } from '../../../shell/assets'
-import { FormWindowController } from '../../../window/form'
-import type { FormWindowOptions } from '../../../window/form'
-import { SearchWindowController } from '../../../window/search'
+import type { FormWindowController, FormWindowOptions } from '../../../window/form'
+import type { SearchWindowController } from '../../../window/search'
 import type { SearchWindowSelection } from '../../../window/search'
 import SearchDialog from '../../../window/SearchDialog.vue'
 import FormDialog from '../../../window/FormDialog.vue'
@@ -35,21 +34,23 @@ import type { ScalarWidgetProps } from './common'
 import {
   completionEnabled,
   createAttributeEnabled,
+  loadFormRecord,
   modelAccessRight,
+  recordChoice,
+  relationGroup,
   removeNewline,
   updateCompletion,
+  useChooserDialogs,
+  useCompletion,
+  viewsPreload,
 } from './relational'
-import type { CompletionEntry } from './relational'
+import type { CompletionEntry, RelationGroup } from './relational'
 
 const props = defineProps<ScalarWidgetProps>()
 const context = useFormContext()
 const { controller: parentController, widgets, ports } = context
 
 type AccessType = keyof ModelAccessRights
-type RelationGroup = {
-  readonly modelAccess?: ModelAccessProvider
-  readonly config?: DataConfig
-}
 
 const adapter = computed(() => scalarField(props.record, props.field))
 const isMany2Many = computed(() => Boolean(adapter.value?.isMany2Many))
@@ -114,13 +115,6 @@ function viewIds(modesList: readonly ViewType[]): readonly ViewId[] {
   })
 }
 
-function viewsPreload(): Readonly<Partial<Record<string, ScreenViewDefinition>>> | undefined {
-  const views = props.field.attributes.views
-  return typeof views === 'object' && views !== null
-    ? views as Readonly<Partial<Record<string, ScreenViewDefinition>>>
-    : undefined
-}
-
 function makeNestedView(view: ViewDescriptor, owner: ScreenController): ScreenView {
   if (view.type === 'tree') {
     return new TreeViewController(view as TreeDescriptor, owner, {
@@ -131,15 +125,6 @@ function makeNestedView(view: ViewDescriptor, owner: ScreenController): ScreenVi
     return new FormViewController(view as FormDescriptor, owner, ports)
   }
   return {}
-}
-
-function makeGroup(model: Model, context: RpcObject): Group {
-  const source = props.record.group as RelationGroup
-  return new Group(model, {
-    context,
-    ...(source.config ? { config: source.config } : {}),
-    ...(source.modelAccess ? { modelAccess: source.modelAccess } : {}),
-  })
 }
 
 function order(): SearchOrder | null {
@@ -158,11 +143,11 @@ function makeScreen(
   } = {},
 ): ScreenController {
   const modelName = relation.value ?? ''
-  const group = options.group ?? makeGroup(new Model(modelName, props.record.model.session), context)
+  const group = options.group ?? relationGroup(props.record, new Model(modelName, props.record.model.session), context)
   return new ScreenController(group, {
     mode: screenModes,
     viewIds: viewIds(screenModes),
-    viewsPreload: viewsPreload(),
+    viewsPreload: viewsPreload(props.field.attributes),
     domain: options.domain,
     order: order(),
     readonly: options.readonly ?? false,
@@ -182,13 +167,26 @@ const ready = ref(false)
 const revision = ref(0)
 const entry = ref('')
 const popup = ref(false)
-const completionOpen = ref(false)
-const completionEntries = ref<CompletionEntry[]>([])
-const activeCompletionIndex = ref(-1)
-const searchDialog = shallowRef<SearchWindowController | null>(null)
-const formDialog = shallowRef<FormWindowController | null>(null)
+const { searchDialog, formDialog, presentForm, presentSearch, destroyDialogs } = useChooserDialogs()
+const {
+  completionOpen,
+  completionEntries,
+  activeCompletionIndex,
+  scheduleCompletion,
+  closeCompletion,
+  cancelCompletion,
+} = useCompletion({
+  enabled: completionActive,
+  text: entry,
+  search: text => {
+    const field = fieldAdapter()
+    const model = relation.value
+    if (!field || !model || !text) return null
+    return updateCompletion(text, props.record, field, model, createAccess.value, addDomain())
+  },
+  hasActions: () => readAccess.value || createAccess.value,
+})
 const initializedGroups = new WeakSet<Group>()
-let completionEpoch = 0
 
 const unsubscribeScreen = screen.subscribe(() => {
   revision.value += 1
@@ -405,21 +403,12 @@ async function validate(): Promise<boolean> {
   return screen.validateCurrent()
 }
 
-function presentForm(target: ScreenController, options: FormWindowOptions): Promise<boolean> {
-  return new Promise(resolve => {
-    let settled = false
-    const finish = (result: boolean) => {
-      if (settled) return
-      settled = true
-      resolve(result)
-    }
-    formDialog.value = new FormWindowController(target, finish, {
-      title: label.value,
-      breadcrumb: relationBreadcrumb(props.record, props.field),
-      access: (props.record.group as RelationGroup).modelAccess,
-      ...options,
-      onDestroy: () => finish(false),
-    })
+function openFormDialog(target: ScreenController, options: FormWindowOptions): Promise<boolean> {
+  return presentForm(target, {
+    title: label.value,
+    breadcrumb: relationBreadcrumb(props.record, props.field),
+    access: (props.record.group as RelationGroup).modelAccess,
+    ...options,
   })
 }
 
@@ -430,7 +419,7 @@ async function presentOne2ManyForm(options: FormWindowOptions, record = screen.c
   formScreen.screenReadonly = screen.screenReadonly
   try {
     if (record && !await formScreen.selectRecord(record)) return false
-    const saved = await presentForm(formScreen, options)
+    const saved = await openFormDialog(formScreen, options)
     if (saved && options.new && formScreen.currentRecord && formScreen.group === screen.group) {
       await screen.selectRecord(formScreen.currentRecord)
     }
@@ -441,7 +430,7 @@ async function presentOne2ManyForm(options: FormWindowOptions, record = screen.c
   }
 }
 
-function presentSearch(
+function openSearchDialog(
   target: ScreenController,
   options: {
     readonly title: string
@@ -450,19 +439,14 @@ function presentSearch(
     readonly allowNew?: boolean
   },
 ): Promise<SearchWindowSelection | null> {
-  return new Promise(resolve => {
-    const finish = (result: SearchWindowSelection | null) => {
-      resolve(result)
-    }
-    searchDialog.value = new SearchWindowController(target, finish, {
-      title: options.title,
-      breadcrumb: relationBreadcrumb(props.record, props.field),
-      selectionMultiple: true,
-      button: options.button,
-      allowNew: options.allowNew,
-      searchFilter: options.searchFilter,
-      openForm: async () => openCreateDetached({ rec_name: entry.value }),
-    })
+  return presentSearch(target, {
+    title: options.title,
+    breadcrumb: relationBreadcrumb(props.record, props.field),
+    selectionMultiple: true,
+    button: options.button,
+    allowNew: options.allowNew,
+    searchFilter: options.searchFilter,
+    openForm: async () => openCreateDetached({ rec_name: entry.value }),
   })
 }
 
@@ -485,7 +469,7 @@ function makeRelationChooser(
   searchOrder: SearchOrder | null,
 ): ScreenController {
   const model = new Model(modelName, props.record.model.session)
-  const group = makeGroup(model, context)
+  const group = relationGroup(props.record, model, context)
   return new ScreenController(group, {
     mode: ['tree'],
     domain,
@@ -501,14 +485,12 @@ async function openCreateDetached(defaults: RpcObject = {}): Promise<readonly [n
   const context = field ? field.getSearchContext(props.record) : parentContext()
   const createScreen = makeScreen(['form'], context, { readonly: false, detached: true })
   try {
-    const saved = await presentForm(createScreen, {
+    const saved = await openFormDialog(createScreen, {
       new: true,
       saveCurrent: true,
       defaults,
     })
-    const record = createScreen.currentRecord
-    if (!saved || !record || record.id < 0) return null
-    return [record.id, await record.recName()]
+    return saved ? await recordChoice(createScreen.currentRecord) : null
   } finally {
     createScreen.dispose()
   }
@@ -522,7 +504,7 @@ async function addRecords(): Promise<void> {
   const parser = new DomainParser()
   const chooser = makeChooserScreen(addDomain(), true)
   try {
-    const result = await presentSearch(chooser, {
+    const result = await openSearchDialog(chooser, {
       title: english.gettext('%1 to add', label.value),
       button: 'add',
       searchFilter: parser.quote(entry.value),
@@ -554,7 +536,7 @@ async function removeRecords(unlink: boolean): Promise<void> {
   const group = screen.group
   const chooser = makeChooserScreen(activeDomain(), true)
   try {
-    const result = await presentSearch(chooser, {
+    const result = await openSearchDialog(chooser, {
       title: unlink
         ? english.gettext('%1 to remove', label.value)
         : english.gettext('%1 to delete', label.value),
@@ -594,7 +576,7 @@ async function newProduct(defaults: RpcObject): Promise<void> {
       field.getSearchOrder(first),
     )
     try {
-      const result = await presentSearch(chooser, {
+      const result = await openSearchDialog(chooser, {
         title: label.value,
         button: 'add',
         searchFilter: '',
@@ -641,7 +623,7 @@ async function newRecord(defaults: RpcObject = {}): Promise<void> {
       const context = fieldAdapter()?.getContext(props.record) ?? parentContext()
       const createScreen = makeScreen(['form'], context, { readonly: false, detached: true })
       try {
-        const saved = await presentForm(createScreen, {
+        const saved = await openFormDialog(createScreen, {
           new: true,
           saveCurrent: true,
           defaults: initial,
@@ -689,11 +671,8 @@ async function editMany2Many(): Promise<void> {
   const context = fieldAdapter()?.getContext(props.record) ?? parentContext()
   const editScreen = makeScreen(['form'], context, { readonly: false, detached: true })
   try {
-    await editScreen.switchView({ type: 'form', display: false })
-    await editScreen.load([current.id], false)
-    const record = editScreen.group.get(current.id)
-    if (record) await editScreen.selectRecord(record)
-    const saved = await presentForm(editScreen, { saveCurrent: true })
+    await loadFormRecord(editScreen, current.id)
+    const saved = await openFormDialog(editScreen, { saveCurrent: true })
     if (saved) {
       const added = Object.hasOwn(current.modifiedFields, 'id')
       current.cancel()
@@ -753,37 +732,9 @@ async function switchView(): Promise<void> {
   await screen.switchView()
 }
 
-async function refreshCompletion(text: string): Promise<void> {
-  if (!completionActive.value || text !== entry.value) return
-  const epoch = ++completionEpoch
-  const field = fieldAdapter()
-  const model = relation.value
-  if (!field || !model || !text) {
-    completionEntries.value = []
-    completionOpen.value = false
-    return
-  }
-  const entries = await updateCompletion(text, props.record, field, model, createAccess.value, addDomain())
-  if (epoch !== completionEpoch || text !== entry.value) return
-  completionEntries.value = entries
-  activeCompletionIndex.value = entries.length ? 0 : -1
-  completionOpen.value = Boolean(text && (entries.length || readAccess.value || createAccess.value))
-}
-
-function scheduleCompletion(): void {
-  if (!completionActive.value) return
-  const text = entry.value
-  window.setTimeout(() => void refreshCompletion(text), 300)
-}
-
 function onInput(event: Event): void {
   entry.value = (event.target as HTMLInputElement).value
   scheduleCompletion()
-}
-
-function closeCompletion(): void {
-  completionOpen.value = false
-  activeCompletionIndex.value = -1
 }
 
 async function selectCompletion(value: CompletionEntry): Promise<void> {
@@ -861,10 +812,9 @@ function modified(): boolean {
 }
 
 onBeforeUnmount(() => {
-  completionEpoch += 1
+  cancelCompletion()
   unsubscribeScreen()
-  searchDialog.value?.destroy()
-  formDialog.value?.destroy()
+  destroyDialogs()
   screen.dispose()
 })
 

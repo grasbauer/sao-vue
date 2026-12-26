@@ -1,12 +1,20 @@
+/* global window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-// Completion and reference selection helpers ported from Tryton's sao/src/common.js.
-import { ref, watchEffect } from 'vue'
+// Completion, chooser and reference selection helpers ported from Tryton's sao/src/common.js.
+import { ref, shallowRef, watchEffect } from 'vue'
 import type { Ref } from 'vue'
-import { DEFAULT_DATA_CONFIG, Model } from '../../../data'
-import type { DataRecordLike, FieldAdapter } from '../../../data/types'
+import { DEFAULT_DATA_CONFIG, Group, Model } from '../../../data'
+import type { DataConfig, DataRecordLike, FieldAdapter } from '../../../data/types'
 import { stringifyRpc } from '../../../protocol/codec'
 import type { RpcObject, RpcValue } from '../../../protocol/codec'
 import { english } from '../../../i18n/locale'
+import type { ScreenController } from '../../../screens/controller'
+import type { ScreenViewDefinition } from '../../../screens/view'
+import type { ModelAccessProvider } from '../../../services/metadata'
+import { FormWindowController } from '../../../window/form'
+import type { FormWindowOptions } from '../../../window/form'
+import { SearchWindowController } from '../../../window/search'
+import type { SearchWindowOptions, SearchWindowSelection } from '../../../window/search'
 import type { FormField } from '../../schema'
 import type { SelectionEntry, SelectionOption } from './selection'
 
@@ -99,6 +107,138 @@ export async function updateCompletion(
   } catch {
     return []
   }
+}
+
+export type RelationGroup = {
+  readonly modelAccess?: ModelAccessProvider
+  readonly config?: DataConfig
+}
+
+export function relationGroup(record: DataRecordLike, model: Model, context: RpcObject): Group {
+  const source = record.group as RelationGroup
+  return new Group(model, {
+    context,
+    ...(source.config ? { config: source.config } : {}),
+    ...(source.modelAccess ? { modelAccess: source.modelAccess } : {}),
+  })
+}
+
+export function viewsPreload(
+  attributes: Readonly<Record<string, unknown>>,
+): Readonly<Partial<Record<string, ScreenViewDefinition>>> | undefined {
+  const views = attributes.views
+  return typeof views === 'object' && views !== null
+    ? views as Readonly<Partial<Record<string, ScreenViewDefinition>>>
+    : undefined
+}
+
+export async function loadFormRecord(screen: ScreenController, id: number): Promise<void> {
+  await screen.switchView({ type: 'form', display: false })
+  await screen.load([id], false)
+  const record = screen.group.get(id)
+  if (record) await screen.selectRecord(record)
+}
+
+export async function recordChoice(
+  record: ScreenController['currentRecord'],
+): Promise<readonly [number, string] | null> {
+  if (!record || record.id < 0) return null
+  return [record.id, await record.recName()]
+}
+
+export function useCompletion(source: {
+  readonly enabled: Readonly<Ref<boolean>>
+  readonly text: Readonly<Ref<string>>
+  /** Returns null when there is nothing to complete. */
+  readonly search: (text: string) => Promise<CompletionEntry[]> | null
+  readonly hasActions: () => boolean
+}) {
+  const completionOpen = ref(false)
+  const completionEntries = ref<CompletionEntry[]>([])
+  const activeCompletionIndex = ref(-1)
+  let epoch = 0
+
+  async function refresh(text: string): Promise<void> {
+    if (!source.enabled.value || text !== source.text.value) return
+    const current = ++epoch
+    const pending = source.search(text)
+    if (!pending) {
+      completionEntries.value = []
+      completionOpen.value = false
+      return
+    }
+    const entries = await pending
+    if (current !== epoch || text !== source.text.value) return
+    completionEntries.value = entries
+    activeCompletionIndex.value = entries.length ? 0 : -1
+    completionOpen.value = Boolean(text && (entries.length || source.hasActions()))
+  }
+
+  function scheduleCompletion(): void {
+    if (!source.enabled.value) return
+    const text = source.text.value
+    window.setTimeout(() => void refresh(text), 300)
+  }
+
+  function closeCompletion(): void {
+    completionOpen.value = false
+    activeCompletionIndex.value = -1
+  }
+
+  function cancelCompletion(): void {
+    epoch += 1
+  }
+
+  return {
+    completionOpen,
+    completionEntries,
+    activeCompletionIndex,
+    scheduleCompletion,
+    closeCompletion,
+    cancelCompletion,
+  }
+}
+
+export function useChooserDialogs() {
+  const searchDialog = shallowRef<SearchWindowController | null>(null)
+  const formDialog = shallowRef<FormWindowController | null>(null)
+
+  function presentForm(screen: ScreenController, options: FormWindowOptions, onFinish?: () => void): Promise<boolean> {
+    return new Promise(resolve => {
+      let settled = false
+      const finish = (result: boolean) => {
+        if (settled) return
+        settled = true
+        onFinish?.()
+        resolve(result)
+      }
+      formDialog.value = new FormWindowController(screen, finish, {
+        ...options,
+        onDestroy: () => finish(false),
+      })
+    })
+  }
+
+  function presentSearch(
+    screen: ScreenController,
+    options: SearchWindowOptions,
+    onFinish?: () => void,
+  ): Promise<SearchWindowSelection | null> {
+    return new Promise(resolve => {
+      const finish = (result: SearchWindowSelection | null) => {
+        onFinish?.()
+        resolve(result)
+      }
+      searchDialog.value = new SearchWindowController(screen, finish, options)
+    })
+  }
+
+  function destroyDialogs(): void {
+    searchDialog.value?.destroy()
+    formDialog.value?.destroy()
+  }
+
+  return { searchDialog, formDialog, presentForm, presentSearch, destroyDialogs }
 }
 
 type ChangeArgsRecord = { getOnChangeArgs?(names: readonly string[]): RpcObject }
