@@ -120,7 +120,7 @@ export function assertDeploymentRequests({ base, database, errors, failedRequest
   assert(failedRequests.length === 0, `failed browser requests:\n${failedRequests.join('\n')}`)
   const missingStatic = staticRequests.filter(request => request.status !== 200)
   assert(missingStatic.length === 0, `missing static assets: ${missingStatic.map(request => request.path).join(', ')}`)
-  for (const required of ['assets/index-', 'images/tryton-menu.svg', 'custom.js', 'custom.css']) {
+  for (const required of ['assets/index-', 'images/tryton-icon.png', 'images/tryton-search.svg', 'custom.js', 'custom.css']) {
     assert(staticRequests.some(request => request.path.startsWith(base) && request.path.includes(required)),
       `required subpath asset was not requested below ${base}: ${required}`)
   }

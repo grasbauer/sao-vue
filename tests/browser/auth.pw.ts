@@ -422,10 +422,8 @@ test('discovers databases, completes password and text challenges, restores and 
   await startLogin(page)
   await answerChallenges(page, true)
   await expectAuthenticatedShell(page)
-  const brand = page.locator('.sao-navbar__brand')
-  await expect(brand.getByRole('img', { name: 'Tryton' })).toBeVisible()
-  await expect(brand).toHaveText('')
-  await expect(page.locator('.sao-navbar__company')).toHaveText('Fixture')
+  await expect(page.locator('.sao-menu__header').getByRole('img', { name: 'Tryton' })).toBeVisible()
+  await expect(page.locator('.sao-menu__footer .sao-user-menu__company')).toHaveText('Fixture')
   await expect(page).toHaveURL(/#fixture$/)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sao_device_cookies')!)))
     .toEqual({ fixture: { demo: 'new-device' } })
@@ -622,11 +620,16 @@ test('menu, favorites and global search open shared workspace URLs', async ({ pa
   await expect(page).toHaveURL(/#fixture\/model\/party\.party/)
 
   await page.locator('.sao-favorites__toggle').click()
-  await expect(page.getByRole('menuitem', { name: 'Parties' })).toBeVisible()
+  const favorite = page.getByRole('menuitem', { name: 'Parties' })
+  await expect(favorite).toBeInViewport({ ratio: 1 })
+  expect((await favorite.boundingBox())!.y).toBeLessThan((await page.locator('.sao-favorites__toggle').boundingBox())!.y)
   await page.locator('.sao-workspace').click()
 
   await page.getByRole('searchbox', { name: 'Global search' }).fill('Example')
   await expect(page.getByRole('option', { name: 'Example Party' })).toBeVisible()
+  const sidebar = (await page.getByRole('navigation').boundingBox())!
+  const results = (await page.locator('#search-results').boundingBox())!
+  expect(results.x + results.width).toBeGreaterThan(sidebar.x + sidebar.width)
   await page.getByRole('option', { name: 'Example Party' }).click()
   await expect(page).toHaveURL(/#fixture\/model\/party\.party\/4/)
 })
@@ -732,7 +735,7 @@ test('notification menu lists, opens, marks read and opens all notifications', a
   await expect(page).toHaveURL(/#fixture\/model\/res\.notification/)
 })
 
-test('the phone avatar menu scrolls to account actions on short screens', async ({ page, context }) => {
+test('the phone drawer keeps account actions and scrollable notifications on short screens', async ({ page, context }) => {
   await tryton(context, {
     notificationCount: 10,
     notifications: Array.from({ length: 10 }, (_, index) => ({
@@ -752,11 +755,21 @@ test('the phone avatar menu scrolls to account actions on short screens', async 
   await expectAuthenticatedShell(page)
 
   await page.setViewportSize({ width: 390, height: 480 })
-  await page.locator('.sao-user-menu__summary').click()
+  const bar = page.locator('.sao-navbar')
+  const drawerToggle = bar.getByRole('button', { name: 'Menu' })
+  await expect(drawerToggle.locator('.notification-badge')).toHaveText('9+')
+  await expect(bar.getByRole('button', { name: 'Global search' })).toBeVisible()
+  await drawerToggle.click()
+  const footer = page.locator('.sao-menu__footer')
+  await expect(footer.getByRole('button', { name: 'Show this help' })).toBeInViewport({ ratio: 1 })
+  await footer.getByLabel('Notifications', { exact: true }).click()
   await expect(page.getByRole('menuitem', { name: 'Invoice 1', exact: false }).first()).toBeVisible()
+  const allNotifications = page.getByRole('menuitem', { name: 'All Notifications...' })
+  await expect(allNotifications).not.toBeInViewport()
+  await allNotifications.scrollIntoViewIfNeeded()
+  await expect(allNotifications).toBeInViewport({ ratio: 1 })
+  await footer.locator('.sao-user-menu__summary').click()
   const logoutItem = page.getByRole('menuitem', { name: 'Logout' })
-  await expect(logoutItem).not.toBeInViewport()
-  await logoutItem.scrollIntoViewIfNeeded()
   await expect(logoutItem).toBeInViewport({ ratio: 1 })
 })
 
