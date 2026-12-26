@@ -35,7 +35,7 @@ THE SOFTWARE.
   --sao-menu-surface: #f4f4f5;
   --sao-menu-hover: #f4f4f5;
   --sao-border: #e4e4e7;
-  --sao-desktop-header-block-size: calc(2.3125rem + 3px);
+  --sao-desktop-header-block-size: 3rem;
   --sao-border-strong: #d4d4d8;
   --sao-focus: #18181b;
   --sao-selection: #f4f4f5;
@@ -147,7 +147,7 @@ body {
   --sao-menu-padding-inline: 0.625rem;
   display: flex;
   flex-direction: column;
-  inline-size: 16rem;
+  inline-size: 17.5rem;
   flex-shrink: 0;
   min-inline-size: 20ch;
   max-inline-size: 50vw;
@@ -385,8 +385,14 @@ body {
   padding-inline-end: 4.5rem;
 }
 
+.sao-menu__search-host .sao-input-icon .sao-icon {
+  inset-inline-start: 0.625rem;
+}
+
 .sao-menu__search-host .sao-input {
-  padding-inline: 1.9rem 3.75rem;
+  min-block-size: 2rem;
+  padding-block: 0.3125rem;
+  padding-inline: 2.125rem 3.75rem;
   font-size: 0.8125rem;
 }
 
@@ -406,7 +412,7 @@ body {
   pointer-events: none;
 }
 
-@container (max-width: 10.5rem) {
+@container (max-width: 12.5rem) {
   .sao-menu__search-host .sao-navbar__search-hint {
     display: none;
   }
@@ -484,9 +490,19 @@ body {
 
   .sao-menu__header {
     flex: 0 0 var(--sao-desktop-header-block-size);
+    gap: 0.625rem;
     margin-inline: calc(-1 * var(--sao-menu-padding-inline));
-    padding-inline: var(--sao-menu-padding-inline);
+    padding: 0.375rem 0.875rem;
     border-block-end: 1px solid var(--sao-border);
+  }
+
+  .sao-layout[data-menu-collapsed='true'] .sao-menu__header {
+    padding-inline: var(--sao-menu-padding-inline);
+  }
+
+  .sao-menu__header .sao-navbar__button {
+    inline-size: 2rem;
+    min-block-size: 2rem;
   }
 }
 
