@@ -342,6 +342,65 @@ describe('AuthenticatedShell workspace persistence', () => {
     }
   })
 
+  it('opens a list link instead of a different saved active record', async () => {
+    const hash = listPath.replace('&views=', '&tab_domain=%5B%5B%22All%22%2C%5B%5D%2Cfalse%5D%5D&views=')
+    window.history.replaceState({ saoWorkspaceHash: hash }, '', hash)
+    localStorage.setItem(key, JSON.stringify({
+      version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
+    }))
+    const { session, calls } = shellSession()
+    const wrapper = mountShell(session)
+    try {
+      await vi.waitFor(() => {
+        const current = wrapper.get('[role="tab"][aria-selected="true"]')
+        expect(current.text()).toBe('Parties')
+        expect(wrapper.get(`[aria-labelledby="${current.attributes('id')}"] .sao-screen-tab`).text()).toContain('All')
+      })
+      expect(calls.filter(call => call.method === 'model.party.party.search')).toHaveLength(1)
+      expect(window.location.hash).toBe(hash)
+      expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Saved Party', 'Parties'])
+    } finally {
+      wrapper.unmount()
+      window.history.replaceState(null, '')
+    }
+  })
+
+  it('searches for the full list when switching from a restored record', async () => {
+    for (const [ids, status] of [[[], '0 records'], [[4, 5], '1 of 2']] as const) {
+      localStorage.setItem(key, JSON.stringify({
+        version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
+      }))
+      window.location.hash = '#fixture'
+      const { session } = shellSession()
+      const call = session.call
+      const search = vi.fn(() => [...ids])
+      session.call = async request => {
+        if (request.method === 'model.party.party.search') return search()
+        if (request.method === 'model.party.party.read') {
+          return (request.params?.[0] as number[]).map(id => ({
+            id, name: `Party ${id}`, rec_name: `Party ${id}`,
+          }))
+        }
+        return call(request)
+      }
+      const wrapper = mountShell(session)
+      try {
+        await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
+        expect(window.location.hash).toBe(recordPath)
+        expect(search).not.toHaveBeenCalled()
+        await wrapper.get('button[data-view-type="tree"]').trigger('click')
+        await vi.waitFor(() => {
+          expect(window.location.hash).toBe('#fixture/model/party.party;name=%22Saved%20Party%22&views=%5B17%2C29%5D')
+          expect(wrapper.get('.sao-record-toolbar__status').text()).toBe(status)
+        })
+        expect(search).toHaveBeenCalledOnce()
+        expect(wrapper.get('button[data-view-type="tree"]').attributes('aria-pressed')).toBe('true')
+      } finally {
+        wrapper.unmount()
+      }
+    }
+  })
+
   it('keeps the workspace after logout and resumes saving after a cancelled logout', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
     const logout = '.sao-user-menu [role="menuitem"]'

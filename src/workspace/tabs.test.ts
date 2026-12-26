@@ -278,6 +278,27 @@ describe('form workspace tab', () => {
     expect(typed.state.views?.map(view => view.type)).toEqual(['graph', 'form'])
   })
 
+  it('retries the initial list search after a record link search fails', async () => {
+    const fake = screen()
+    const search = vi.fn(async () => undefined).mockRejectedValueOnce(new Error('Search failed'))
+    Object.assign(fake, {
+      search,
+      switchView: async ({ type = 'tree' }: { type?: 'tree' | 'form' } = {}) => {
+        const currentView = { id: type === 'tree' ? 1 : 2, type }
+        Object.assign(fake, { currentView, searchable: type === 'tree' })
+        return currentView
+      },
+    })
+    const tab = new FormWorkspaceTab(fake, { model: 'party.party', res_id: 12 })
+
+    await expect(tab.showView('tree')).rejects.toThrow('Search failed')
+    await tab.showView('form')
+    await tab.runCommand('switch_')
+
+    expect(search).toHaveBeenCalledTimes(2)
+    expect(fake.currentView?.type).toBe('tree')
+  })
+
   it('counts only the current search page as loaded', async () => {
     const fake = screen()
     Object.assign(fake, {
