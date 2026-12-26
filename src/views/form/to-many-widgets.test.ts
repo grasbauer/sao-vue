@@ -9,6 +9,7 @@ import type { DataSession, FieldDescription } from '../../data'
 import { Encoder, Equal, Eval, Not } from '../../domain/pyson'
 import type { RpcObject, RpcValue } from '../../protocol/codec'
 import { ScreenController } from '../../screens/controller'
+import type { ModelAccessProvider } from '../../services/metadata'
 import { parseView } from '../parser'
 import type { FormView as FormViewDescriptor } from '../schema'
 import { FormViewController } from './controller'
@@ -94,6 +95,7 @@ async function createRecordSetup(
   options: {
     id?: number
     readonly?: boolean
+    modelAccess?: ModelAccessProvider
     rpc?: (method: string, params: readonly RpcValue[], context?: RpcObject) => RpcValue | Promise<RpcValue>
   } = {},
 ) {
@@ -104,7 +106,7 @@ async function createRecordSetup(
     fullFields[name] = { name, type: 'char', string: name, ...desc }
   }
   model.addFields(fullFields)
-  const group = new Group(model)
+  const group = new Group(model, { modelAccess: options.modelAccess })
   const record = group.newRecord(false, options.id ?? 1)
   group.add(record)
   for (const [key, value] of Object.entries(values)) {
@@ -812,6 +814,136 @@ describe('to-many form widgets', () => {
     await wrapper.get('.form-to-many__remove').trigger('click')
     await settle()
     expect(collectionPayload(setup, 'tags')).toEqual([['add', [9]], ['remove', [7]]])
+    wrapper.unmount()
+  })
+
+  test('links and unlinks existing many2many records on a read-only target model', async () => {
+    const { handler } = lineRpc()
+    const setup = await createRecordSetup(
+      {
+        locked: { type: 'boolean' },
+        tags: {
+          type: 'many2many',
+          relation: 'test.line',
+          states: pyson({ readonly: new Eval('locked', false) }),
+          views: { tree: treeDefinition },
+        },
+      },
+      { locked: false },
+      {
+        rpc: handler,
+        modelAccess: new Map([['test.line', { read: true, write: false, create: false, delete: false }]]),
+      },
+    )
+    await setup.model.fields.tags.set(setup.record, [7])
+    const { controller, wrapper } = await mountCollectionForm('<form><field name="tags"/></form>', setup)
+    await showAllRows(wrapper)
+    const entry = wrapper.get('input[name="tags"]')
+    const add = wrapper.get('.form-to-many__add')
+    const remove = wrapper.get('.form-to-many__remove')
+
+    expect(entry.attributes('disabled')).toBeUndefined()
+    expect(add.attributes('disabled')).toBeUndefined()
+    const row = wrapper.get('.form-to-many tbody tr:not(.more-row)')
+    if (!row.classes('selected')) {
+      await row.trigger('click')
+      await settle()
+    }
+    expect(remove.attributes('disabled')).toBeUndefined()
+    await remove.trigger('click')
+    await settle()
+    expect(collectionPayload(setup, 'tags')).toEqual([['remove', [7]]])
+
+    await add.trigger('click')
+    await settle()
+    const chooser = wrapper.get('.sao-window-search')
+    expect(chooser.findAll('button').some(button => button.text() === 'New')).toBe(false)
+    await chooser.get('tbody tr').trigger('click')
+    await chooser.get('form').trigger('submit')
+    await settle()
+    expect(collectionPayload(setup, 'tags')).toEqual([['add', [9]], ['remove', [7]]])
+
+    await setup.model.fields.locked.setClient(setup.record, true)
+    await controller.display()
+    await settle()
+    expect(entry.attributes('disabled')).toBeDefined()
+    expect(add.attributes('disabled')).toBeDefined()
+    expect(remove.attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  test('preserves sequence values when linking read-only many2many records', async () => {
+    const { handler } = lineRpc({
+      'model.test.line.read': params => (params[0] as number[]).map(id => ({
+        id,
+        name: names[id],
+        rec_name: names[id],
+        sequence: id === 7 ? -5 : 3,
+        _write: false,
+      })),
+    })
+    const setup = await createRecordSetup(
+      {
+        tags: {
+          type: 'many2many',
+          relation: 'test.line',
+          views: {
+            tree: {
+              ...treeDefinition,
+              arch: '<tree sequence="sequence"><field name="name"/><field name="sequence"/></tree>',
+              fields: { ...treeDefinition.fields, sequence: { name: 'sequence', type: 'integer' } },
+            },
+          },
+        },
+      },
+      {},
+      {
+        rpc: handler,
+        modelAccess: new Map([['test.line', { read: true, write: false, create: false, delete: false }]]),
+      },
+    )
+    await setup.model.fields.tags.set(setup.record, [7])
+    const { wrapper } = await mountCollectionForm('<form><field name="tags"/></form>', setup)
+    const tags = setup.model.fields.tags.getClient(setup.record) as Group
+    await tags.get(7)!.load('sequence')
+    expect(tags.get(7)?.fieldGet('sequence')).toBe(-5)
+
+    await wrapper.get('.form-to-many__add').trigger('click')
+    await settle()
+    const chooser = wrapper.get('.sao-window-search')
+    await chooser.get('tbody tr').trigger('click')
+    await chooser.get('form').trigger('submit')
+    await settle()
+
+    await tags.get(9)!.load('sequence')
+    expect(tags.get(7)?.fieldGet('sequence')).toBe(-5)
+    expect(tags.get(9)?.fieldGet('sequence')).toBe(3)
+    expect(collectionPayload(setup, 'tags')).toEqual([['add', [9]]])
+    wrapper.unmount()
+  })
+
+  test('uses the relation search order for the detached many2many chooser', async () => {
+    const { calls, handler } = lineRpc({ 'model.test.line.search': [] })
+    const setup = await createRecordSetup(
+      {
+        tags: {
+          type: 'many2many',
+          relation: 'test.line',
+          order: [['relation.sequence', 'ASC']],
+          search_order: [['name', 'DESC']],
+          views: { tree: treeDefinition },
+        },
+      },
+      {},
+      { rpc: handler },
+    )
+    const { wrapper } = await mountCollectionForm('<form><field name="tags"/></form>', setup)
+
+    await wrapper.get('.form-to-many__add').trigger('click')
+    await settle()
+    expect(calls.find(call => call.method === 'model.test.line.search')?.params[3]).toEqual([['name', 'DESC']])
+    expect(wrapper.get('.sao-window-search tbody').text()).toBe('No records found')
+    expect(collectionPayload(setup, 'tags')).toEqual([])
     wrapper.unmount()
   })
 
