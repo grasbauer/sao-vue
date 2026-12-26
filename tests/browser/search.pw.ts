@@ -212,3 +212,19 @@ test('phone filter tabs stay on one horizontally scrollable row', async ({ page 
   expect(new Set(tops).size).toBe(1)
   expect(await strip.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
 })
+
+test('filter tabs and search controls share one desktop row and wrap on narrow viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSearch(page)
+  const strip = page.getByRole('group', { name: 'Filters' })
+  const form = page.getByRole('search')
+  const tabs = (await strip.boundingBox())!
+  const controls = (await form.boundingBox())!
+  expect(controls.x).toBeGreaterThanOrEqual(tabs.x + tabs.width)
+  expect(controls.y).toBeLessThan(tabs.y + tabs.height)
+  expect(tabs.y).toBeLessThan(controls.y + controls.height)
+  expect(controls.x + controls.width).toBeLessThanOrEqual(1280)
+  await page.setViewportSize({ width: 600, height: 800 })
+  expect((await form.boundingBox())!.y).toBeGreaterThanOrEqual(
+    (await strip.boundingBox())!.y + (await strip.boundingBox())!.height)
+})
