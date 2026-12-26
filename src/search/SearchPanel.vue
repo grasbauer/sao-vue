@@ -190,8 +190,10 @@ const unsubscribe = props.controller.subscribe?.(() => {
   const next = props.controller.page
   if (next === page.value) return
   page.value = next
-  text.value = next.text
-  lastValidText.value = next.text
+  if (next.text !== lastValidText.value) {
+    text.value = next.text
+    lastValidText.value = next.text
+  }
 })
 onBeforeUnmount(() => unsubscribe?.())
 
