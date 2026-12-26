@@ -172,6 +172,26 @@ install_sales_modules() {
     "$venv/bin/python" -m pip check
 }
 
+visual_baseline() {
+    local repo_dir
+    repo_dir=$(dirname -- "$rig_dir")
+    if [[ ! -f "$snapshot" ]]; then
+        seed
+    fi
+    install_sales_modules
+    export PYTHONDONTWRITEBYTECODE=1
+    (
+        cd -- "$repo_dir"
+        npm exec -- vite build --outDir "$work_dir/visual-dist" --emptyOutDir
+    )
+    restore visual-baseline
+    "$venv/bin/trytond-admin" -d visual-baseline -u sale --activate-dependencies
+    "$venv/bin/python" "$fixture_dir/sales.py" populate visual-baseline
+    "$venv/bin/python" "$fixture_dir/visual.py" populate visual-baseline
+    TRYTOND_WEB__ROOT="$work_dir/visual-dist" \
+        "$venv/bin/python" "$fixture_dir/visual.py" test visual-baseline "$@"
+}
+
 case "${1:-}" in
     setup) setup ;;
     setup-invoices) setup_invoices ;;
@@ -288,5 +308,9 @@ case "${1:-}" in
         restore invoices
         "$venv/bin/python" "$fixture_dir/fixture.py" probe invoices invoices
         ;;
-    *) printf 'Usage: %s {setup|setup-invoices|seed|seed-invoices|restore NAME|serve NAME|handshake|csv|email|smoke|sales|production-smoke|invoices}\n' "$0" >&2; exit 1 ;;
+    visual)
+        shift
+        visual_baseline "$@"
+        ;;
+    *) printf 'Usage: %s {setup|setup-invoices|seed|seed-invoices|restore NAME|serve NAME|handshake|csv|email|smoke|sales|production-smoke|invoices|visual}\n' "$0" >&2; exit 1 ;;
 esac
