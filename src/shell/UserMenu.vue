@@ -258,7 +258,7 @@ function activateAll() {
   gap: 0.5rem;
   list-style: none;
   min-block-size: 2.25rem;
-  padding: 0.25rem;
+  padding: 0.25rem var(--sao-menu-icon-inset, 0.375rem);
   position: relative;
   user-select: none;
   border-radius: 0.5rem;
