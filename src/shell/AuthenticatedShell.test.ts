@@ -356,7 +356,7 @@ describe('AuthenticatedShell workspace persistence', () => {
         expect(current.text()).toBe('Parties')
         expect(wrapper.get(`[aria-labelledby="${current.attributes('id')}"] .sao-screen-tab`).text()).toContain('All')
       })
-      expect(calls.filter(call => call.method === 'model.party.party.search')).toHaveLength(1)
+      expect(calls.filter(call => call.method === 'model.party.party.search')).toHaveLength(2)
       expect(window.location.hash).toBe(hash)
       expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Saved Party', 'Parties'])
     } finally {
@@ -365,15 +365,56 @@ describe('AuthenticatedShell workspace persistence', () => {
     }
   })
 
+  it('selects the saved form record within the restored search results', async () => {
+    localStorage.setItem(key, JSON.stringify({
+      version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
+    }))
+    window.history.replaceState({ saoWorkspaceHash: recordPath }, '', recordPath)
+    const { session } = shellSession()
+    const call = session.call
+    const search = vi.fn(() => [3, 4, 5])
+    session.call = async request => {
+      if (request.method === 'model.party.party.search') return search()
+      if (request.method === 'model.party.party.read') {
+        return (request.params?.[0] as number[]).map(id => ({
+          id, name: `Party ${id}`, rec_name: `Party ${id}`,
+        }))
+      }
+      return call(request)
+    }
+    const wrapper = mountShell(session)
+    const expectRecord = (id: number, status: string) => {
+      expect(wrapper.get('.sao-record-toolbar__status').text()).toBe(status)
+      expect((wrapper.get('input[name="name"]').element as HTMLInputElement).value).toBe(`Party ${id}`)
+      expect(window.location.hash).toBe(recordPath.replace('/4;', `/${id};`))
+    }
+    try {
+      await vi.waitFor(() => expectRecord(4, '2 / 3'))
+      expect(wrapper.get('button#previous').attributes('disabled')).toBeUndefined()
+      expect(wrapper.get('button#next').attributes('disabled')).toBeUndefined()
+      await wrapper.get('button#next').trigger('click')
+      await vi.waitFor(() => expectRecord(5, '3 / 3'))
+      await wrapper.get('button#previous').trigger('click')
+      await vi.waitFor(() => expectRecord(4, '2 / 3'))
+      await wrapper.get('button#switch_').trigger('click')
+      await vi.waitFor(() => expect(wrapper.get('.result-range').text()).toBe('1–3 / 3'))
+      expect(search).toHaveBeenCalledOnce()
+    } finally {
+      wrapper.unmount()
+      window.history.replaceState(null, '')
+    }
+  })
+
   it('searches for the full list when switching from a restored record', async () => {
-    for (const [ids, status] of [[[], '0 / 0'], [[4, 5], '1–2 / 2']] as const) {
+    for (const [ids, status] of [[[], '0 / 0'], [[5, 6], '1–2 / 2'], [null, '1–2 / 2']] as const) {
       localStorage.setItem(key, JSON.stringify({
         version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
       }))
       window.location.hash = '#fixture'
       const { session } = shellSession()
       const call = session.call
-      const search = vi.fn(() => [...ids])
+      const search = vi.fn(() => [...(ids ?? [4, 5])])
+      if (ids === null) search.mockImplementationOnce(() => { throw new Error('Search unavailable') })
       session.call = async request => {
         if (request.method === 'model.party.party.search') return search()
         if (request.method === 'model.party.party.read') {
@@ -387,14 +428,15 @@ describe('AuthenticatedShell workspace persistence', () => {
       try {
         await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
         expect(window.location.hash).toBe(recordPath)
-        expect(search).not.toHaveBeenCalled()
+        expect(search).toHaveBeenCalledOnce()
+        expect(wrapper.get('.sao-record-toolbar__status').text()).toBe('1 / 1')
         expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(true)
         await wrapper.get('button#switch_').trigger('click')
         await vi.waitFor(() => {
           expect(window.location.hash).toBe('#fixture/model/party.party;name=%22Saved%20Party%22&views=%5B17%2C29%5D')
           expect(wrapper.get('.result-range').text()).toBe(status)
         })
-        expect(search).toHaveBeenCalledOnce()
+        expect(search).toHaveBeenCalledTimes(2)
         expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(false)
       } finally {
         wrapper.unmount()

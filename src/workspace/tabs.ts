@@ -424,6 +424,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
     super(attributes)
     this.#needsListSearch = typeof attributes.res_id === 'number' && attributes.res_id >= 0
       && screen.currentView?.type === 'form' && screen.currentRecord?.id === attributes.res_id
+      && !screen.page.ids.includes(attributes.res_id)
     this.#unsubscribeScreen = (screen as { subscribe?(listener: () => void): () => void }).subscribe?.(() => {
       this.syncChat()
       void this.refreshResources()

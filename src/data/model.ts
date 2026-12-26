@@ -68,12 +68,13 @@ export class Model implements ModelLike {
     return Array.isArray(result) ? result : []
   }
 
-  async search(domain: Domain, options: SearchOptions = {}): Promise<number[]> {
+  async search(domain: Domain, options: SearchOptions = {}, processException = true): Promise<number[]> {
     const { offset = null, limit = null, order = null, context } = options
     const result = await this.execute<number[]>(
       'search',
       [domain as unknown as RpcValue, offset, limit, order as unknown as RpcValue],
       context,
+      processException,
     )
     return Array.isArray(result) ? result : []
   }

@@ -137,11 +137,16 @@ export async function createFormWorkspaceTab(
     }
   }
   if (attributes.res_id || (options.restoring && attributes.res_id === 0)) {
-    const ids = Array.isArray(attributes.res_id) ? attributes.res_id : [attributes.res_id]
-    await screen.load(ids)
-    const first = ids.length ? group.get(ids[0]) : undefined
-    if (first) await screen.selectRecord(first)
-    if (options.restoring) await screen.display()
+    const page = options.restoring && typeof attributes.res_id === 'number'
+      ? await screen.search({ containingRecordId: attributes.res_id }).catch(() => undefined)
+      : undefined
+    if (!page) {
+      const ids = Array.isArray(attributes.res_id) ? attributes.res_id : [attributes.res_id]
+      await screen.load(ids)
+      const first = ids.length ? group.get(ids[0]) : undefined
+      if (first) await screen.selectRecord(first)
+      if (options.restoring) await screen.display()
+    }
   } else {
     if (screen.currentView?.type === 'form') await screen.newRecord()
     if (screen.currentView && (['tree', 'graph', 'calendar'].includes(screen.currentView.type)
