@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* global HTMLElement, MouseEvent */
+/* global FocusEvent, HTMLDetailsElement, HTMLElement, HTMLUListElement, MouseEvent, Node, document */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
 import { findMenuEntry, flattenMenuEntries } from './menu'
@@ -37,70 +37,151 @@ function isActive(entry: MenuEntry) {
     || (props.collapsed && props.activeId !== null && !!findMenuEntry(entry.children, props.activeId))
 }
 
-async function openSidebarAt(event: MouseEvent, id: number) {
-  if (!props.collapsed) return
-  const button = event.currentTarget as HTMLElement
+const pinnedList = ref<HTMLUListElement>()
+const flyout = ref<HTMLDetailsElement>()
+const flyoutPosition = ref<Record<string, string>>({})
+const pinnedActive = computed(() => props.favorites.some(favorite => favorite.id === props.activeId))
+
+function placeFlyout() {
+  if (!flyout.value) return
+  const { top, left, right } = flyout.value.getBoundingClientRect()
+  const inlineStart = props.locale.direction === 'rtl' ? document.documentElement.clientWidth - left : right
+  flyoutPosition.value = {
+    insetBlockStart: `${top}px`,
+    insetInlineStart: `calc(${inlineStart}px + 0.5rem)`,
+    maxBlockSize: `calc(100dvh - ${top}px - 0.5rem)`,
+  }
+}
+
+function closeFlyout() {
+  flyout.value?.removeAttribute('open')
+}
+
+function dismissFlyout() {
+  closeFlyout()
+  flyout.value?.querySelector('summary')?.focus()
+}
+
+function leaveFlyout(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && !flyout.value?.contains(event.relatedTarget)) closeFlyout()
+}
+
+async function openSidebarAt(id: number, target: () => HTMLElement | null | undefined) {
   for (const entry of props.entries) {
     if (props.expanded.has(entry.id) && !findMenuEntry([entry], id)) emit('toggle', entry)
   }
   emit('expand')
   await nextTick()
-  button.focus({ preventScroll: true })
-  button.scrollIntoView?.({ block: 'start', inline: 'nearest' })
+  const button = target()
+  button?.focus({ preventScroll: true })
+  button?.scrollIntoView?.({ block: 'start', inline: 'nearest' })
 }
 
 function activate(entry: MenuEntry, event: MouseEvent) {
-  void openSidebarAt(event, entry.id)
+  const button = event.currentTarget as HTMLElement
+  if (props.collapsed) void openSidebarAt(entry.id, () => button)
   if (entry.children.length && !props.expanded.has(entry.id)) emit('toggle', entry)
   emit('activate', entry)
 }
 
-function activateFavorite(entry: FavoriteEntry, event: MouseEvent) {
-  void openSidebarAt(event, entry.id)
+function activateFavorite(entry: FavoriteEntry) {
+  if (props.collapsed) {
+    void openSidebarAt(entry.id, () => pinnedList.value?.querySelector<HTMLElement>(`[data-menu-id="${entry.id}"]`))
+  }
   emit('activateFavorite', entry)
 }
 </script>
 
 <template>
   <template v-if="favorites.length">
-    <h2
-      v-if="!collapsed"
-      class="sao-menu-tree__heading"
-    >
-      {{ locale.gettext('Pinned') }}
-    </h2>
     <ul
-      class="sao-menu-tree sao-menu-tree__pinned"
-      :class="{ 'sao-menu-tree--rail': collapsed }"
-      :aria-label="collapsed ? locale.gettext('Pinned') : undefined"
+      v-if="collapsed"
+      class="sao-menu-tree sao-menu-tree__pinned sao-menu-tree--rail"
     >
       <li
-        v-for="favorite in favorites"
-        :key="favorite.id"
         class="sao-menu-tree__row"
-        :class="{ 'sao-menu-tree__row--active': favorite.id === activeId }"
+        :class="{ 'sao-menu-tree__row--active': pinnedActive }"
       >
-        <button
-          type="button"
-          class="sao-menu-tree__label"
-          :aria-label="collapsed ? favorite.name : undefined"
-          :title="collapsed ? favorite.name : undefined"
-          :aria-current="favorite.id === activeId ? 'page' : undefined"
-          @click="activateFavorite(favorite, $event)"
+        <details
+          ref="flyout"
+          data-sao-dropdown="true"
+          @focusout="leaveFlyout"
+          @keydown.esc="dismissFlyout"
         >
-          <ResolvedIcon
-            v-if="favorite.icon || !collapsed"
-            :factory="icons"
-            :name="favorite.icon"
-          />
-          <SaoIcon
-            v-else
-            name="tryton-star"
-          />
-          <span v-if="!collapsed">{{ favorite.name }}</span>
-        </button>
+          <summary
+            class="sao-menu-tree__label"
+            :aria-label="locale.gettext('Pinned')"
+            :title="locale.gettext('Pinned')"
+            @click="placeFlyout"
+          >
+            <svg
+              class="sao-icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 3h6M8 3v5l-3 3v1.5h10V11l-3-3V3m-2 9.5V18" />
+            </svg>
+          </summary>
+          <ul
+            class="sao-menu-tree__flyout"
+            :style="flyoutPosition"
+            :aria-label="locale.gettext('Pinned')"
+          >
+            <li
+              v-for="favorite in favorites"
+              :key="favorite.id"
+            >
+              <button
+                type="button"
+                :aria-current="favorite.id === activeId ? 'page' : undefined"
+                @click="activateFavorite(favorite)"
+              >
+                <ResolvedIcon
+                  :factory="icons"
+                  :name="favorite.icon"
+                />
+                <span>{{ favorite.name }}</span>
+              </button>
+            </li>
+          </ul>
+        </details>
       </li>
     </ul>
+    <template v-else>
+      <h2 class="sao-menu-tree__heading">
+        {{ locale.gettext('Pinned') }}
+      </h2>
+      <ul
+        ref="pinnedList"
+        class="sao-menu-tree sao-menu-tree__pinned"
+      >
+        <li
+          v-for="favorite in favorites"
+          :key="favorite.id"
+          class="sao-menu-tree__row"
+          :class="{ 'sao-menu-tree__row--active': favorite.id === activeId }"
+        >
+          <button
+            type="button"
+            class="sao-menu-tree__label"
+            :data-menu-id="favorite.id"
+            :aria-current="favorite.id === activeId ? 'page' : undefined"
+            @click="activateFavorite(favorite)"
+          >
+            <ResolvedIcon
+              :factory="icons"
+              :name="favorite.icon"
+            />
+            <span>{{ favorite.name }}</span>
+          </button>
+        </li>
+      </ul>
+    </template>
   </template>
   <ul
     class="sao-menu-tree"
@@ -340,5 +421,60 @@ function activateFavorite(entry: FavoriteEntry, event: MouseEvent) {
 
 .sao-menu-tree--rail .sao-menu-tree__row--active .sao-menu-tree__label .sao-icon {
   background: transparent;
+}
+
+summary.sao-menu-tree__label {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.sao-menu-tree__label::-webkit-details-marker {
+  display: none;
+}
+
+.sao-menu-tree__flyout {
+  position: fixed;
+  z-index: 20;
+  inline-size: max-content;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, calc(100vw - 4.5rem));
+  overflow: auto;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.85rem;
+  background: var(--sao-surface);
+  box-shadow: 0 18px 50px rgb(24 28 55 / 18%);
+  color: var(--sao-text);
+  font-size: 0.875rem;
+}
+
+.sao-menu-tree__flyout button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.55rem;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.sao-menu-tree__flyout .sao-icon {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.sao-menu-tree__flyout button:hover,
+.sao-menu-tree__flyout button:focus-visible {
+  background: var(--sao-menu-hover, #e9ecef);
+}
+
+.sao-menu-tree__flyout button[aria-current='page'] {
+  background: var(--sao-primary-soft);
+  font-weight: 650;
 }
 </style>
