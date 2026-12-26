@@ -882,7 +882,8 @@ tr.selected {
   vertical-align: middle;
 }
 td.edited {
-  outline: 1px solid var(--sao-selection-border, #78a6f8);
+  background: var(--sao-surface-subtle, #fafafa);
+  outline: 1px solid var(--sao-border, #e4e4e7);
   outline-offset: -1px;
 }
 .widget-editable {
