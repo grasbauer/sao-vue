@@ -52,7 +52,14 @@ function refreshTabs() {
 }
 
 function setRail(tab: WorkspaceTab, element: unknown) {
-  if (!element || rails.value.get(tab.id) === element) return
+  if (!element) {
+    if (!rails.value.has(tab.id)) return
+    const next = new Map(rails.value)
+    next.delete(tab.id)
+    rails.value = next
+    return
+  }
+  if (rails.value.get(tab.id) === element) return
   rails.value = new Map(rails.value).set(tab.id, element as HTMLElement)
 }
 
