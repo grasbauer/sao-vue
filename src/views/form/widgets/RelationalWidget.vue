@@ -1,37 +1,37 @@
 <script setup lang="ts">
-/* global HTMLInputElement, HTMLElement, KeyboardEvent, Event, FocusEvent, Node, window */
+/* global HTMLInputElement, HTMLElement, KeyboardEvent, Event, FocusEvent, Node */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Many2One/One2One/Reference)
 // and sao/src/common.js (InputCompletion/update_completion).
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { Group, Model } from '../../../data'
-import type { DataConfig, FieldAdapter } from '../../../data/types'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { Model } from '../../../data'
+import type { FieldAdapter } from '../../../data/types'
 import type { RpcObject } from '../../../protocol/codec'
-import type { ModelAccessProvider } from '../../../services/metadata'
 import { DomainParser } from '../../../domain'
 import { ScreenController } from '../../../screens/controller'
-import type { ScreenViewDefinition } from '../../../screens/view'
 import { english } from '../../../i18n/locale'
 import { iconUrl } from '../../../shell/assets'
-import type { FormWindowOptions } from '../../../window/form'
-import { FormWindowController } from '../../../window/form'
-import { SearchWindowController } from '../../../window/search'
 import SearchDialog from '../../../window/SearchDialog.vue'
 import FormDialog from '../../../window/FormDialog.vue'
-import type { SearchWindowSelection } from '../../../window/search'
 import { useFormContext } from '../context'
 import { relationBreadcrumb, scalarField } from './common'
 import type { ScalarWidgetProps } from './common'
 import {
   completionEnabled,
   createAttributeEnabled,
+  loadFormRecord,
   modelAccessRight,
+  recordChoice,
+  relationGroup,
   removeNewline,
   updateCompletion,
+  useChooserDialogs,
+  useCompletion,
   useReferenceSelection,
   viewIdsFor,
+  viewsPreload,
 } from './relational'
-import type { CompletionEntry } from './relational'
+import type { CompletionEntry, RelationGroup } from './relational'
 
 
 const props = defineProps<ScalarWidgetProps>()
@@ -43,21 +43,11 @@ const root = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const draft = ref('')
 const selectedModel = ref('')
-const completionOpen = ref(false)
-const completionEntries = ref<CompletionEntry[]>([])
-const activeCompletionIndex = ref(-1)
-const searchDialog = shallowRef<SearchWindowController | null>(null)
-const formDialog = shallowRef<FormWindowController | null>(null)
 const popup = ref(false)
 const selecting = ref(false)
 const localRevision = ref(0)
 
 const { options: referenceOptions, helps: referenceHelps } = useReferenceSelection(props, adapter, controller)
-
-type RelationGroup = {
-  readonly modelAccess?: ModelAccessProvider
-  readonly config?: DataConfig
-}
 
 function currentAdapter(): FieldAdapter | undefined {
   return adapter.value
@@ -102,6 +92,28 @@ const fieldModel = computed(() => {
 const readAccess = computed(() => modelAccessRight(props.record, fieldModel.value, 'read'))
 const createAccess = computed(() => createAttributeEnabled(props.field.attributes.create)
   && modelAccessRight(props.record, fieldModel.value, 'create'))
+
+const { searchDialog, formDialog, presentForm, presentSearch, destroyDialogs } = useChooserDialogs()
+const {
+  completionOpen,
+  completionEntries,
+  activeCompletionIndex,
+  scheduleCompletion,
+  closeCompletion,
+  cancelCompletion,
+} = useCompletion({
+  enabled: completionActive,
+  text: draft,
+  search: text => {
+    const field = currentAdapter()
+    const model = fieldModel.value
+    if (!field || !model || !text) return null
+    const value = rawValue()
+    if (hasTarget(value) && idFromValue(value) >= 0) return null
+    return updateCompletion(text, props.record, field, model, createAccess.value)
+  },
+  hasActions: () => readAccess.value || createAccess.value,
+})
 
 function rawValue(): unknown {
   return currentAdapter()?.get(props.record)
@@ -173,12 +185,7 @@ function makeScreen(kind: 'form' | 'tree', search = false): ScreenController | n
   if (!modelName || !field) return null
   const context = search ? field.getSearchContext(props.record) : field.getContext(props.record)
   const relationModel = new Model(modelName, props.record.model.session)
-  const sourceGroup = props.record.group as RelationGroup
-  const group = new Group(relationModel, {
-    context,
-    ...(sourceGroup.config ? { config: sourceGroup.config } : {}),
-    ...(sourceGroup.modelAccess ? { modelAccess: sourceGroup.modelAccess } : {}),
-  })
+  const group = relationGroup(props.record, relationModel, context)
   const attributes = props.field.attributes
   return new ScreenController(group, {
     mode: [kind],
@@ -187,54 +194,19 @@ function makeScreen(kind: 'form' | 'tree', search = false): ScreenController | n
     readonly: kind === 'tree' ? true : readonly.value,
     excludeField: typeof attributes.relation_field === 'string' ? attributes.relation_field : undefined,
     viewIds: viewIdsFor(kind, attributes),
-    viewsPreload: typeof attributes.views === 'object' && attributes.views !== null
-      ? attributes.views as Readonly<Partial<Record<string, ScreenViewDefinition>>>
-      : undefined,
+    viewsPreload: viewsPreload(attributes),
   })
 }
 
-async function choiceFromScreen(screen: ScreenController): Promise<readonly [number, string] | null> {
-  const record = screen.currentRecord
-  if (!record || record.id < 0) return null
-  return [record.id, await record.recName()]
+function dialogHeading() {
+  return {
+    title: typeof props.field.attributes.string === 'string' ? props.field.attributes.string : undefined,
+    breadcrumb: relationBreadcrumb(props.record, props.field),
+  }
 }
 
-function presentForm(screen: ScreenController, options: FormWindowOptions): Promise<boolean> {
-  return new Promise(resolve => {
-    let settled = false
-    const finish = (result: boolean) => {
-      if (settled) return
-      settled = true
-      popup.value = false
-      resolve(result)
-    }
-    formDialog.value = new FormWindowController(screen, finish, {
-      title: typeof props.field.attributes.string === 'string' ? props.field.attributes.string : undefined,
-      breadcrumb: relationBreadcrumb(props.record, props.field),
-      ...options,
-      onDestroy: () => finish(false),
-    })
-  })
-}
-
-function presentSearch(screen: ScreenController, searchFilter: string): Promise<SearchWindowSelection | null> {
-  return new Promise(resolve => {
-    const finish = (result: SearchWindowSelection | null) => {
-      popup.value = false
-      resolve(result)
-    }
-    searchDialog.value = new SearchWindowController(screen, finish, {
-      title: typeof props.field.attributes.string === 'string' ? props.field.attributes.string : undefined,
-      breadcrumb: relationBreadcrumb(props.record, props.field),
-      domain: currentAdapter()?.getDomain(props.record) ?? [],
-      context: currentAdapter()?.getSearchContext(props.record) ?? {},
-      order: currentAdapter()?.getSearchOrder(props.record) ?? null,
-      selectionMultiple: false,
-      allowNew: createAccess.value,
-      searchFilter,
-      openForm: async () => openCreateForm({}, false),
-    })
-  })
+function closePopup(): void {
+  popup.value = false
 }
 
 async function searchAndSet(text = draft.value): Promise<void> {
@@ -245,7 +217,17 @@ async function searchAndSet(text = draft.value): Promise<void> {
   }
   try {
     const parser = new DomainParser()
-    const result = await presentSearch(screen, String(parser.quote(text)))
+    const searchFilter = String(parser.quote(text))
+    const result = await presentSearch(screen, {
+      ...dialogHeading(),
+      domain: currentAdapter()?.getDomain(props.record) ?? [],
+      context: currentAdapter()?.getSearchContext(props.record) ?? {},
+      order: currentAdapter()?.getSearchOrder(props.record) ?? null,
+      selectionMultiple: false,
+      allowNew: createAccess.value,
+      searchFilter,
+      openForm: async () => openCreateForm({}, false),
+    }, closePopup)
     const first = result?.[0]
     if (first) {
       await applyFieldValue(valueFromId(first[0], first[1]), true)
@@ -263,15 +245,13 @@ async function openExistingRecord(): Promise<void> {
     return
   }
   try {
-    await screen.switchView({ type: 'form', display: false })
-    await screen.load([id], false)
-    const record = screen.group.get(id)
-    if (record) await screen.selectRecord(record)
+    await loadFormRecord(screen, id)
     const saved = await presentForm(screen, {
+      ...dialogHeading(),
       saveCurrent: true,
       access: (props.record.group as RelationGroup).modelAccess,
-    })
-    const choice = await choiceFromScreen(screen)
+    }, closePopup)
+    const choice = await recordChoice(screen.currentRecord)
     if (saved && choice) {
       await applyFieldValue(valueFromId(choice[0], choice[1]), true)
     }
@@ -290,12 +270,13 @@ async function openCreateForm(
   if (useDraftName) initial.rec_name = draft.value
   try {
     const saved = await presentForm(screen, {
+      ...dialogHeading(),
       new: true,
       saveCurrent: true,
       defaults: initial,
       access: (props.record.group as RelationGroup).modelAccess,
-    })
-    return saved ? await choiceFromScreen(screen) : null
+    }, closePopup)
+    return saved ? await recordChoice(screen.currentRecord) : null
   } catch {
     return null
   }
@@ -388,44 +369,9 @@ async function keyPress(event: KeyboardEvent): Promise<void> {
   }
 }
 
-function scheduleCompletion(): void {
-  if (!completionActive.value) return
-  const text = draft.value
-  window.setTimeout(() => void refreshCompletion(text), 300)
-}
-
-let completionEpoch = 0
-async function refreshCompletion(text: string): Promise<void> {
-  if (!completionActive.value || text !== draft.value) return
-  const epoch = ++completionEpoch
-  const field = currentAdapter()
-  const model = fieldModel.value
-  if (!field || !model || !text) {
-    completionEntries.value = []
-    completionOpen.value = false
-    return
-  }
-  const value = rawValue()
-  if (hasTarget(value) && idFromValue(value) >= 0) {
-    completionEntries.value = []
-    completionOpen.value = false
-    return
-  }
-  const entries = await updateCompletion(text, props.record, field, model, createAccess.value)
-  if (epoch !== completionEpoch || text !== draft.value) return
-  completionEntries.value = entries
-  activeCompletionIndex.value = entries.length ? 0 : -1
-  completionOpen.value = Boolean(text && (entries.length || readAccess.value || createAccess.value))
-}
-
 function onInput(event: Event): void {
   draft.value = (event.target as HTMLInputElement).value
   scheduleCompletion()
-}
-
-function closeCompletion(): void {
-  completionOpen.value = false
-  activeCompletionIndex.value = -1
 }
 
 async function focusCompletion(index: number): Promise<void> {
@@ -532,9 +478,8 @@ function formClosed(): void {
 }
 
 onBeforeUnmount(() => {
-  completionEpoch += 1
-  searchDialog.value?.destroy()
-  formDialog.value?.destroy()
+  cancelCompletion()
+  destroyDialogs()
 })
 
 defineExpose({ commit, modified })
