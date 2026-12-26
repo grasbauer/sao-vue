@@ -7,10 +7,11 @@ This repository releases the Vue/TypeScript Sao client as a static distribution.
 Build from the exact release commit in a clean checkout:
 
 ```sh
-npm ci
-npm run lint
-npm run typecheck
-SAO_DEPLOY_BASE=/sao/ npm run test:deployment
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run typecheck
+SAO_DEPLOY_BASE=/sao/ pnpm run test:deployment
 ```
 
 The deployment gate writes `.artifacts/deployment/sao-vue-dist.tar.gz` plus three evidence reports:
@@ -87,12 +88,13 @@ The detailed evidence is `.artifacts/fixture/production-smoke-report.json`; the 
 A release candidate must run every gate from the same source tree and then the release-mode matrix:
 
 ```sh
-npm ci
-npm run lint
-npm run typecheck
-npm run test:unit:report
-npm run test:browser
-npm run test:deployment
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run typecheck
+pnpm run test:unit:report
+pnpm run test:browser
+pnpm run test:deployment
 bash test-rig/oracle/run.sh
 bash test-rig/fixture/run.sh setup
 bash test-rig/fixture/run.sh smoke
@@ -101,10 +103,10 @@ bash test-rig/fixture/run.sh csv
 bash test-rig/fixture/run.sh email
 bash test-rig/fixture/run.sh production-smoke
 bash test-rig/fixture/run.sh sales
-npm run test:matrix:release
+pnpm run test:matrix:release
 ```
 
-`npm run test:matrix:release` passes `--release true` to the matrix checker. Release mode requires every catalogued scenario ID to have passing current-tree evidence, all three browser projects, all 74 upstream oracle cases and their unit ports, every fixture suite, all deployment checks, zero failed/skipped/todo/flaky/retry-only results, this release document, and no remaining incomplete-feature placeholder in `src`.
+`pnpm run test:matrix:release` passes `--release true` to the matrix checker. Release mode requires every catalogued scenario ID to have passing current-tree evidence, all three browser projects, all 74 upstream oracle cases and their unit ports, every fixture suite, all deployment checks, zero failed/skipped/todo/flaky/retry-only results, this release document, and no remaining incomplete-feature placeholder in `src`.
 
 Archive these files with the release revision:
 

@@ -19,32 +19,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
+@import '@sao-vue/design/tokens';
+
 :root {
-  --sao-primary: #18181b;
-  --sao-primary-strong: #09090b;
-  --sao-primary-soft: #f4f4f5;
-  --sao-success: #14966f;
-  --sao-info: #52525b;
-  --sao-warning: #d97706;
-  --sao-danger: #df4655;
-  --sao-text: #09090b;
-  --sao-muted: #71717a;
-  --sao-surface: #fff;
-  --sao-surface-subtle: #fafafa;
-  --sao-background: #f4f4f5;
-  --sao-menu-surface: #f4f4f5;
-  --sao-menu-hover: #f4f4f5;
-  --sao-border: #e4e4e7;
-  --sao-desktop-header-block-size: 3rem;
-  --sao-border-strong: #d4d4d8;
-  --sao-focus: #18181b;
-  --sao-selection: #f4f4f5;
-  --sao-selection-border: #18181b;
-  --sao-radius: 0.5rem;
-  --sao-radius-lg: 0.75rem;
-  --sao-shadow: 0 1px 2px rgb(9 9 11 / 4%), 0 10px 28px rgb(9 9 11 / 5%);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  line-height: 1.5;
+  font-family: var(--sao-font-family);
+  line-height: var(--sao-line-height);
   color: var(--sao-text);
   background: var(--sao-background);
   font-synthesis-weight: none;

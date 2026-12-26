@@ -14,15 +14,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:unit:report
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run test:unit:report
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: bash test-rig/deployment/run.sh
-      - run: npm run test:browser
+      - run: pnpm run test:browser
       - name: Stage verify evidence
         run: |
           mkdir -p .artifacts/evidence-verify
@@ -81,7 +81,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -91,11 +90,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: bash test-rig/fixture/run.sh smoke
-      - run: npm ci
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
       - run: bash test-rig/fixture/run.sh handshake
       - run: bash test-rig/fixture/run.sh csv
       - run: bash test-rig/fixture/run.sh email
-      - run: npx playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium
       - run: bash test-rig/fixture/run.sh production-smoke
       - run: bash test-rig/fixture/run.sh sales
       - name: Stage fixture evidence

@@ -21,20 +21,20 @@ node test-rig/oracle/check-report.mjs .artifacts/oracle/report.json
 ```
 
 The first eight Vue ports are mapped in [core-value-ports.tsv](oracle/core-value-ports.tsv).
-`npm test` checks the mapping against the pinned manifest, runs the ports in UTC, and
+`pnpm test` checks the mapping against the pinned manifest, runs the ports in UTC, and
 also runs separate non-UTC/DST, fixed-clock and decimal-precision fixtures.
 The legacy JSON round-trip is mapped in [rpc-ports.tsv](oracle/rpc-ports.tsv)
-and checked by `npm test` alongside the new protocol fixtures.
+and checked by `pnpm test` alongside the new protocol fixtures.
 The 22 legacy domain inversion cases are mapped in
 [domain-inversion-ports.tsv](oracle/domain-inversion-ports.tsv) and checked by
-`npm test` alongside reference-domain fixtures for model routing, hierarchy
+`pnpm test` alongside reference-domain fixtures for model routing, hierarchy
 targets, and evaluation.
 The 15 legacy search parser cases, including localized values and references,
 are mapped in [domain-parser-ports.tsv](oracle/domain-parser-ports.tsv) and
-checked by `npm test`.
+checked by `pnpm test`.
 The legacy HTML sanitizer fixture is mapped in
-[html-sanitizer-ports.tsv](oracle/html-sanitizer-ports.tsv), checked by `npm test`,
-and also runs unchanged in Chromium through `npm run test:browser`.
+[html-sanitizer-ports.tsv](oracle/html-sanitizer-ports.tsv), checked by `pnpm test`,
+and also runs unchanged in Chromium through `pnpm run test:browser`.
 
 
 ## Deployment and parity matrix
@@ -45,7 +45,7 @@ The deployment rig builds the production client twice for the `/sao/` subpath, v
 bash test-rig/deployment/run.sh
 ```
 
-`npm run test:unit:report` writes the annotated Vitest report to `.artifacts/unit/vitest-results.json`. `npm run test:browser` runs every Playwright scenario in Chromium, Firefox and WebKit and writes the annotated report to `.artifacts/parity/playwright-results.json`. `SAO_BROWSER_PROJECTS=chromium` (or a comma-separated subset) selects a local subset; CI always uses the full matrix.
+`pnpm run test:unit:report` writes the annotated Vitest report to `.artifacts/unit/vitest-results.json`. `pnpm run test:browser` runs every Playwright scenario in Chromium, Firefox and WebKit and writes the annotated report to `.artifacts/parity/playwright-results.json`. `SAO_BROWSER_PROJECTS=chromium` (or a comma-separated subset) selects a local subset; CI always uses the full matrix.
 
 [parity/scenarios.tsv](parity/scenarios.tsv) is the release parity catalog. Its stable IDs are derived from the executable evidence keys: every Vitest test, every browser scenario, all 74 upstream oracle cases and their mapped ports, the five trytond fixture suites, and the three deployment checks. Regenerate it intentionally after adding or renaming evidence with:
 
@@ -59,14 +59,14 @@ node test-rig/parity/generate-scenarios.mjs \
 After the unit, browser, oracle, fixture and deployment evidence exists, verify the release gate locally with:
 
 ```sh
-npm run test:matrix:release
+pnpm run test:matrix:release
 ```
 
-The checker rejects missing catalog entries, uncatalogued tests, skipped/todo/flaky or retry-only results, missing browser projects, absent oracle ports, fixture probes not executed exactly once, failed deployment evidence, and evidence whose source-tree stamp does not match the current checkout. Release mode (`--release true`, used by CI and `npm run test:matrix:release`) additionally requires the release/rollback documentation and rejects incomplete-feature placeholder text in `src`. It writes both `.artifacts/parity/matrix-report.json` and `.artifacts/parity/matrix-report.tsv`; CI archives those with the upstream and candidate reports, browser smoke screenshot, deployment package, production-smoke report and seed manifest in `parity-matrix-evidence`.
+The checker rejects missing catalog entries, uncatalogued tests, skipped/todo/flaky or retry-only results, missing browser projects, absent oracle ports, fixture probes not executed exactly once, failed deployment evidence, and evidence whose source-tree stamp does not match the current checkout. Release mode (`--release true`, used by CI and `pnpm run test:matrix:release`) additionally requires the release/rollback documentation and rejects incomplete-feature placeholder text in `src`. It writes both `.artifacts/parity/matrix-report.json` and `.artifacts/parity/matrix-report.tsv`; CI archives those with the upstream and candidate reports, browser smoke screenshot, deployment package, production-smoke report and seed manifest in `parity-matrix-evidence`.
 
 ## Tryton demo database
 
-Requires Bash, tar, sha256sum and Python 3.12 with venv/pip. The direct Heptapod download also requires curl. The browser-backed production smoke additionally requires the npm dependencies and Playwright Chromium (`npx playwright install --with-deps chromium`, as in CI). The fixture installs the pinned trytond source and locked Python dependencies into a local virtualenv. The starter SQLite snapshot initializes the core `ir` and `res` modules and seeds two related groups, a non-admin demo user and the fixture records used by the transport, CSV, email and production-smoke probes. Only the sales check activates and seeds optional business modules.
+Requires Bash, tar, sha256sum and Python 3.12 with venv/pip. The direct Heptapod download also requires curl. The browser-backed production smoke additionally requires the workspace dependencies and Playwright Chromium (`pnpm exec playwright install --with-deps chromium`, as in CI). The fixture installs the pinned trytond source and locked Python dependencies into a local virtualenv. The starter SQLite snapshot initializes the core `ir` and `res` modules and seeds two related groups, a non-admin demo user and the fixture records used by the transport, CSV, email and production-smoke probes. Only the sales check activates and seeds optional business modules.
 
 ```sh
 bash test-rig/fixture/run.sh setup
@@ -84,7 +84,7 @@ bash test-rig/fixture/run.sh smoke
 
 The CI smoke seeds and restores the database, starts loopback trytond, logs in via the session endpoint, and changes a seeded record via JSON-RPC. It then restarts with a clean restore and checks through authenticated RPC that the mutation is gone.
 
-After fixture setup and `npm ci` (Node.js 24), run the TypeScript transport
+After fixture setup and `pnpm install --frozen-lockfile` (Node.js 24), run the TypeScript transport
 handshake with:
 
 ```sh

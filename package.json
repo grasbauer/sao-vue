@@ -20,7 +20,7 @@
     "build": "vite build",
     "test:deployment": "bash test-rig/deployment/run.sh",
     "test:matrix": "node test-rig/parity/check-matrix.mjs --unit .artifacts/unit/vitest-results.json --browser .artifacts/parity/playwright-results.json --oracle .artifacts/oracle/report.json --fixture .artifacts/fixture/report.json --seed-manifest .artifacts/fixture/seed-manifest.json --deployment-dir .artifacts/deployment --catalog test-rig/parity/scenarios.tsv --output .artifacts/parity/matrix-report.json",
-    "test:matrix:release": "npm run test:matrix -- --release true",
+    "test:matrix:release": "pnpm run test:matrix --release true",
     "test:unit:report": "node test-rig/parity/run-stamped.mjs --report .artifacts/unit/vitest-results.json -- vitest run --reporter=default --reporter=json --outputFile=.artifacts/unit/vitest-results.json"
   },
   "dependencies": {
@@ -28,6 +28,7 @@
     "@fullcalendar/daygrid": "^6.1.15",
     "@fullcalendar/interaction": "^6.1.15",
     "@fullcalendar/timegrid": "^6.1.15",
+    "@sao-vue/design": "workspace:*",
     "billboard.js": "^3.18.0",
     "moment": "2.31.0",
     "papaparse": "^5.7.2",
@@ -51,5 +52,6 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.2"
-  }
+  },
+  "packageManager": "pnpm@12.21.0"
 }

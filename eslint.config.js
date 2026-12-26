@@ -4,7 +4,7 @@ import vue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/', '.artifacts/']),
+  globalIgnores(['dist/', '**/dist/', 'coverage/', '.artifacts/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   vue.configs['flat/recommended'],

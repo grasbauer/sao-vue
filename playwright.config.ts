@@ -23,7 +23,7 @@ export default defineConfig({
   use: { baseURL: server },
   projects,
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'pnpm run dev --host 127.0.0.1 --port 4173 --strictPort',
     url: server,
   },
 })

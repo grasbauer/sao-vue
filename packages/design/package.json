@@ -1,0 +1,14 @@
+{
+  "name": "@sao-vue/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens": "./src/tokens/index.css",
+    "./tokens/*": "./src/tokens/*"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": true
+}
