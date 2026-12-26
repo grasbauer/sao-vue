@@ -505,12 +505,14 @@ describe('AuthenticatedShell sidebar', () => {
     await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('true')
     const rail = wrapper.get('.sao-menu')
-    expect(rail.findAll('.sao-menu-tree').map(tree => tree.text())).toEqual(['', ''])
+    expect(rail.findAll('.sao-menu-tree__label').map(label => label.text())).toEqual(['', '', ''])
     expect(rail.find('.sao-menu-tree__heading').exists()).toBe(false)
     expect(rail.find('.sao-menu-tree__favorite').exists()).toBe(false)
     expect(rail.find('.sao-menu-tree__expander').exists()).toBe(false)
-    expect(rail.findAll('button.sao-menu-tree__label').map(button => button.attributes('aria-label')))
-      .toEqual(['Orders', 'Sales', 'Reports'])
+    expect(rail.findAll('.sao-menu-tree__label').map(button => button.attributes('aria-label')))
+      .toEqual(['Pinned', 'Sales', 'Reports'])
+    expect(rail.get('.sao-menu-tree__pinned summary').attributes('title')).toBe('Pinned')
+    expect(rail.findAll('.sao-menu-tree__flyout button').map(button => button.text())).toEqual(['Orders'])
     for (const button of rail.findAll('button.sao-menu-tree__label')) {
       expect(button.attributes('title')).toBe(button.attributes('aria-label'))
       expect(button.find('img.sao-icon').exists()).toBe(true)
@@ -520,7 +522,8 @@ describe('AuthenticatedShell sidebar', () => {
     await vi.waitFor(() => expect(rail.get('.sao-menu-tree__item[aria-current="page"]').text()).toBe('Reports'))
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
     await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
-    await rail.get('.sao-menu-tree__pinned [aria-label="Orders"]').trigger('click')
+    await rail.get('.sao-menu-tree__pinned summary').trigger('click')
+    await rail.get('.sao-menu-tree__flyout button').trigger('click')
     await vi.waitFor(() => expect(rail.get('.sao-menu-tree__pinned button').attributes('aria-current'))
       .toBe('page'))
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
@@ -557,7 +560,7 @@ describe('AuthenticatedShell sidebar', () => {
   it.each([
     ['folder', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Sales"]', 'Sales'],
     ['leaf', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Reports"]', 'Reports'],
-    ['pinned favorite', '.sao-menu-tree__pinned [aria-label="Orders"]', 'Orders'],
+    ['pinned favorite', '.sao-menu-tree__flyout button', 'Orders'],
   ])('opens the sidebar at a clicked rail %s', async (_kind, selector, name) => {
     mockMatchMedia()
     const { session } = shellSession([
@@ -575,9 +578,10 @@ describe('AuthenticatedShell sidebar', () => {
     await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
     await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
 
-    const button = wrapper.get(selector).element
+    const clicked = wrapper.get(selector).element
     await wrapper.get(selector).trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
+    const button = clicked.isConnected ? clicked : wrapper.get('.sao-menu-tree__pinned button').element
     await vi.waitFor(() => expect(scrolled).toContain(button))
     expect(document.activeElement).toBe(button)
     expect(button.textContent).toBe(name)
@@ -615,6 +619,46 @@ describe('AuthenticatedShell sidebar', () => {
     await wrapper.get(selector).trigger('click')
     expect(openBranches()).toEqual(open)
     wrapper.unmount()
+  })
+
+  it('opens a flyout of pinned names from the rail pin and dismisses it', async () => {
+    mockMatchMedia()
+    const { session, calls } = shellSession([{ id: 1, name: 'Sales', icon: null, favorite: false, childs: [] }])
+    const call = session.call
+    vi.spyOn(session, 'call').mockImplementation(async request => (
+      request.method === 'model.ir.ui.menu.favorite.get'
+        ? [[4, 'Customer Invoices', null], [6, 'Supplier Shipments', null]]
+        : call(request)
+    ))
+    const wrapper = mountShell(session)
+    document.body.append(wrapper.element)
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
+    await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click')
+
+    expect(wrapper.findAll('.sao-menu-tree__pinned summary')).toHaveLength(1)
+    const details = wrapper.get('.sao-menu-tree__pinned details').element as HTMLDetailsElement
+    const pin = wrapper.get('.sao-menu-tree__pinned summary')
+    expect(details.open).toBe(false)
+    await pin.trigger('click')
+    expect(details.open).toBe(true)
+    expect(wrapper.findAll('.sao-menu-tree__flyout button').map(button => button.text()))
+      .toEqual(['Customer Invoices', 'Supplier Shipments'])
+    expect(calls.some(entry => entry.method === 'model.ir.action.keyword.get_keyword')).toBe(false)
+    expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('true')
+
+    await wrapper.get('.sao-menu-tree__flyout button').trigger('keydown', { key: 'Escape' })
+    expect(details.open).toBe(false)
+    expect(document.activeElement).toBe(pin.element)
+
+    await pin.trigger('click')
+    await wrapper.get('[aria-label="Sales"]').trigger('pointerdown')
+    expect(details.open).toBe(false)
+
+    await pin.trigger('click')
+    wrapper.get<HTMLElement>('[aria-label="Sales"]').element.focus()
+    expect(details.open).toBe(false)
+    wrapper.unmount()
+    document.body.innerHTML = ''
   })
 
   it('closes the compact drawer so the action picker is usable', async () => {
