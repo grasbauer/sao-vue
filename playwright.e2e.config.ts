@@ -7,5 +7,11 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   outputDir: 'test-results/e2e',
-  use: { actionTimeout: 15_000, trace: 'retain-on-failure' },
+  workers: 1,
+  use: {
+    actionTimeout: 15_000,
+    baseURL: process.env.SAO_E2E_URL,
+    trace: 'retain-on-failure',
+    viewport: { width: 1440, height: 900 },
+  },
 })
