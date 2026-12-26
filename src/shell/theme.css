@@ -35,6 +35,7 @@ THE SOFTWARE.
   --sao-menu-surface: #f4f4f5;
   --sao-menu-hover: #f4f4f5;
   --sao-border: #e4e4e7;
+  --sao-desktop-header-block-size: 3rem;
   --sao-border-strong: #d4d4d8;
   --sao-focus: #18181b;
   --sao-selection: #f4f4f5;
@@ -138,17 +139,19 @@ body {
 .sao-menu__search-host {
   flex: 1;
   min-inline-size: 0;
+  container-type: inline-size;
   --sao-search-results-width: 24rem;
 }
 
 .sao-menu {
+  --sao-menu-padding-inline: 0.625rem;
   display: flex;
   flex-direction: column;
-  inline-size: 16rem;
+  inline-size: 17.5rem;
   flex-shrink: 0;
   min-inline-size: 20ch;
   max-inline-size: 50vw;
-  padding: 0.75rem 0.625rem;
+  padding: 0.75rem var(--sao-menu-padding-inline);
   position: relative;
   z-index: 20;
   resize: horizontal;
@@ -162,10 +165,11 @@ body {
 }
 
 .sao-layout[data-menu-collapsed='true'] > .sao-menu {
+  --sao-menu-padding-inline: 0.375rem;
   inline-size: 3.25rem;
   min-inline-size: 3.25rem;
   max-inline-size: 3.25rem;
-  padding: 0.5rem 0.375rem;
+  padding-block-end: 0.5rem;
   resize: none;
 }
 
@@ -176,51 +180,37 @@ body {
 }
 
 .sao-layout[data-menu-collapsed='true'] .sao-menu__content {
-  margin-inline: -0.375rem;
+  margin-inline: calc(-1 * var(--sao-menu-padding-inline));
   overflow-x: hidden;
   scrollbar-width: thin;
 }
 
-.sao-menu__tools,
-.sao-menu__identity {
+.sao-menu__footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.25rem;
   position: relative;
-}
-
-.sao-menu__identity {
-  justify-content: space-between;
-}
-
-.sao-menu__identity .sao-user-menu {
-  min-inline-size: 0;
-}
-
-.sao-menu__footer {
   padding-block-start: 0.375rem;
   border-block-start: 1px solid var(--sao-border);
 }
 
-.sao-menu__tools {
-  margin-block-end: 0.25rem;
+.sao-menu__footer .sao-user-menu {
+  min-inline-size: 0;
 }
 
-.sao-layout[data-menu-collapsed='true'] :is(.sao-menu__header, .sao-menu__identity) {
+.sao-layout[data-menu-collapsed='true'] .sao-menu__header {
   justify-content: center;
 }
 
-.sao-layout[data-menu-collapsed='true'] .sao-menu__identity {
+.sao-layout[data-menu-collapsed='true'] .sao-menu__footer {
   flex-direction: column;
 }
 
-.sao-menu__rail-toggle.sao-button {
-  flex: none;
-  inline-size: 2.25rem;
-  padding: 0;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--sao-muted);
+.sao-menu__rail-search {
+  flex-shrink: 0;
+  align-self: center;
+  margin-block-end: 0.5rem;
 }
 
 .sao-workspace {
@@ -375,8 +365,14 @@ body {
   padding-inline-end: 4.5rem;
 }
 
+.sao-menu__search-host .sao-input-icon .sao-icon {
+  inset-inline-start: 0.625rem;
+}
+
 .sao-menu__search-host .sao-input {
-  padding-inline: 1.9rem 3.75rem;
+  min-block-size: 2rem;
+  padding-block: 0.3125rem;
+  padding-inline: 2.125rem 3.75rem;
   font-size: 0.8125rem;
 }
 
@@ -394,6 +390,16 @@ body {
   font-weight: 600;
   line-height: 1.4;
   pointer-events: none;
+}
+
+@container (max-width: 12.5rem) {
+  .sao-menu__search-host .sao-navbar__search-hint {
+    display: none;
+  }
+
+  .sao-menu__search-host .sao-input {
+    padding-inline-end: 0.5rem;
+  }
 }
 
 .sao-dialog {
@@ -455,6 +461,29 @@ body {
   color: #183739;
   font-size: 0.75rem;
   text-transform: uppercase;
+}
+
+@media (width > 991px) {
+  .sao-menu {
+    padding-block-start: 0;
+  }
+
+  .sao-menu__header {
+    flex: 0 0 var(--sao-desktop-header-block-size);
+    gap: 0.625rem;
+    margin-inline: calc(-1 * var(--sao-menu-padding-inline));
+    padding: 0.375rem 0.875rem;
+    border-block-end: 1px solid var(--sao-border);
+  }
+
+  .sao-layout[data-menu-collapsed='true'] .sao-menu__header {
+    padding-inline: var(--sao-menu-padding-inline);
+  }
+
+  .sao-menu__header .sao-navbar__button {
+    inline-size: 2rem;
+    min-block-size: 2rem;
+  }
 }
 
 @media (max-width: 991px) {
@@ -696,20 +725,6 @@ body {
   border-radius: 999px;
   background: var(--sao-border-strong);
   background-clip: padding-box;
-}
-
-.sao-menu__tools .sao-favorites__toggle {
-  inline-size: 2.25rem;
-  min-block-size: 2.25rem;
-  padding: 0;
-  border-color: transparent;
-  border-radius: 0.5rem;
-  background: transparent;
-  box-shadow: none;
-}
-
-.sao-menu__tools .sao-favorites__toggle:hover {
-  background: var(--sao-primary-soft);
 }
 
 .sao-shell input[type='checkbox'],

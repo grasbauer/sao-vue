@@ -20,6 +20,12 @@
   background: var(--sao-surface-subtle, #fafafa);
 }
 
+@media (width > 991px) {
+  .sao-workspace-tabs__bar {
+    min-block-size: var(--sao-desktop-header-block-size);
+  }
+}
+
 .sao-workspace-tabs__list {
   display: flex;
   flex: 1;

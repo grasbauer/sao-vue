@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* global KeyboardEvent */
-import { computed, nextTick, onMounted, ref, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef } from 'vue'
 import { humanize } from '../core/values/humanize'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
@@ -11,7 +11,9 @@ import type { Bookmark, SearchBookmarks } from './bookmarks'
 import type { SearchController, SearchInput, SearchPage } from './controller'
 
 const props = withDefaults(defineProps<{
-  controller: Pick<SearchController, 'page' | 'parser' | 'group' | 'search' | 'tabs' | 'canShowInactive'>
+  controller: Pick<SearchController, 'page' | 'parser' | 'group' | 'search' | 'tabs' | 'canShowInactive'> & {
+    subscribe?(listener: () => void): () => void
+  }
   bookmarks?: SearchBookmarks
   locale?: Locale
   localeDateFormat?: string
@@ -183,6 +185,18 @@ function activate(bookmark: Bookmark) {
   void submit()
 }
 
+// The screen also searches on its own, e.g. on reload or when leaving a restored record.
+const unsubscribe = props.controller.subscribe?.(() => {
+  const next = props.controller.page
+  if (next === page.value) return
+  page.value = next
+  if (next.text !== lastValidText.value) {
+    text.value = next.text
+    lastValidText.value = next.text
+  }
+})
+onBeforeUnmount(() => unsubscribe?.())
+
 onMounted(() => {
   if (props.autoSearch) void run()
   const bookmarks = props.bookmarks
@@ -197,138 +211,166 @@ onMounted(() => {
     :dir="locale.direction"
     :aria-busy="pending"
   >
-    <form
-      class="toolbar"
-      role="search"
-      @submit.prevent="submit()"
-    >
-      <button
-        class="sao-button"
-        type="button"
-        :disabled="pending"
-        @click="filters?.open(lastFilters?.trim() !== text.trim())"
+    <div class="search-panel__row">
+      <div
+        v-if="controller.tabs.length"
+        class="toolbar search-panel__tabs"
+        role="group"
+        :aria-label="locale.gettext('Filters')"
       >
-        {{ locale.gettext('Filters') }}
-      </button>
-      <input
-        ref="entry"
-        v-model="text"
-        class="entry sao-input"
-        type="search"
-        dir="auto"
-        autocomplete="off"
-        :placeholder="locale.gettext('Search')"
-        :aria-label="locale.gettext('Search')"
-        :readonly="pending"
-        :list="completionId"
-        @keydown.enter="submitKeydown"
-      >
-      <datalist :id="completionId">
-        <option
-          v-for="completion in completions"
-          :key="completion"
-          :value="completion"
-        />
-      </datalist>
-      <button
-        v-if="text"
-        class="sao-button sao-button--icon"
-        type="button"
-        :disabled="pending"
-        :title="locale.gettext('Clear Search')"
-        :aria-label="locale.gettext('Clear Search')"
-        @click="clear"
-      >
-        <SaoIcon name="tryton-clear" />
-      </button>
-      <button
-        class="sao-button sao-button--icon"
-        type="submit"
-        :disabled="pending"
-        :title="locale.gettext('Search')"
-        :aria-label="locale.gettext('Search')"
-      >
-        <SaoIcon name="tryton-search" />
-      </button>
-      <button
-        v-if="controller.canShowInactive"
-        class="sao-button sao-button--icon"
-        type="button"
-        :disabled="pending"
-        :aria-pressed="page.inactive"
-        :title="activeLabel"
-        :aria-label="activeLabel"
-        @click="submit({ inactive: !page.inactive })"
-      >
-        <SaoIcon :name="page.inactive ? 'tryton-unarchive' : 'tryton-archive'" />
-      </button>
-      <details
-        v-if="bookmarks"
-        ref="saved-views"
-        class="saved-views"
-        data-sao-dropdown="true"
-        @keydown.esc="closeSavedViews(true)"
-      >
-        <summary class="sao-button">
-          {{ locale.gettext('Saved views') }}
-        </summary>
-        <div class="saved-views__items">
-          <span class="saved-views__heading">{{ locale.gettext('My views') }}</span>
-          <button
-            v-for="bookmark in entries"
-            :key="bookmark[0]"
-            class="sao-button"
-            type="button"
-            :aria-current="bookmark[0] === match?.[0] ? 'true' : undefined"
-            :disabled="pending || saving"
-            @click="activate(bookmark)"
+        <button
+          v-for="(tab, index) in controller.tabs"
+          :key="index"
+          class="sao-button"
+          type="button"
+          :disabled="pending"
+          :aria-pressed="index === page.tab"
+          @click="submit({ tab: index })"
+        >
+          {{ tab.label }}
+          <span
+            v-if="page.tabCounts[index] != null"
+            :title="humanize(page.tabCounts[index]!, '', locale.language) + (page.tabCounts[index]! >= 1000 ? '+' : '')"
           >
-            {{ bookmark[1] }}
+            {{ page.tabCounts[index]! > 99 ? '99+' : page.tabCounts[index] }}
+          </span>
+        </button>
+      </div>
+      <form
+        class="toolbar"
+        role="search"
+        @submit.prevent="submit()"
+      >
+        <button
+          class="sao-button"
+          type="button"
+          :disabled="pending"
+          @click="filters?.open(lastFilters?.trim() !== text.trim())"
+        >
+          {{ locale.gettext('Filters') }}
+        </button>
+        <input
+          ref="entry"
+          v-model="text"
+          class="entry sao-input"
+          type="search"
+          dir="auto"
+          autocomplete="off"
+          :placeholder="locale.gettext('Search')"
+          :aria-label="locale.gettext('Search')"
+          :readonly="pending"
+          :list="completionId"
+          @keydown.enter="submitKeydown"
+        >
+        <datalist :id="completionId">
+          <option
+            v-for="completion in completions"
+            :key="completion"
+            :value="completion"
+          />
+        </datalist>
+        <button
+          v-if="text"
+          class="sao-button sao-button--icon"
+          type="button"
+          :disabled="pending"
+          :title="locale.gettext('Clear Search')"
+          :aria-label="locale.gettext('Clear Search')"
+          @click="clear"
+        >
+          <SaoIcon name="tryton-clear" />
+        </button>
+        <button
+          class="sao-button sao-button--icon"
+          type="submit"
+          :disabled="pending"
+          :title="locale.gettext('Search')"
+          :aria-label="locale.gettext('Search')"
+        >
+          <SaoIcon name="tryton-search" />
+        </button>
+        <button
+          v-if="controller.canShowInactive"
+          class="sao-button sao-button--icon"
+          type="button"
+          :disabled="pending"
+          :aria-pressed="page.inactive"
+          :title="activeLabel"
+          :aria-label="activeLabel"
+          @click="submit({ inactive: !page.inactive })"
+        >
+          <SaoIcon :name="page.inactive ? 'tryton-unarchive' : 'tryton-archive'" />
+        </button>
+        <details
+          v-if="bookmarks"
+          ref="saved-views"
+          class="saved-views"
+          data-sao-dropdown="true"
+          @keydown.esc="closeSavedViews(true)"
+        >
+          <summary class="sao-button">
+            {{ locale.gettext('Saved views') }}
+          </summary>
+          <div class="saved-views__items">
+            <span class="saved-views__heading">{{ locale.gettext('My views') }}</span>
+            <button
+              v-for="bookmark in entries"
+              :key="bookmark[0]"
+              class="sao-button"
+              type="button"
+              :aria-current="bookmark[0] === match?.[0] ? 'true' : undefined"
+              :disabled="pending || saving"
+              @click="activate(bookmark)"
+            >
+              {{ bookmark[1] }}
+            </button>
+            <button
+              class="sao-button saved-views__save"
+              type="button"
+              :disabled="pending || saving || !text.trim() || !!match"
+              @click="openBookmarkDialog"
+            >
+              {{ locale.gettext('Save current filter as view…') }}
+            </button>
+            <button
+              v-if="match?.[3]"
+              class="sao-button"
+              type="button"
+              :disabled="pending || saving"
+              @click="removeBookmark"
+            >
+              {{ locale.gettext('Remove current view') }}
+            </button>
+          </div>
+        </details>
+        <span class="search-panel__pager">
+          <span
+            class="result-range"
+            role="status"
+          >{{ range }}</span>
+          <button
+            class="sao-button sao-button--icon"
+            type="button"
+            :disabled="pending || !page.hasPrevious"
+            :title="locale.gettext('Previous')"
+            :aria-label="locale.gettext('Previous')"
+            @click="submit({ page: 'previous' })"
+          >
+            <SaoIcon name="tryton-back" />
           </button>
           <button
-            class="sao-button saved-views__save"
+            class="sao-button sao-button--icon"
             type="button"
-            :disabled="pending || saving || !text.trim() || !!match"
-            @click="openBookmarkDialog"
+            :disabled="pending || !page.hasNext"
+            :title="locale.gettext('Next')"
+            :aria-label="locale.gettext('Next')"
+            @click="submit({ page: 'next' })"
           >
-            {{ locale.gettext('Save current filter as view…') }}
+            <SaoIcon name="tryton-forward" />
           </button>
-          <button
-            v-if="match?.[3]"
-            class="sao-button"
-            type="button"
-            :disabled="pending || saving"
-            @click="removeBookmark"
-          >
-            {{ locale.gettext('Remove current view') }}
-          </button>
-        </div>
-      </details>
-      <span
-        class="result-range"
-        role="status"
-      >{{ range }}</span>
-      <button
-        class="sao-button sao-button--icon"
-        type="button"
-        :disabled="pending || !page.hasPrevious"
-        :title="locale.gettext('Previous')"
-        :aria-label="locale.gettext('Previous')"
-        @click="submit({ page: 'previous' })"
-      >
-        <SaoIcon name="tryton-back" />
-      </button>
-      <button
-        class="sao-button sao-button--icon"
-        type="button"
-        :disabled="pending || !page.hasNext"
-        :title="locale.gettext('Next')"
-        :aria-label="locale.gettext('Next')"
-        @click="submit({ page: 'next' })"
-      >
-        <SaoIcon name="tryton-forward" />
-      </button>
-    </form>
+        </span>
+      </form>
+    </div>
     <div
       v-if="chips.length"
       class="chips"
@@ -346,30 +388,6 @@ onMounted(() => {
       >
         <span dir="auto">{{ chip.label }}</span>
         <span aria-hidden="true">×</span>
-      </button>
-    </div>
-    <div
-      v-if="controller.tabs.length"
-      class="toolbar search-panel__tabs"
-      role="group"
-      :aria-label="locale.gettext('Filters')"
-    >
-      <button
-        v-for="(tab, index) in controller.tabs"
-        :key="index"
-        class="sao-button"
-        type="button"
-        :disabled="pending"
-        :aria-pressed="index === page.tab"
-        @click="submit({ tab: index })"
-      >
-        {{ tab.label }}
-        <span
-          v-if="page.tabCounts[index] != null"
-          :title="humanize(page.tabCounts[index]!, '', locale.language) + (page.tabCounts[index]! >= 1000 ? '+' : '')"
-        >
-          {{ page.tabCounts[index]! > 99 ? '99+' : page.tabCounts[index] }}
-        </span>
       </button>
     </div>
     <div
@@ -449,7 +467,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.search-panel, .toolbar {
+.search-panel, .search-panel__row, .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
@@ -457,6 +475,7 @@ onMounted(() => {
 
 .search-panel {
   flex-direction: column;
+  flex-wrap: nowrap;
   padding: 0.75rem;
   border: 1px solid var(--sao-border);
   border-radius: 0.9rem;
@@ -464,13 +483,29 @@ onMounted(() => {
   box-shadow: 0 1px 2px rgb(24 28 55 / 3%);
 }
 
-.toolbar {
+.search-panel__row, .toolbar {
   align-items: center;
+}
+
+.search-panel__row {
+  column-gap: 1rem;
+}
+
+form.toolbar {
+  flex: 1 1 30rem;
+  justify-content: flex-end;
+  min-inline-size: 0;
 }
 
 .entry {
   flex: 1 1 14rem;
   min-inline-size: 0;
+}
+
+.search-panel__tabs + form .entry {
+  flex-basis: 8rem;
+  inline-size: 8rem;
+  max-inline-size: 24rem;
 }
 
 .saved-views {
@@ -514,6 +549,13 @@ onMounted(() => {
 
 .result-range {
   font-variant-numeric: tabular-nums;
+}
+
+.search-panel__pager {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-inline-start: auto;
 }
 
 .chips,
@@ -567,7 +609,16 @@ onMounted(() => {
 }
 
 @media (max-width: 767px) {
+  form.toolbar {
+    flex-basis: 100%;
+  }
+
+  .search-panel__tabs + form .entry {
+    max-inline-size: none;
+  }
+
   .search-panel__tabs {
+    flex-basis: 100%;
     contain: inline-size;
     flex-shrink: 0;
     flex-wrap: nowrap;

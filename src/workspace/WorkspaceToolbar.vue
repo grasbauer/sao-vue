@@ -301,6 +301,11 @@ const listReturn = computed(() => viewModes.value.some(mode => mode.type === 'fo
   ? viewModes.value.find(mode => mode.type === 'tree' && !mode.disabled)
   : undefined)
 
+const listView = computed(() => {
+  void state.value
+  return props.tab.currentViewType === 'tree'
+})
+
 const quickGroups = computed(() => {
   const gettext = (message: string) => props.locale.gettext(message)
   const available = [
@@ -320,7 +325,7 @@ const quickGroups = computed(() => {
     pick('primary', ['save', 'new_', 'reload']),
     pick('resources', ['attach', 'note', 'chat']),
     pick('actions', ['action', 'relate', 'print', 'email']),
-    pick('navigation', ['previous', 'next']),
+    pick('navigation', listView.value ? [] : ['previous', 'next']),
     pick('view', ['switch_']),
   ].filter(group => group.items.length)
 })

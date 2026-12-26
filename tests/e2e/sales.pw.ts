@@ -11,7 +11,7 @@ async function login(page: Page) {
   const prompt = page.getByRole('dialog').locator('input')
   await prompt.fill(password)
   await prompt.press('Enter')
-  await expect(page.locator('.sao-user-menu__summary')).toContainText('Sao Demo User')
+  await expect(page.locator('.sao-user-menu__summary')).toHaveAttribute('title', /Sao Demo User/)
 }
 
 async function openSales(page: Page) {

@@ -366,7 +366,7 @@ async function tryton(context: BrowserContext, options: {
 }
 
 async function expectAuthenticatedShell(page: Page) {
-  await expect(page.locator('.sao-user-menu__summary')).toContainText('Demo User')
+  await expect(page.locator('.sao-user-menu__summary')).toHaveAttribute('title', 'Demo User')
   await expect(page.getByRole('navigation', { name: /^(Menu|Menü)$/ })).toContainText('Administration')
 }
 
@@ -605,8 +605,8 @@ test('the service renewal rejects a callback for a different user', async ({ pag
 })
 
 
-test('menu, favorites and global search open shared workspace URLs', async ({ page, context }) => {
-  await tryton(context)
+test('menu, pinned items and global search open shared workspace URLs', async ({ page, context }) => {
+  const { requests } = await tryton(context)
   await page.goto('/#fixture')
   await startLogin(page)
   await answerChallenges(page)
@@ -619,11 +619,67 @@ test('menu, favorites and global search open shared workspace URLs', async ({ pa
   await expect(page.getByRole('tab', { name: /Parties/ })).toBeVisible()
   await expect(page).toHaveURL(/#fixture\/model\/party\.party/)
 
-  await page.locator('.sao-favorites__toggle').click()
-  const favorite = page.getByRole('menuitem', { name: 'Parties' })
-  await expect(favorite).toBeInViewport({ ratio: 1 })
-  expect((await favorite.boundingBox())!.y).toBeLessThan((await page.locator('.sao-favorites__toggle').boundingBox())!.y)
-  await page.locator('.sao-workspace').click()
+  const sidebarHeader = page.locator('.sao-menu__header')
+  const footer = page.locator('.sao-menu__footer')
+  const account = footer.locator('.sao-user-menu__summary')
+  const bell = footer.getByLabel('Notifications', { exact: true })
+  const accountBounds = (await account.boundingBox())!
+  const bellBounds = (await bell.boundingBox())!
+  expect(bellBounds.x).toBeGreaterThanOrEqual(accountBounds.x + accountBounds.width)
+  expect(accountBounds.y + accountBounds.height / 2).toBeCloseTo(bellBounds.y + bellBounds.height / 2)
+  await expect(footer.getByRole('button', { name: 'Favorites' })).toHaveCount(0)
+  await expect(footer.getByRole('button', { name: 'Show this help' })).toHaveCount(0)
+  const tabStrip = page.locator('.sao-workspace-tabs__bar')
+  const hamburger = sidebarHeader.getByRole('button', { name: 'Menu', exact: true })
+  const brand = sidebarHeader.getByRole('img', { name: 'Tryton' })
+  const search = sidebarHeader.getByRole('searchbox', { name: 'Global search' })
+  const headerBounds = (await sidebarHeader.boundingBox())!
+  const tabBounds = (await tabStrip.boundingBox())!
+  const hamburgerBounds = (await hamburger.boundingBox())!
+  const brandBounds = (await brand.boundingBox())!
+  const searchBounds = (await search.boundingBox())!
+  expect(headerBounds.y).toBe(tabBounds.y)
+  expect(headerBounds.height).toBe(tabBounds.height)
+  expect(searchBounds.y - headerBounds.y).toBeGreaterThanOrEqual(6)
+  expect((headerBounds.y + headerBounds.height) - (searchBounds.y + searchBounds.height)).toBeGreaterThanOrEqual(6)
+  expect(brandBounds.x - (hamburgerBounds.x + hamburgerBounds.width)).toBeGreaterThanOrEqual(8)
+  expect(searchBounds.x - (brandBounds.x + brandBounds.width)).toBeGreaterThanOrEqual(8)
+  expect((headerBounds.x + headerBounds.width) - (searchBounds.x + searchBounds.width)).toBeGreaterThanOrEqual(10)
+  await expect(sidebarHeader).toHaveCSS('border-bottom-width', '1px')
+  await hamburger.click()
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'false')
+  await expect(search).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Global search' })).toBeVisible()
+  await expect(account.locator('.sao-user-menu__avatar')).toBeVisible()
+  await expect(account.locator('.sao-user-menu__company')).toHaveCount(0)
+  expect((await bell.boundingBox())!.y).toBeGreaterThan((await account.boundingBox())!.y)
+  await bell.click()
+  await expect(footer.getByRole('menuitem', { name: 'All Notifications...' })).toBeVisible()
+  await expect(footer.getByRole('menuitem', { name: 'Logout' })).toHaveCount(0)
+  const railHeader = (await sidebarHeader.boundingBox())!
+  expect(railHeader.y).toBe(tabBounds.y)
+  expect(railHeader.height).toBe(tabBounds.height)
+  await hamburger.click()
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'true')
+  await expect(search).toBeVisible()
+
+  const navigation = page.getByRole('navigation')
+  const searchHint = sidebarHeader.locator('.sao-navbar__search-hint')
+  await navigation.evaluate(menu => menu.style.inlineSize = '0')
+  await expect(searchHint).toBeHidden()
+  await expect(search).toHaveCSS('padding-inline-end', '8px')
+  await navigation.evaluate(menu => menu.style.inlineSize = '22rem')
+  await expect(searchHint).toBeVisible()
+  await expect(search).toHaveCSS('padding-inline-end', '60px')
+  await navigation.evaluate(menu => menu.style.removeProperty('inline-size'))
+
+  const pinned = navigation.locator('.sao-menu-tree__pinned').getByRole('button', { name: 'Parties' })
+  await expect(pinned).toBeInViewport({ ratio: 1 })
+  const menuActions = () => requests.filter(({ body }) => body.method === 'model.ir.action.keyword.get_keyword')
+  const actionCount = menuActions().length
+  await pinned.click()
+  await expect.poll(() => menuActions().length).toBe(actionCount + 1)
+  await expect(page).toHaveURL(/#fixture\/model\/party\.party/)
 
   await page.getByRole('searchbox', { name: 'Global search' }).fill('Example')
   await expect(page.getByRole('option', { name: 'Example Party' })).toBeVisible()
@@ -761,16 +817,27 @@ test('the phone drawer keeps account actions and scrollable notifications on sho
   await expect(bar.getByRole('button', { name: 'Global search' })).toBeVisible()
   await drawerToggle.click()
   const footer = page.locator('.sao-menu__footer')
-  await expect(footer.getByRole('button', { name: 'Show this help' })).toBeInViewport({ ratio: 1 })
-  await footer.getByLabel('Notifications', { exact: true }).click()
+  const account = footer.locator('.sao-user-menu__summary')
+  const bell = footer.getByLabel('Notifications', { exact: true })
+  await expect(account).toBeInViewport({ ratio: 1 })
+  await expect(account.locator('.sao-user-menu__company')).toHaveText('Fixture')
+  await expect(bell).toBeInViewport({ ratio: 1 })
+  await expect(footer.getByRole('button', { name: 'Show this help' })).toHaveCount(0)
+  await bell.click()
   await expect(page.getByRole('menuitem', { name: 'Invoice 1', exact: false }).first()).toBeVisible()
   const allNotifications = page.getByRole('menuitem', { name: 'All Notifications...' })
   await expect(allNotifications).not.toBeInViewport()
   await allNotifications.scrollIntoViewIfNeeded()
   await expect(allNotifications).toBeInViewport({ ratio: 1 })
-  await footer.locator('.sao-user-menu__summary').click()
+  await account.click()
   const logoutItem = page.getByRole('menuitem', { name: 'Logout' })
   await expect(logoutItem).toBeInViewport({ ratio: 1 })
+  await footer.getByRole('menuitem', { name: 'Help...' }).click()
+  const help = page.getByRole('dialog', { name: 'Help' })
+  await expect(help).toBeVisible()
+  await help.getByRole('button', { name: 'Close' }).click()
+  await expect(help).toBeHidden()
+  await expect(account).toBeVisible()
 })
 
 test('a notification wizard action opens the wizard in the authenticated shell', async ({ page, context }) => {
