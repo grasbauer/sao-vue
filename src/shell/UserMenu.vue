@@ -13,6 +13,8 @@ import SaoIcon from './SaoIcon.vue'
 
 withDefaults(defineProps<{
   status: string
+  company?: string
+  avatarOnly?: boolean
   kind?: 'account' | 'notifications' | 'combined'
   avatarUrl?: string | null
   avatarBadgeUrl?: string | null
@@ -24,6 +26,7 @@ withDefaults(defineProps<{
   notificationBadgeVisible?: boolean
 }>(), {
   locale: () => english,
+  company: '',
   kind: 'combined',
   avatarUrl: null,
   avatarBadgeUrl: null,
@@ -80,10 +83,10 @@ function activateAll() {
     <summary
       :class="kind === 'notifications' ? 'sao-button sao-navbar__button sao-notifications-menu__summary' : 'sao-user-menu__summary'"
       :title="status"
-      :aria-label="kind === 'notifications' ? status : undefined"
+      :aria-label="kind === 'notifications' || avatarOnly ? status : undefined"
     >
       <NotificationBadge
-        v-if="kind !== 'account'"
+        v-if="kind !== 'account' && !avatarOnly"
         :count="notificationCount"
         :visible="notificationBadgeVisible"
       />
@@ -114,9 +117,17 @@ function activateAll() {
         >
       </span>
       <span
-        v-if="kind !== 'notifications'"
-        class="sao-user-menu__status"
-      >{{ status }}</span>
+        v-if="kind !== 'notifications' && !avatarOnly"
+        class="sao-user-menu__identity"
+      >
+        <span class="sao-user-menu__status">{{ status }}</span>
+        <span
+          v-if="company"
+          class="sao-user-menu__company"
+          :title="company"
+          dir="auto"
+        >{{ company }}</span>
+      </span>
     </summary>
     <ul
       class="sao-user-menu__items notification-menu"
@@ -236,8 +247,6 @@ function activateAll() {
 </template>
 
 <style scoped>
-.sao-user-menu,
-.sao-notifications-menu,
 .sao-notifications-menu__summary {
   position: relative;
 }
@@ -262,8 +271,8 @@ function activateAll() {
   display: flex;
   gap: 0.5rem;
   list-style: none;
-  max-inline-size: 18rem;
-  padding: 0.25rem 0.5rem;
+  min-block-size: 2.25rem;
+  padding: 0.25rem;
   position: relative;
   user-select: none;
   border-radius: 0.5rem;
@@ -283,10 +292,21 @@ function activateAll() {
   display: none;
 }
 
-.sao-user-menu__status {
+.sao-user-menu__identity {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.sao-user-menu__status,
+.sao-user-menu__company {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sao-user-menu__company {
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .sao-user-menu__avatars {
@@ -328,19 +348,16 @@ function activateAll() {
   border: 1px solid var(--sao-border, #ddd);
   border-radius: 0.65rem;
   box-shadow: 0 12px 32px rgb(9 9 11 / 14%);
-  inset-inline-end: 0;
+  inset-block-end: calc(100% + 0.35rem);
+  inset-inline-start: 0;
+  inline-size: min(20rem, calc(100vw - 1.25rem));
   list-style: none;
-  margin: 0.35rem 0 0;
-  min-inline-size: 12rem;
+  margin: 0;
+  max-block-size: min(60dvh, calc(100dvh - 5.5rem));
+  overflow: auto;
   padding: 0.35rem;
   position: absolute;
   z-index: 20;
-}
-
-@media (min-width: 48rem) {
-  .sao-user-menu__items {
-    inline-size: 20rem;
-  }
 }
 
 .sao-user-menu__items button {
