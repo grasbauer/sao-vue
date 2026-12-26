@@ -330,6 +330,7 @@ export interface WorkspaceScreenLike {
   readonly attributes?: { readonly domain?: Domain }
   readonly group?: {
     _context: RpcObject
+    get?(id: number): WorkspaceRecordLike | undefined
     load(ids: readonly number[]): unknown
   }
   readonly currentView: { readonly id: ViewId; readonly type: ViewType; readonly attributes?: Readonly<Record<string, unknown>> } | null
@@ -413,6 +414,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
   #attachmentEntries: readonly AttachmentMenuEntry[] = []
   #attachmentGeneration = 0
   #attachmentsRequested = false
+  #needsListSearch: boolean
 
   constructor(
     readonly screen: WorkspaceScreenLike,
@@ -420,6 +422,8 @@ export class FormWorkspaceTab extends WorkspaceTab {
     private readonly ports: FormTabPorts = {},
   ) {
     super(attributes)
+    this.#needsListSearch = typeof attributes.res_id === 'number' && attributes.res_id >= 0
+      && screen.currentView?.type === 'form' && screen.currentRecord?.id === attributes.res_id
     this.#unsubscribeScreen = (screen as { subscribe?(listener: () => void): () => void }).subscribe?.(() => {
       this.syncChat()
       void this.refreshResources()
@@ -755,8 +759,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
     if (this.screen.currentView?.type !== 'form') {
       await this.screen.search({ text: this.screen.page.text })
       const record = recordId === null ? undefined
-        : this.screen.selectedRecords.find(item => item.id === recordId)
-          ?? (this.screen as { group?: { get(id: number): unknown } }).group?.get(recordId)
+        : this.screen.selectedRecords.find(item => item.id === recordId) ?? this.screen.group?.get?.(recordId)
       if (record) await this.screen.selectRecord(record)
     } else {
       await this.ports.refreshResources?.(true)
@@ -801,8 +804,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
           await this.save(true)
           break
         case 'switch_':
-          await this.modifiedSave()
-          await this.screen.switchView()
+          await this.switchView()
           break
         case 'reload':
           await this.reload(true)
@@ -868,11 +870,22 @@ export class FormWorkspaceTab extends WorkspaceTab {
     if (this.actionRunning || this.screen.currentView?.type === type) return
     this.actionRunning = true
     try {
-      await this.modifiedSave()
-      await this.screen.switchView({ type })
+      await this.switchView(type)
     } finally {
       this.actionRunning = false
       this.changed()
+    }
+  }
+
+  private async switchView(type?: ViewType): Promise<void> {
+    await this.modifiedSave()
+    await this.screen.switchView(type === undefined ? undefined : { type })
+    if (this.#needsListSearch && (this.screen.searchable || this.screen.currentView?.type === 'list-form')) {
+      const record = this.screen.currentRecord
+      await this.screen.search()
+      this.#needsListSearch = false
+      const match = record && this.screen.group?.get?.(record.id)
+      if (match) await this.screen.selectRecord(match)
     }
   }
 
