@@ -381,8 +381,7 @@ describe('workspace view', () => {
     expect(workspace.current).toBe(draft)
   })
 
-  it('labels frequent commands, shows view modes and copies the tab link', async () => {
-    const showView = vi.fn(async () => undefined)
+  it('labels frequent commands, switches views from one icon and copies the tab link', async () => {
     class LinkTab extends VisualTab {
       override get url() { return 'model/party.party/7' }
       override get state() {
@@ -394,23 +393,23 @@ describe('workspace view', () => {
           ],
         }
       }
-      readonly showView = showView
     }
     const writeText = vi.fn(async () => undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     window.location.hash = '#demo/model/party.party'
     const workspace = new Workspace()
-    workspace.add(new LinkTab('Parties'))
+    const tab = workspace.add(new LinkTab('Parties')) as LinkTab
     const wrapper = mount(WorkspaceView, { props: { workspace } })
 
     expect(wrapper.findAll('.sao-record-toolbar__label').map(item => item.text()))
       .toEqual(['Save', 'New', 'Reload'])
-    expect(wrapper.find('button#switch_').exists()).toBe(false)
-    const views = wrapper.findAll('.sao-record-toolbar__view')
-    expect(views.map(view => [view.text(), view.attributes('aria-pressed')]))
-      .toEqual([['List', 'false'], ['Form', 'true']])
-    await views[0].trigger('click')
-    expect(showView).toHaveBeenCalledWith('tree')
+    const viewSwitch = wrapper.get('button#switch_')
+    expect(viewSwitch.text()).toBe('')
+    expect(viewSwitch.attributes('aria-label')).toBe('Switch view')
+    expect(viewSwitch.attributes('title')).toContain('Switch view')
+    expect(viewSwitch.get('img').attributes('src')).toContain('tryton-switch.svg')
+    await viewSwitch.trigger('click')
+    expect(tab.commands).toHaveBeenCalledWith('switch_')
 
     expect(wrapper.find('.sao-record-toolbar__buttons [aria-label="Copy link"]').exists()).toBe(false)
     const copyLink = wrapper.findAll('.sao-record-toolbar__title-menu [role="menuitem"]')

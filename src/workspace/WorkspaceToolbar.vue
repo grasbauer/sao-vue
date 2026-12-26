@@ -14,7 +14,6 @@ import type { SaoPluginKeyword, SaoPluginMenuEntry } from '../extensions/plugins
 import type { ModelAccessProvider } from '../services/metadata'
 import SaoIcon from '../shell/SaoIcon.vue'
 import type { IconName } from '../shell/assets'
-import type { ViewType } from '../views/schema'
 import { splitWorkspaceHash, workspaceHash } from './route'
 import { workspaceShortcutDefinitions } from './shortcuts'
 import { workspaceToolbarItems } from './tabs'
@@ -322,8 +321,8 @@ const quickGroups = computed(() => {
     pick('resources', ['attach', 'note', 'chat']),
     pick('actions', ['action', 'relate', 'print', 'email']),
     pick('navigation', ['previous', 'next']),
-    pick('view', viewModes.value.length ? [] : ['switch_']),
-  ].filter(group => group.items.length || (group.name === 'view' && viewModes.value.length))
+    pick('view', ['switch_']),
+  ].filter(group => group.items.length)
 })
 
 function visibleLabel(id: WorkspaceCommandId | null): string | undefined {
@@ -335,20 +334,10 @@ function visibleLabel(id: WorkspaceCommandId | null): string | undefined {
   }
 }
 
-function viewLabel(type: ViewType): string {
-  switch (type) {
-    case 'tree': return props.locale.gettext('List')
-    case 'form': return props.locale.gettext('Form')
-    case 'graph': return props.locale.gettext('Graph')
-    case 'calendar': return props.locale.gettext('Calendar')
-    case 'list-form': return props.locale.gettext('List form')
-  }
-}
-
-async function showView(type: ViewType) {
-  const tab = props.tab as WorkspaceTab & { showView?(type: ViewType): Promise<void> }
+async function showList() {
+  const tab = props.tab as WorkspaceTab & { showView?(type: 'tree'): Promise<void> }
   try {
-    await tab.showView?.(type)
+    await tab.showView?.('tree')
   } catch (error) {
     emit('error', error)
   }
@@ -393,9 +382,9 @@ async function copyLink() {
       v-if="listReturn"
       class="sao-record-toolbar__button sao-record-toolbar__mobile-back"
       type="button"
-      :title="viewLabel(listReturn.type)"
-      :aria-label="viewLabel(listReturn.type)"
-      @click="void showView(listReturn.type)"
+      :title="locale.gettext('List')"
+      :aria-label="locale.gettext('List')"
+      @click="void showList()"
     >
       <SaoIcon name="tryton-back" />
     </button>
@@ -726,22 +715,6 @@ async function copyLink() {
                   class="sao-chevron-down"
                   aria-hidden="true"
                 />
-              </button>
-            </template>
-            <template v-if="group.name === 'view'">
-              <button
-                v-for="mode in viewModes"
-                :key="mode.type"
-                type="button"
-                class="sao-record-toolbar__view"
-                :data-view-type="mode.type"
-                :title="`${locale.gettext('Switch view')}: ${viewLabel(mode.type)}`"
-                :aria-pressed="mode.active"
-                :aria-keyshortcuts="shortcuts.get('switch_')"
-                :disabled="mode.disabled"
-                @click="void showView(mode.type)"
-              >
-                {{ viewLabel(mode.type) }}
               </button>
             </template>
           </div>

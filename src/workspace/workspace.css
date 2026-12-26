@@ -457,6 +457,7 @@
 }
 
 .sao-record-toolbar__group--actions .sao-record-toolbar__button,
+.sao-record-toolbar__group--view .sao-record-toolbar__button,
 .sao-workspace-tabs__rail .sao-record-toolbar__button {
   background: transparent;
   box-shadow: none;
@@ -464,12 +465,15 @@
 
 .sao-record-toolbar__group--actions .sao-record-toolbar__button,
 .sao-record-toolbar__group--actions .sao-record-toolbar__button:hover:not(:disabled),
+.sao-record-toolbar__group--view .sao-record-toolbar__button,
+.sao-record-toolbar__group--view .sao-record-toolbar__button:hover:not(:disabled),
 .sao-workspace-tabs__rail .sao-record-toolbar__button,
 .sao-workspace-tabs__rail .sao-record-toolbar__button:hover:not(:disabled) {
   border-color: transparent;
 }
 
 .sao-record-toolbar__group--actions .sao-record-toolbar__button:hover:not(:disabled),
+.sao-record-toolbar__group--view .sao-record-toolbar__button:hover:not(:disabled),
 .sao-workspace-tabs__rail .sao-record-toolbar__button:hover:not(:disabled) {
   background: var(--sao-primary-soft, var(--sao-selection));
 }
@@ -578,10 +582,6 @@
   padding-inline-start: 0.5rem;
 }
 
-.sao-record-toolbar__group--view {
-  gap: 0;
-}
-
 .sao-record-toolbar__label {
   margin-inline-start: 0.3125rem;
   font-size: 0.875rem;
@@ -597,42 +597,6 @@
 .sao-record-toolbar__button--primary:not(:disabled) .sao-icon {
   filter: brightness(0) invert(1);
   opacity: 1;
-}
-
-.sao-record-toolbar__view {
-  min-block-size: 2.375rem;
-  padding-inline: 0.75rem;
-  border: 1px solid var(--sao-border);
-  background: var(--sao-surface-subtle, #fafafa);
-  color: var(--sao-muted, #666);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.sao-record-toolbar__view:first-of-type {
-  border-start-start-radius: 0.7rem;
-  border-end-start-radius: 0.7rem;
-}
-
-.sao-record-toolbar__view:last-of-type {
-  border-start-end-radius: 0.7rem;
-  border-end-end-radius: 0.7rem;
-}
-
-.sao-record-toolbar__view + .sao-record-toolbar__view {
-  border-inline-start: 0;
-}
-
-.sao-record-toolbar__view[aria-pressed='true'] {
-  background: var(--sao-surface);
-  color: var(--sao-text);
-  font-weight: 600;
-}
-
-.sao-record-toolbar__view:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 
 .sao-record-toolbar__mobile-back,

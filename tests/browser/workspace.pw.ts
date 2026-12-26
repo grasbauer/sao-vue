@@ -215,7 +215,7 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
   const fieldLabel = (await page.locator('.sao-form label.form-label').first().boundingBox())!
   const notebookTabText = (await page.locator('.sao-form .form-notebook > .nav-tabs > li:not([hidden]) > button > span').first().boundingBox())!
   const pickerButton = (await page.locator('.sao-workspace-tabs__picker > summary').boundingBox())!
-  const viewSwitchEnd = (await page.locator('.sao-record-toolbar__view').last().boundingBox())!
+  const viewSwitchEnd = (await page.locator('.sao-record-toolbar:visible button#switch_').boundingBox())!
   const totalBox = (await page.locator('.sao-form .form-item--stacked.xalign-end .input-group').boundingBox())!
 
   const expectedGutter = 24

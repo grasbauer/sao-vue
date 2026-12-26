@@ -388,13 +388,14 @@ describe('AuthenticatedShell workspace persistence', () => {
         await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
         expect(window.location.hash).toBe(recordPath)
         expect(search).not.toHaveBeenCalled()
-        await wrapper.get('button[data-view-type="tree"]').trigger('click')
+        expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(true)
+        await wrapper.get('button#switch_').trigger('click')
         await vi.waitFor(() => {
           expect(window.location.hash).toBe('#fixture/model/party.party;name=%22Saved%20Party%22&views=%5B17%2C29%5D')
           expect(wrapper.get('.sao-record-toolbar__status').text()).toBe(status)
         })
         expect(search).toHaveBeenCalledOnce()
-        expect(wrapper.get('button[data-view-type="tree"]').attributes('aria-pressed')).toBe('true')
+        expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(false)
       } finally {
         wrapper.unmount()
       }
