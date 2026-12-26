@@ -1148,13 +1148,4 @@ onBeforeUnmount(() => {
 .sao-action-choice__panel h2 {
   margin: 0;
 }
-
-.sao-inline-dialog {
-  position: fixed;
-  z-index: 90;
-}
-
-.sao-inline-dialog__body {
-  padding-inline: 1rem;
-}
 </style>
