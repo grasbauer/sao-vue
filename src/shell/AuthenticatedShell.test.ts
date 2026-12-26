@@ -121,6 +121,8 @@ function shellSession(
         }]))
       case 'model.res.notification.get_count':
         return 0
+      case 'model.res.notification.get':
+        return []
       case 'wizard.test.wizard.create':
         return [77, 'start', 'end']
       case 'wizard.test.wizard.execute':
@@ -479,7 +481,7 @@ describe('AuthenticatedShell sidebar', () => {
     ], [{ id: 2, name: 'Orders', icon: null, favorite: false, childs: [] }])
     const wrapper = mountShell(session)
     await vi.waitFor(() => expect(wrapper.get('.sao-menu').text()).toContain('Sales'))
-    await wrapper.get('.sao-navbar__menu').trigger('click')
+    await wrapper.get('[aria-label="Collapse sidebar"]').trigger('click')
     expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
     expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(1)
 
@@ -615,8 +617,43 @@ describe('AuthenticatedShell sidebar', () => {
   })
 })
 
-describe('AuthenticatedShell phone header', () => {
-  it('folds favorites, notifications and help into the drawer and avatar menu', async () => {
+describe('AuthenticatedShell sidebar chrome', () => {
+  it('places search and identity in the desktop sidebar and reduces both to icons when collapsed', async () => {
+    mockMatchMedia()
+    const { session } = shellSession()
+    Object.assign(session.context, { 'company.rec_name': 'Fixture Company' })
+    const wrapper = mount(AuthenticatedShell, {
+      props: {
+        session,
+        identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
+      },
+    })
+    const header = wrapper.get('.sao-menu__header')
+    const footer = wrapper.get('.sao-menu__footer')
+    expect(wrapper.find('.sao-navbar').exists()).toBe(false)
+    expect(header.get('img').attributes('alt')).toBe('Tryton')
+    await vi.waitFor(() => expect(header.find('input[type="search"]').exists()).toBe(true))
+    expect(header.get('kbd').text()).toBe('Ctrl+K')
+    expect(footer.get('.sao-user-menu__company').text()).toBe('Fixture Company')
+    expect(footer.find('.sao-favorites').exists()).toBe(true)
+    expect(footer.find('.sao-notifications-menu').exists()).toBe(true)
+    expect(footer.get('[aria-keyshortcuts="F1"]').attributes('aria-label')).toBe('Show this help')
+
+    await footer.get('[aria-label="Collapse sidebar"]').trigger('click')
+    expect(header.find('img[alt="Tryton"]').exists()).toBe(false)
+    expect(header.find('input[type="search"]').exists()).toBe(false)
+    expect(footer.find('.sao-favorites').exists()).toBe(false)
+    expect(footer.find('.sao-notifications-menu').exists()).toBe(false)
+    expect(footer.find('[aria-keyshortcuts="F1"]').exists()).toBe(false)
+    expect(footer.find('.sao-user-menu__avatar').exists()).toBe(true)
+    expect(footer.find('.sao-user-menu__company').exists()).toBe(false)
+    expect(footer.find('[aria-label="Expand sidebar"]').exists()).toBe(true)
+    await header.get('[aria-label="Global search"]').trigger('click')
+    await vi.waitFor(() => expect(header.find('input[type="search"]').exists()).toBe(true))
+    wrapper.unmount()
+  })
+
+  it('keeps mobile search in the top bar and puts favorites, notifications, help and identity in the open drawer', async () => {
     mockMatchMedia(true, true)
     const { session } = shellSession()
     const wrapper = mount(AuthenticatedShell, {
@@ -625,17 +662,21 @@ describe('AuthenticatedShell phone header', () => {
         identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
       },
     })
-    await vi.waitFor(() => expect(wrapper.find('.sao-user-menu').exists()).toBe(true))
-    expect(wrapper.find('.sao-favorites').exists()).toBe(false)
-    expect(wrapper.find('.sao-notifications-menu').exists()).toBe(false)
-    expect(wrapper.find('.sao-navbar__help').exists()).toBe(false)
-    expect(wrapper.get('.sao-user-menu').text()).toContain('Help...')
+    const navbar = await vi.waitFor(() => wrapper.get('.sao-navbar'))
+    expect(navbar.find('[aria-label="Global search"]').exists()).toBe(true)
+    expect(wrapper.find('.sao-menu__footer').exists()).toBe(false)
+    await navbar.get('.sao-navbar__menu').trigger('click')
+    const footer = wrapper.get('.sao-menu__footer')
+    expect(navbar.find('.sao-user-menu').exists()).toBe(false)
+    expect(footer.find('.sao-favorites').exists()).toBe(true)
+    expect(footer.find('.sao-navbar__help').exists()).toBe(true)
+    expect(footer.get('.sao-user-menu').text()).toContain('Help...')
+    expect(footer.find('.sao-menu__rail-toggle').exists()).toBe(false)
 
-    const menu = wrapper.get('.sao-user-menu').element as HTMLDetailsElement
+    const menu = footer.get('.sao-notifications-menu').element as HTMLDetailsElement
     menu.open = true
-    menu.dispatchEvent(new Event('toggle'))
-    await vi.waitFor(() => expect(wrapper.get('.sao-user-menu').text()).toContain('No notifications at this time'))
-    expect(wrapper.get('.sao-user-menu').text()).toContain('All Notifications...')
+    await vi.waitFor(() => expect(footer.get('.sao-notifications-menu').text()).toContain('No notifications at this time'))
+    expect(footer.get('.sao-notifications-menu').text()).toContain('All Notifications...')
     wrapper.unmount()
   })
 })

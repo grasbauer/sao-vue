@@ -3,8 +3,12 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 export function useShellControls() {
   const compact = ref(false)
   const phone = ref(false)
-  const menuPreference = ref<boolean>()
-  const menuOpen = computed(() => menuPreference.value ?? !compact.value)
+  const sidebarOpen = ref(true)
+  const drawerOpen = ref(false)
+  const menuOpen = computed({
+    get: () => compact.value ? drawerOpen.value : sidebarOpen.value,
+    set: open => { (compact.value ? drawerOpen : sidebarOpen).value = open },
+  })
   const menuCollapsed = computed(() => !compact.value && !menuOpen.value)
   const searchToggle = ref<HTMLButtonElement>()
   const searchEntry = ref<HTMLInputElement>()
@@ -13,7 +17,11 @@ export function useShellControls() {
   const showAccessKeys = ref(false)
 
   async function toggleSearch(open = !searchOpen.value) {
-    searchOpen.value = open
+    searchOpen.value = phone.value && open
+    if (open) {
+      if (menuCollapsed.value) openMenu()
+      closeMenu()
+    }
     await nextTick()
     if (open) searchEntry.value?.focus()
     else if (searchToggle.value?.getClientRects().length) searchToggle.value.focus()
@@ -24,11 +32,11 @@ export function useShellControls() {
   }
 
   function closeMenu() {
-    if (compact.value) menuPreference.value = false
+    if (compact.value) menuOpen.value = false
   }
 
   function openMenu() {
-    menuPreference.value = true
+    menuOpen.value = true
   }
 
   function onShortcut(event: KeyboardEvent) {
@@ -37,7 +45,7 @@ export function useShellControls() {
     const target = event.target
     if (target instanceof HTMLElement
       && (target.isContentEditable || target.closest('input, textarea, select'))) return
-    if (event.ctrlKey && event.key.toLowerCase() === 'k' && searchEntry.value) {
+    if (event.ctrlKey && event.key.toLowerCase() === 'k' && (searchEntry.value || searchToggle.value)) {
       event.preventDefault()
       void toggleSearch(true)
     } else if (event.key === 'F1') {
@@ -50,6 +58,8 @@ export function useShellControls() {
   let breakpoint: MediaQueryList
   let phoneBreakpoint: MediaQueryList
   function updateBreakpoint() {
+    if (compact.value && !breakpoint.matches) drawerOpen.value = false
+    if (phone.value && !phoneBreakpoint.matches) searchOpen.value = false
     compact.value = breakpoint.matches
     phone.value = phoneBreakpoint.matches
   }
@@ -69,7 +79,7 @@ export function useShellControls() {
   })
 
   return {
-    compact, phone, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
+    compact, phone, help, menuCollapsed, menuOpen, openHelp, closeMenu, openMenu,
     searchEntry, searchOpen, searchToggle, showAccessKeys, toggleSearch,
   }
 }

@@ -82,10 +82,6 @@ function activate(favorite: FavoriteEntry) {
 </template>
 
 <style scoped>
-.sao-favorites {
-  position: relative;
-}
-
 .sao-favorites__toggle {
   cursor: pointer;
   display: inline-flex;
@@ -102,10 +98,13 @@ function activate(favorite: FavoriteEntry) {
   border: 1px solid var(--sao-border, #ddd);
   border-radius: 0.85rem;
   box-shadow: 0 18px 50px rgb(24 28 55 / 18%);
+  inset-block-end: calc(100% + 0.35rem);
   inset-inline-start: 0;
+  inline-size: min(14rem, calc(100vw - 1.25rem));
   list-style: none;
-  margin: 0.35rem 0 0;
-  min-inline-size: 14rem;
+  margin: 0;
+  max-block-size: min(60dvh, calc(100dvh - 5.5rem));
+  overflow: auto;
   padding: 0.35rem;
   position: absolute;
   z-index: 20;

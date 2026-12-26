@@ -614,6 +614,7 @@ function openNotificationMenu() {
 }
 
 async function activateNotification(notification: UserNotification) {
+  shell.value?.closeMenu()
   shellError.value = ''
   try {
     await openUserNotification(
@@ -631,6 +632,7 @@ async function activateNotification(notification: UserNotification) {
 }
 
 async function activateAllNotifications() {
+  shell.value?.closeMenu()
   shellError.value = ''
   try {
     await workspace.create(allNotificationsTabAttributes(props.session.context, props.identity.userId))
@@ -641,6 +643,7 @@ async function activateAllNotifications() {
 }
 
 async function requestPreferences() {
+  shell.value?.closeMenu()
   notice.value = ''
   shellError.value = ''
   const closed = await closeWorkspaceTabsWithWarning(
@@ -721,8 +724,9 @@ onBeforeUnmount(() => {
 <template>
   <SaoShell
     ref="shell"
-    :company="company"
     :locale="locale"
+    :notification-count="notificationCount"
+    :notification-badge-visible="notificationBadgeVisible"
     searchable
     version="8.3"
     doc-url="https://docs.tryton.org/8.3"
@@ -735,6 +739,7 @@ onBeforeUnmount(() => {
     <template #search-results>
       <div
         v-if="searchQuery"
+        id="search-results"
         class="sao-global-search-results"
       >
         <p class="sao-global-search-results__hint">
@@ -790,31 +795,33 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </template>
-    <template #toolbar="{ phone }">
-      <template v-if="!phone">
-        <FavoritesMenu
-          :favorites="favorites"
-          :icons="icons"
-          :locale="locale"
-          @open="void openFavorites()"
-          @activate="void activateMenu($event)"
-        />
-        <UserMenu
-          :status="locale.gettext('Notifications')"
-          kind="notifications"
-          :icons="icons"
-          :locale="locale"
-          :notifications="notifications"
-          :notifications-loading="notificationsLoading"
-          :notification-count="notificationCount"
-          :notification-badge-visible="notificationBadgeVisible"
-          @menu-open="openNotificationMenu"
-          @open-notification="void activateNotification($event)"
-          @open-all-notifications="void activateAllNotifications()"
-        />
-      </template>
+    <template #menu-tools>
+      <FavoritesMenu
+        :favorites="favorites"
+        :icons="icons"
+        :locale="locale"
+        @open="void openFavorites()"
+        @activate="void activateMenu($event)"
+      />
       <UserMenu
-        :kind="phone ? 'combined' : 'account'"
+        :status="locale.gettext('Notifications')"
+        kind="notifications"
+        :icons="icons"
+        :locale="locale"
+        :notifications="notifications"
+        :notifications-loading="notificationsLoading"
+        :notification-count="notificationCount"
+        :notification-badge-visible="notificationBadgeVisible"
+        @menu-open="openNotificationMenu"
+        @open-notification="void activateNotification($event)"
+        @open-all-notifications="void activateAllNotifications()"
+      />
+    </template>
+    <template #menu-identity="{ collapsed }">
+      <UserMenu
+        :kind="collapsed ? 'combined' : 'account'"
+        :avatar-only="collapsed"
+        :company="company"
         :status="String(preferences?.status_bar || identity.login)"
         :avatar-url="typeof preferences?.avatar_url === 'string' ? preferences.avatar_url : null"
         :avatar-badge-url="typeof preferences?.avatar_badge_url === 'string' ? preferences.avatar_badge_url : null"
@@ -824,7 +831,7 @@ onBeforeUnmount(() => {
         :notifications-loading="notificationsLoading"
         :notification-count="notificationCount"
         :notification-badge-visible="notificationBadgeVisible"
-        @menu-open="phone && openNotificationMenu()"
+        @menu-open="collapsed && openNotificationMenu()"
         @open-notification="void activateNotification($event)"
         @open-all-notifications="void activateAllNotifications()"
         @preferences="requestPreferences"
@@ -1079,7 +1086,7 @@ onBeforeUnmount(() => {
   border-radius: 0.85rem;
   box-shadow: 0 18px 50px rgb(24 28 55 / 18%);
   color: var(--sao-text);
-  inline-size: 100%;
+  inline-size: var(--sao-search-results-width, 100%);
   inset-block-start: calc(100% + 0.35rem);
   inset-inline-start: 0;
   max-block-size: 60vh;

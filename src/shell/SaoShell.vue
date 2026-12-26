@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* global Element, Event, HTMLButtonElement, HTMLDetailsElement, document, window */
+/* global Element, Event, HTMLButtonElement, HTMLDetailsElement, HTMLElement, document, window */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import { english } from '../i18n/locale'
 import type { Locale } from '../i18n/locale'
@@ -11,7 +11,6 @@ import './theme.css'
 
 const props = withDefaults(defineProps<{
   title?: string
-  company?: string
   locale?: Locale
   searchable?: boolean
   version?: string
@@ -21,7 +20,6 @@ const props = withDefaults(defineProps<{
 }>(), {
   title: '',
   locale: () => english,
-  company: '',
   version: '',
   docUrl: '',
   notificationCount: 0,
@@ -42,13 +40,16 @@ const globalShortcuts = shortcutDefinitions.filter(definition => !definition.id)
 const slots = useSlots()
 const id = useId()
 const {
-  compact, phone, help, menuCollapsed, menuOpen, menuPreference, openHelp, closeMenu, openMenu,
+  compact, phone, help, menuCollapsed, menuOpen, openHelp, closeMenu, openMenu,
   searchEntry, searchOpen, searchToggle, showAccessKeys, toggleSearch,
 } = useShellControls()
 const query = ref('')
 const menuToggle = ref<HTMLButtonElement>()
 const menuClose = ref<HTMLButtonElement>()
 const drawerOpen = computed(() => Boolean(slots.menu) && compact.value && menuOpen.value)
+const navbarSearch = ref<HTMLElement>()
+const sidebarSearch = ref<HTMLElement>()
+const searchHost = computed(() => compact.value || !slots.menu ? navbarSearch.value : sidebarSearch.value)
 const brandIconUrl = `${import.meta.env.BASE_URL}images/tryton-icon.png`
 watch(query, value => emit('searchInput', value))
 watch(drawerOpen, open => { if (open) menuClose.value?.focus() }, { flush: 'post' })
@@ -63,7 +64,7 @@ function clearSearch() {
 
 function dismissSearch() {
   emit('searchDismiss')
-  if (searchToggle.value?.getClientRects().length) void toggleSearch(false)
+  if (phone.value) void toggleSearch(false)
   else searchEntry.value?.blur()
 }
 
@@ -99,6 +100,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
     :dir="locale.direction"
   >
     <header
+      v-if="compact || !slots.menu"
       class="sao-navbar"
       :inert="drawerOpen"
     >
@@ -110,7 +112,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         :aria-label="locale.gettext('Menu')"
         :aria-controls="`${id}-menu`"
         :aria-expanded="menuOpen"
-        @click="menuPreference = !menuOpen"
+        @click="menuOpen = !menuOpen"
       >
         <NotificationBadge
           :count="notificationCount"
@@ -126,32 +128,168 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         >
         {{ title }}
       </span>
-      <span
-        v-if="company"
-        class="sao-navbar__company"
-        :title="company"
-        dir="auto"
-      >{{ company }}</span>
       <button
-        v-if="searchable"
+        v-if="searchable && phone"
         ref="searchToggle"
         class="sao-button sao-navbar__button sao-navbar__search-toggle"
         type="button"
         :aria-label="locale.gettext('Global search')"
+        aria-keyshortcuts="Control+K"
         :aria-expanded="searchOpen"
         :aria-controls="`${id}-search`"
         @click="toggleSearch()"
       >
         <SaoIcon name="tryton-search" />
       </button>
-      <form
+      <div
         v-if="searchable"
+        v-show="!phone || searchOpen"
+        ref="navbarSearch"
+        class="sao-navbar__search-host"
+      />
+      <button
+        v-if="!slots.menu"
+        class="sao-button sao-navbar__button sao-navbar__help"
+        type="button"
+        :aria-label="locale.gettext('Show this help')"
+        aria-keyshortcuts="F1"
+        @click="openHelp"
+      >
+        <SaoIcon name="tryton-question" />
+      </button>
+    </header>
+    <div
+      class="sao-layout"
+      :data-menu-open="menuOpen"
+      :data-menu-collapsed="menuCollapsed"
+    >
+      <nav
+        v-if="slots.menu"
+        :id="`${id}-menu`"
+        class="sao-menu"
+        :aria-label="locale.gettext('Menu')"
+        @keydown.esc="compact && closeDrawer()"
+      >
+        <div class="sao-menu__header">
+          <template v-if="compact">
+            <span>{{ locale.gettext('Menu') }}</span>
+            <button
+              ref="menuClose"
+              class="sao-button"
+              type="button"
+              :aria-label="locale.gettext('Close menu')"
+              @click="closeDrawer"
+            >
+              <SaoIcon name="tryton-close" />
+            </button>
+          </template>
+          <template v-else-if="menuCollapsed">
+            <button
+              v-if="searchable"
+              ref="searchToggle"
+              class="sao-button sao-navbar__button"
+              type="button"
+              :aria-label="locale.gettext('Global search')"
+              :title="locale.gettext('Global search')"
+              aria-keyshortcuts="Control+K"
+              @click="toggleSearch(true)"
+            >
+              <SaoIcon name="tryton-search" />
+            </button>
+          </template>
+          <template v-else>
+            <img
+              class="sao-navbar__brand-icon"
+              :src="brandIconUrl"
+              alt="Tryton"
+            >
+            <div
+              v-if="searchable"
+              ref="sidebarSearch"
+              class="sao-menu__search-host"
+            />
+          </template>
+        </div>
+        <div class="sao-menu__content">
+          <slot
+            name="menu"
+            :collapsed="menuCollapsed"
+            :expand="openMenu"
+          />
+        </div>
+        <div
+          v-if="!compact || drawerOpen"
+          class="sao-menu__footer"
+        >
+          <div
+            v-if="!menuCollapsed"
+            class="sao-menu__tools"
+          >
+            <slot name="menu-tools" />
+            <button
+              class="sao-button sao-navbar__button sao-navbar__help"
+              type="button"
+              :aria-label="locale.gettext('Show this help')"
+              :title="locale.gettext('Show this help')"
+              aria-keyshortcuts="F1"
+              @click="openHelp"
+            >
+              <SaoIcon name="tryton-question" />
+            </button>
+          </div>
+          <div class="sao-menu__identity">
+            <slot
+              name="menu-identity"
+              :collapsed="menuCollapsed"
+            />
+            <button
+              v-if="!compact"
+              class="sao-button sao-menu__rail-toggle"
+              type="button"
+              :aria-label="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
+              :title="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
+              :aria-expanded="menuOpen"
+              @click="menuOpen = !menuOpen"
+            >
+              <svg
+                class="sao-icon sao-icon--mirror"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path :d="menuCollapsed ? 'M16 4v12M3 10h9m-3-3 3 3-3 3' : 'M4 4v12m13-6H8m3-3-3 3 3 3'" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div
+        v-if="drawerOpen"
+        class="sao-menu-scrim"
+        aria-hidden="true"
+        @click="closeDrawer"
+      />
+      <main
+        class="sao-workspace"
+        :inert="drawerOpen"
+      >
+        <slot />
+      </main>
+    </div>
+    <Teleport
+      v-if="searchHost"
+      :to="searchHost"
+    >
+      <form
         :id="`${id}-search`"
         class="sao-navbar__search"
-        :class="{ 'sao-navbar__search--open': searchOpen }"
         role="search"
         @submit.prevent="submitSearch"
-        @keydown.esc.prevent="dismissSearch"
+        @keydown.esc.stop.prevent="dismissSearch"
       >
         <div class="sao-input-icon">
           <SaoIcon name="tryton-search" />
@@ -179,92 +317,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           :query="query"
         />
       </form>
-      <slot
-        name="toolbar"
-        :phone="phone"
-      />
-      <button
-        v-if="!phone || !slots.toolbar"
-        class="sao-button sao-navbar__button sao-navbar__help"
-        type="button"
-        :aria-label="locale.gettext('Show this help')"
-        aria-keyshortcuts="F1"
-        @click="openHelp"
-      >
-        <SaoIcon name="tryton-question" />
-      </button>
-    </header>
-    <div
-      class="sao-layout"
-      :data-menu-open="menuOpen"
-      :data-menu-collapsed="menuCollapsed"
-    >
-      <nav
-        v-if="slots.menu"
-        :id="`${id}-menu`"
-        class="sao-menu"
-        :aria-label="locale.gettext('Menu')"
-        @keydown.esc="closeDrawer"
-      >
-        <div class="sao-menu__content">
-          <div class="sao-menu__header">
-            <span>{{ locale.gettext('Menu') }}</span>
-            <button
-              ref="menuClose"
-              class="sao-button"
-              type="button"
-              :aria-label="locale.gettext('Close menu')"
-              @click="closeDrawer"
-            >
-              <SaoIcon name="tryton-close" />
-            </button>
-          </div>
-          <slot
-            name="menu"
-            :collapsed="menuCollapsed"
-            :expand="openMenu"
-          />
-        </div>
-        <div
-          v-if="!compact"
-          class="sao-menu__footer"
-        >
-          <button
-            class="sao-button sao-menu__rail-toggle"
-            type="button"
-            :aria-label="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
-            :title="menuCollapsed ? locale.gettext('Expand sidebar') : locale.gettext('Collapse sidebar')"
-            :aria-expanded="menuOpen"
-            @click="menuPreference = !menuOpen"
-          >
-            <svg
-              class="sao-icon sao-icon--mirror"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path :d="menuCollapsed ? 'M16 4v12M3 10h9m-3-3 3 3-3 3' : 'M4 4v12m13-6H8m3-3-3 3 3 3'" />
-            </svg>
-          </button>
-        </div>
-      </nav>
-      <div
-        v-if="drawerOpen"
-        class="sao-menu-scrim"
-        aria-hidden="true"
-        @click="closeDrawer"
-      />
-      <main
-        class="sao-workspace"
-        :inert="drawerOpen"
-      >
-        <slot />
-      </main>
-    </div>
+    </Teleport>
     <dialog
       ref="help"
       class="sao-dialog"
