@@ -408,7 +408,7 @@ describe('workspace view', () => {
       override get url() { return 'model/party.party/7' }
       override get state() {
         return {
-          status: '14 of 248',
+          status: '14 / 248',
           views: [
             { type: 'tree' as const, active: false, disabled: false },
             { type: 'form' as const, active: true, disabled: false },
