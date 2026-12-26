@@ -911,7 +911,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
     const limit = this.screen.limit
     if (partial && limit != null && count >= limit * 100 + this.screen.page.offset) totalText += '+'
     const parts = [position
-      ? this.locale.gettext('%1 of %2', String(position), totalText)
+      ? `${position} / ${totalText}`
       : this.locale.ngettext('%1 record', '%1 records', total, totalText)]
     const loaded = size - this.screen.page.offset
     if (loaded < count) parts.push(this.locale.gettext('%1 loaded', format(loaded)))

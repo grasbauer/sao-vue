@@ -354,9 +354,9 @@ test('search dialog aligns its headline with the content and pages below the res
   const table = (await dialog.getByRole('table').boundingBox())!
   const next = (await dialog.getByRole('button', { name: 'Next' }).boundingBox())!
   expect(next.y).toBeGreaterThanOrEqual(table.y + table.height)
-  await expect(dialog.getByRole('status')).toHaveText('1–1 of 2')
+  await expect(dialog.getByRole('status')).toHaveText('1–1 / 2')
   await dialog.getByRole('button', { name: 'Next' }).click()
-  await expect(dialog.getByRole('status')).toHaveText('2–2 of 2')
+  await expect(dialog.getByRole('status')).toHaveText('2–2 / 2')
 
   await dialog.getByRole('searchbox', { name: 'Search' }).fill('missing')
   await dialog.getByRole('button', { name: 'Find' }).click()

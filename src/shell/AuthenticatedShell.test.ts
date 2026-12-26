@@ -389,15 +389,15 @@ describe('AuthenticatedShell workspace persistence', () => {
       expect(window.location.hash).toBe(recordPath.replace('/4;', `/${id};`))
     }
     try {
-      await vi.waitFor(() => expectRecord(4, '2 of 3'))
+      await vi.waitFor(() => expectRecord(4, '2 / 3'))
       expect(wrapper.get('button#previous').attributes('disabled')).toBeUndefined()
       expect(wrapper.get('button#next').attributes('disabled')).toBeUndefined()
       await wrapper.get('button#next').trigger('click')
-      await vi.waitFor(() => expectRecord(5, '3 of 3'))
+      await vi.waitFor(() => expectRecord(5, '3 / 3'))
       await wrapper.get('button#previous').trigger('click')
-      await vi.waitFor(() => expectRecord(4, '2 of 3'))
+      await vi.waitFor(() => expectRecord(4, '2 / 3'))
       await wrapper.get('button#switch_').trigger('click')
-      await vi.waitFor(() => expect(wrapper.get('.result-range').text()).toBe('1–3 of 3'))
+      await vi.waitFor(() => expect(wrapper.get('.result-range').text()).toBe('1–3 / 3'))
       expect(search).toHaveBeenCalledOnce()
     } finally {
       wrapper.unmount()
@@ -406,7 +406,7 @@ describe('AuthenticatedShell workspace persistence', () => {
   })
 
   it('searches for the full list when switching from a restored record', async () => {
-    for (const [ids, status] of [[[], '0 of 0'], [[5, 6], '1–2 of 2'], [null, '1–2 of 2']] as const) {
+    for (const [ids, status] of [[[], '0 / 0'], [[5, 6], '1–2 / 2'], [null, '1–2 / 2']] as const) {
       localStorage.setItem(key, JSON.stringify({
         version: 1, tabs: [recordPath.slice('#fixture/'.length)], activeIndex: 0,
       }))
@@ -429,7 +429,7 @@ describe('AuthenticatedShell workspace persistence', () => {
         await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
         expect(window.location.hash).toBe(recordPath)
         expect(search).toHaveBeenCalledOnce()
-        expect(wrapper.get('.sao-record-toolbar__status').text()).toBe('1 of 1')
+        expect(wrapper.get('.sao-record-toolbar__status').text()).toBe('1 / 1')
         expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(true)
         await wrapper.get('button#switch_').trigger('click')
         await vi.waitFor(() => {
