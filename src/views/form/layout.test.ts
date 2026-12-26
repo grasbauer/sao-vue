@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { parseView } from '../parser'
 import type { FormView } from '../schema'
@@ -12,6 +13,17 @@ function parseForm(arch: string, options?: Parameters<typeof parseView>[1]): For
 }
 
 describe('form grid layout', () => {
+  test('uses a nonbreaking space before required label markers', () => {
+    const style = document.createElement('style')
+    style.textContent = readFileSync('src/views/form/form.css', 'utf8')
+    document.head.append(style)
+    const marker = Array.from(style.sheet?.cssRules ?? []).find(
+      (rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === '.sao-form label.required::after',
+    )
+    style.remove()
+    expect(marker?.style.getPropertyValue('content')).toBe('"\u00a0*"')
+  })
+
   test('places cells in 1-indexed CSS grid, wraps rows, handles newline and colspan clamping', () => {
     const view = parseForm(`
       <form col="4">
@@ -38,10 +50,10 @@ describe('form grid layout', () => {
     expect(grid.cells[1].cellClasses).not.toContain('xfill')
     // The expanding span already overlaps col 1, which expands because of field c.
     expect(grid.baseCols).toEqual([
-      'minmax(min-content, 4fr)',
-      'min-content',
-      'min-content',
-      'min-content',
+      'minmax(var(--form-column-min, min-content), 4fr)',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), min-content)',
     ])
     expect(grid.baseRows).toEqual(['minmax(min-content, 3fr)', 'min-content', 'min-content'])
   })
@@ -56,7 +68,7 @@ describe('form grid layout', () => {
     ])
     // Trailing empty column collapses to 0px when computing template
     const hTemplate = computeGridTemplate(hGrid, () => true)
-    expect(hTemplate.columns).toBe('minmax(min-content, 3fr) minmax(min-content, 3fr) 0px')
+    expect(hTemplate.columns).toBe('minmax(var(--form-column-min, min-content), 3fr) minmax(var(--form-column-min, min-content), 3fr) 0px')
 
     const vView = parseForm('<form col="1"><field name="a" yexpand="1" yfill="1"/><field name="b"/></form>')
     const vGrid = buildFormGrid(vView.columns, vView.children)
@@ -88,7 +100,12 @@ describe('form grid layout', () => {
     expect(total.cellClasses).toEqual(expect.arrayContaining(['xalign-start', 'xexpand']))
     expect(total.widgetClasses).not.toContain('xexpand')
     expect(grid.baseCols).toEqual([
-      'min-content', 'min-content', 'min-content', 'min-content', 'minmax(min-content, 6fr)', 'min-content',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), min-content)',
+      'minmax(var(--form-column-min, min-content), 6fr)',
+      'minmax(var(--form-column-min, min-content), min-content)',
     ])
   })
 
@@ -103,11 +120,11 @@ describe('form grid layout', () => {
     `)
     const grid = buildFormGrid(view.columns, view.children)
     const hiddenRow2 = computeGridTemplate(grid, cell => cell.placement.rowStart === 1)
-    expect(hiddenRow2.columns).toBe('min-content minmax(min-content, 2fr)')
+    expect(hiddenRow2.columns).toBe('minmax(var(--form-column-min, min-content), min-content) minmax(var(--form-column-min, min-content), 2fr)')
     expect(hiddenRow2.rows).toBe('min-content 0px')
 
     const hiddenCol1 = computeGridTemplate(grid, cell => cell.placement.colStart === 2)
-    expect(hiddenCol1.columns).toBe('0px minmax(min-content, 2fr)')
+    expect(hiddenCol1.columns).toBe('0px minmax(var(--form-column-min, min-content), 2fr)')
     expect(hiddenCol1.rows).toBe('min-content min-content')
   })
 

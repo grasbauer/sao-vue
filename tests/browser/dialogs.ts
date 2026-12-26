@@ -20,6 +20,7 @@ import '../../src/shell/theme.css'
 const params = new URLSearchParams(location.search)
 const failSave = params.get('failSave') === '1'
 const failSearch = params.get('failSearch') === '1'
+const denseForm = params.get('denseForm') === '1'
 let searchFailed = false
 const log = ref('')
 const filters = ref<InstanceType<typeof SearchFilters>>()
@@ -131,10 +132,33 @@ const fields: Record<string, FieldDescription> = {
   name: { name: 'name', type: 'char', string: 'Name', required: true },
   code: { name: 'code', type: 'char', string: 'Code' },
 }
+if (denseForm) {
+  Object.assign(fields, {
+    description: { name: 'description', type: 'char', string: 'Description', translate: true, required: true },
+    reference: { name: 'reference', type: 'many2one', relation: 'test.record', string: 'Refund account', required: true },
+    percentage: { name: 'percentage', type: 'float', string: 'Percentage', required: true, digits: [58, 2] },
+    children: { name: 'children', type: 'one2many', relation: 'test.record', relation_field: 'parent', string: 'Child records' },
+  })
+}
 const formDefinition = {
   type: 'form',
   view_id: 29,
-  arch: '<form col="2"><label name="name"/><field name="name"/><label name="code"/><field name="code"/></form>',
+  arch: denseForm ? `
+    <form col="6">
+      <label name="name"/><field name="name"/>
+      <label name="code"/><field name="code"/>
+      <label name="reference"/><field name="reference"/>
+      <label name="description"/><field name="description" colspan="5" translate="1"/>
+      <notebook colspan="6">
+        <page string="General">
+          <label name="code"/><field name="code"/>
+          <group col="1"><label name="percentage" string="Percentage:" xexpand="1"/></group>
+          <group col="2"><field name="percentage" xexpand="0"/><label string="%" xexpand="1"/></group>
+          <label name="reference"/><field name="reference" colspan="3"/>
+          <field name="children" colspan="4" mode="tree" view_ids="17"/>
+        </page>
+      </notebook>
+    </form>` : '<form col="2"><label name="name"/><field name="name"/><label name="code"/><field name="code"/></form>',
   fields,
 } as const
 const treeDefinition = {
