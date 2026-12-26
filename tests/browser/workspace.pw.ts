@@ -235,6 +235,8 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
     panel.getBoundingClientRect().left + panel.clientLeft + panel.clientWidth)
   expect(Math.abs(panelRightEdge - rightEdge(railBox))).toBeLessThanOrEqual(1)
   expect(Math.abs((railBox.x - (totalBox.x + totalBox.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+  const switchDivider = (await page.locator('.sao-record-toolbar__group--view:visible').boundingBox())!
+  expect(switchDivider.x).toBeCloseTo(railBox.x, 1)
 
   expect(Math.abs(rightEdge(pickerButton) - rightEdge(viewSwitchButton))).toBeLessThanOrEqual(1)
   expect(Math.abs(center(pickerChevron) - center(viewSwitchIcon))).toBeLessThanOrEqual(1)
