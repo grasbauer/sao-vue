@@ -13,6 +13,14 @@ export interface SearchTab {
   readonly count?: boolean
 }
 
+export function decodeSearchTabs(value: RpcValue | undefined): SearchTab[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap(entry => {
+    if (!Array.isArray(entry) || typeof entry[0] !== 'string') return []
+    return [{ label: entry[0], domain: (entry[1] ?? []) as Domain, count: entry[2] !== false }]
+  })
+}
+
 export interface SearchControllerOptions {
   readonly fields?: SearchFields | (() => SearchFields)
   readonly parserOptions?: DomainParserOptions
