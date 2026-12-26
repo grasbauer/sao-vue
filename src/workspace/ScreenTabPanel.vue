@@ -122,6 +122,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
 }
 
 .sao-screen-tab > :deep(.search-panel) {
+  container-type: inline-size;
   padding: 0.625rem var(--sao-workspace-padding-inline, 1.5rem);
   border: 0;
   border-block-end: 1px solid var(--sao-border);
@@ -141,6 +142,30 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
 
 .sao-screen-tab > :deep(.tree-container > .treeview > table.tree :is(th, td):last-child) {
   padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
+}
+
+@container (min-width: 48rem) {
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row) {
+    flex-wrap: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > form) {
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs) {
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding: 0.125rem;
+    white-space: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs > *) {
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 767px) {
