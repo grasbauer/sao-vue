@@ -643,6 +643,13 @@
     isolation: isolate;
   }
 
+  .sao-workspace-tabs__sidebar {
+    position: sticky;
+    align-self: flex-start;
+    inset-block-start: var(--sao-workspace-command-row-size, 0px);
+    block-size: calc(var(--sao-workspace-panel-size) - var(--sao-workspace-command-row-size, 0px));
+  }
+
   .sao-workspace-tabs__picker,
   .sao-record-toolbar {
     padding-inline-end: var(--sao-workspace-control-gutter);

@@ -2,6 +2,7 @@
 import { createApp, h, ref } from 'vue'
 import { Group, Model } from '../../src/data'
 import type { DataSession, FieldDescription } from '../../src/data'
+import { ChatChannelClient, RecordChatController } from '../../src/features/chat/controller'
 import { english } from '../../src/i18n/locale'
 import { ScreenController } from '../../src/screens/controller'
 import type { FormView as FormViewDescriptor } from '../../src/views/schema'
@@ -174,9 +175,20 @@ if (formMode) {
   await formScreen.selectRecord(record)
   await formScreen.switchView({ type: 'form' })
 
+  const chatClient = new ChatChannelClient({
+    async call({ method }) {
+      return method === 'model.ir.chat.channel.get'
+        ? Array.from({ length: 60 }, (_, index) => ({
+          id: index + 1, user: 1, author: 'Alice', content: `Chat message ${index + 1}`,
+        }))
+        : []
+    },
+  })
   const tab = new FormWorkspaceTab(formScreen as unknown as WorkspaceScreenLike, { model: 'sale.sale', name: 'Verkauf' }, {
     ...workspaceDialogPorts(dialogs),
     modelAccess: { get: () => ({ read: true, write: true, create: true, delete: true }) },
+    modelChat: { hasOwn: () => longPanel },
+    createChat: reference => new RecordChatController(reference, chatClient),
   })
   workspace.add(tab)
   workspace.add(new DeepTab({ model: 'party.party', name: 'Parteien' }))

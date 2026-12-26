@@ -300,11 +300,13 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
   element.scrollTop = tab.scrollTop
   const measure = () => {
     element.style.setProperty('--sao-workspace-command-row-size', `${row.getBoundingClientRect().height}px`)
+    element.style.setProperty('--sao-workspace-panel-size', `${element.clientHeight}px`)
   }
   measure()
   if (typeof ResizeObserver === 'undefined') return
   const observer = new ResizeObserver(measure)
   observer.observe(row, { box: 'border-box' })
+  observer.observe(element)
   onCleanup(() => observer.disconnect())
 }, { flush: 'post' })
 </script>

@@ -276,6 +276,36 @@ test('desktop command row stays above scrolling forms and lists', async ({ page 
   await expect(toolbar.locator('button#switch_')).toBeInViewport()
 })
 
+test('desktop record chat scrolls independently below the command row', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await page.goto('/tests/browser/workspace.html?form=1&long=1')
+  const panel = page.locator('.sao-workspace-tabs__panel:visible')
+  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
+  const sidebar = panel.locator('.sao-workspace-tabs__sidebar')
+  const chatButton = panel.locator('.sao-workspace-tabs__rail button#chat')
+  const messages = sidebar.locator('.chat-messages')
+  const composer = sidebar.getByPlaceholder('Enter a message')
+
+  await expect(sidebar).toHaveCount(0)
+  await chatButton.click()
+  await expect(messages.getByText('Chat message 60', { exact: true })).toBeInViewport()
+  await expect(messages.getByText('Chat message 1', { exact: true })).not.toBeInViewport()
+  expect(await messages.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect(composer).toBeInViewport()
+
+  await panel.evaluate(element => { element.scrollTop = 400 })
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
+  const { y, height } = (await toolbar.boundingBox())!
+  expect((await sidebar.boundingBox())!.y).toBe(y + height)
+  await expect(composer).toBeInViewport()
+  await messages.evaluate(element => { element.scrollTop = 0 })
+  await expect(messages.getByText('Chat message 1', { exact: true })).toBeInViewport()
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
+
+  await chatButton.click()
+  await expect(sidebar).toHaveCount(0)
+})
+
 test('the mobile command row scrolls away with the form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 })
   await page.goto('/tests/browser/workspace.html?form=1&long=1')

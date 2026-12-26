@@ -812,6 +812,7 @@ browser/workspace/unsaved-close-offers-cancel-and-discard-through-the-modal-dial
 browser/workspace/phones-merge-the-tab-strip-and-record-heading-into-one-bar	browser	passed:chromium,firefox,webkit	workspace.pw.ts#phones merge the tab strip and record heading into one bar	phones merge the tab strip and record heading into one bar
 browser/workspace/phones-offer-save-next-to-the-heading-only-while-the-record-is-modified	browser	passed:chromium,firefox,webkit	workspace.pw.ts#phones offer Save next to the heading only while the record is modified	phones offer Save next to the heading only while the record is modified
 browser/workspace/desktop-command-row-stays-above-scrolling-forms-and-lists	browser	passed:chromium,firefox,webkit	workspace.pw.ts#desktop command row stays above scrolling forms and lists	desktop command row stays above scrolling forms and lists
+browser/workspace/desktop-record-chat-scrolls-independently-below-the-command-row	browser	passed:chromium,firefox,webkit	workspace.pw.ts#desktop record chat scrolls independently below the command row	desktop record chat scrolls independently below the command row
 browser/workspace/the-mobile-command-row-scrolls-away-with-the-form	browser	passed:chromium,firefox,webkit	workspace.pw.ts#the mobile command row scrolls away with the form	the mobile command row scrolls away with the form
 oracle/1387-humanize	oracle	passed:oracle+unit-port	1387:humanize	humanize
 oracle/1454-timedelta-format	oracle	passed:oracle+unit-port	1454:timedelta.format	timedelta.format
