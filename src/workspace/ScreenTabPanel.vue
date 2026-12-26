@@ -143,6 +143,30 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
   padding-inline-end: var(--sao-workspace-padding-inline, 1.5rem);
 }
 
+@media (min-width: 992px) {
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row) {
+    flex-wrap: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > form) {
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs) {
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding: 0.125rem;
+    white-space: nowrap;
+  }
+
+  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs > *) {
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 767px) {
   .sao-screen-tab > :deep(.tree-container > .treeview > table.tree .tree-utility:first-child) {
     padding-inline-start: 0;

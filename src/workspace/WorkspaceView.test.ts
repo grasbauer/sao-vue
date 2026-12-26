@@ -63,6 +63,28 @@ describe('workspace view', () => {
     expect(tab.commands).toHaveBeenCalledWith('save')
   })
 
+  it('drops record paging from the list toolbar and keeps it in the form view', async () => {
+    class PagedTab extends VisualTab {
+      active: 'tree' | 'form' = 'tree'
+      override get currentViewType() { return this.active }
+      override get state() { return { status: '50 records' } }
+      refresh() { this.changed() }
+    }
+    const workspace = new Workspace()
+    const tab = workspace.add(new PagedTab('Sales')) as PagedTab
+    const wrapper = mount(WorkspaceView, { props: { workspace } })
+    expect(wrapper.find('.sao-record-toolbar__group--navigation').exists()).toBe(false)
+    expect(wrapper.find('.sao-record-toolbar__status').exists()).toBe(false)
+
+    tab.active = 'form'
+    tab.refresh()
+    await flushPromises()
+    const navigation = wrapper.get('.sao-record-toolbar__group--navigation')
+    expect(navigation.get('.sao-record-toolbar__status').text()).toBe('50 records')
+    expect(navigation.find('#previous').exists()).toBe(true)
+    expect(navigation.find('#next').exists()).toBe(true)
+  })
+
   it('renders tabs and panels with ARIA wiring and activates clicks', async () => {
     const { workspace, tabs, wrapper } = setup(['Parties', 'Products', 'Invoices / Customer Invoices'])
     const buttons = wrapper.findAll('[role="tab"]')
