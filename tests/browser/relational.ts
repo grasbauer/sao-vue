@@ -7,13 +7,22 @@ import { ScreenController } from '../../src/screens/controller'
 import { parseView } from '../../src/views/parser'
 import type { FormView as FormViewDescriptor } from '../../src/views/schema'
 import { SaoForm } from '../../src/views/form'
+import SaoTree from '../../src/views/tree/TreeView.vue'
 
-const rows = new Map<number, { id: number; name: string; rec_name: string }>([
+const rows = new Map<number, { id: number; name: string; rec_name: string; quantity?: number; code?: string }>([
   [2, { id: 2, name: 'Beta', rec_name: 'Beta' }],
   [7, { id: 7, name: 'Alpha', rec_name: 'Alpha' }],
 ])
 
-const longSearch = new URLSearchParams(window.location.search).has('long-search')
+const params = new URLSearchParams(window.location.search)
+const alignTables = params.has('align-tables')
+const alignmentRow = { id: 2, name: '4.1.1 - Goods', rec_name: '4.1.1 - Goods', quantity: 42, code: 'ABC' }
+if (alignTables) {
+  rows.clear()
+  rows.set(alignmentRow.id, alignmentRow)
+}
+
+const longSearch = params.has('long-search')
 if (longSearch) {
   for (let id = 8; id <= 35; id += 1) {
     const name = `Party ${id}`
@@ -131,7 +140,14 @@ const lineViews = {
   tree: {
     ...relationViews.tree,
     view_id: null,
-    arch: '<tree editable="1"><field name="name"/></tree>',
+    arch: alignTables
+      ? '<tree editable="1"><field name="name" string="Konto"/><field name="quantity"/><field name="code"/></tree>'
+      : '<tree editable="1"><field name="name"/></tree>',
+    fields: alignTables ? {
+      ...relationFields,
+      quantity: { name: 'quantity', type: 'integer', string: 'Quantity' },
+      code: { name: 'code', type: 'char', string: 'Code', sortable: false },
+    } : relationFields,
   },
   form: { ...relationViews.form, view_id: null },
 } as const
@@ -172,7 +188,8 @@ record.values['party.'] = { rec_name: 'Alpha' }
 record.loaded.party = true
 model.fields.categories.getClient(record)
 record.loaded.categories = true
-model.fields.lines.getClient(record)
+if (alignTables) await model.fields.lines.set(record, [alignmentRow.id])
+else model.fields.lines.getClient(record)
 record.loaded.lines = true
 const screen = new ScreenController(group, { mode: ['form'] })
 await screen.selectRecord(record)
@@ -181,6 +198,21 @@ const parsed = parseView({ type: 'form', view_id: 1, arch: '<form><field name="p
 if (parsed.type !== 'form') throw new Error('Expected form view')
 const view: FormViewDescriptor = parsed
 
+async function standaloneTree() {
+  const view = parseView({ ...lineViews.tree, arch: lineViews.tree.arch.replace(' editable="1"', '') })
+  if (view.type !== 'tree') throw new Error('Expected tree view')
+  const model = new Model('test.party', session)
+  model.addFields(lineViews.tree.fields)
+  const group = new Group(model)
+  const row = group.newRecord(false, alignmentRow.id)
+  group.add(row)
+  await row.set(alignmentRow, false)
+  const screen = new ScreenController(group, { mode: ['tree'] })
+  return { view, screen }
+}
+
+const tree = alignTables ? await standaloneTree() : null
+
 ;(window as unknown as { partyState: () => unknown[] }).partyState = () => [
   record.values.party,
   (record.values['party.'] as Record<string, unknown> | undefined)?.rec_name,
@@ -188,6 +220,7 @@ const view: FormViewDescriptor = parsed
 
 createApp({
   render: () => h('main', { style: 'padding: 16px; max-width: 640px;' }, [
+    tree ? h('section', { 'aria-label': 'Standalone tree' }, [h(SaoTree, tree)]) : null,
     h(SaoForm, { view, screen }),
   ]),
 }).mount('#app')
