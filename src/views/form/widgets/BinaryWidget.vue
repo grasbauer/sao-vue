@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Binary).
 import { computed } from 'vue'
-import { humanize } from '../../../core/values/humanize'
+import { humanize } from '@sao-vue/sdk'
 import { iconUrl } from '../../../shell/assets'
 import { useFormContext } from '../context'
 import { recordLanguage, useSyncedDraft } from './common'

@@ -1,12 +1,12 @@
 import { createApp, h, ref, shallowRef } from 'vue'
-import { DateTime } from '../../src/core/values/temporal'
-import { DataRecord, Group, Model } from '../../src/data'
-import type { FieldDescription } from '../../src/data'
+import { DateTime } from '@sao-vue/sdk'
+import { DataRecord, Group, Model } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
 import { RecordLogController } from '../../src/features/resources'
-import { loadLocale } from '../../src/i18n/locale'
+import { loadLocale } from '@sao-vue/sdk'
 import RecordLogDialog from '../../src/features/resources/RecordLogDialog.vue'
-import type { RpcValue } from '../../src/protocol/codec'
-import type { RpcRequest } from '../../src/protocol/transport'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import '../../src/shell/theme.css'
 
 const requests: RpcRequest[] = []

@@ -2,7 +2,7 @@
 /* global Event, HTMLInputElement, HTMLElement, KeyboardEvent */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, provide, ref, watch } from 'vue'
-import type { DataRecord } from '../../data'
+import type { DataRecord } from '@sao-vue/sdk'
 import { FORM_CONTEXT_KEY } from '../form/context'
 import type { FormContext } from '../form/context'
 import type { FormViewController } from '../form/controller'

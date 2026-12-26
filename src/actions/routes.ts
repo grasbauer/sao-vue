@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Connects legacy wizard/report deep links to the action dispatcher ports.
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { WorkspaceDeepLinkOpenPorts } from '../workspace/router'
 import type { ActionDispatcher } from './action'
 

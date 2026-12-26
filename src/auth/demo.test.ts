@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { demoConnection } from './demo'
 import { AuthApi } from './api'
-import { MemoryRpcCache } from '../protocol/cache'
+import { MemoryRpcCache } from '@sao-vue/sdk'
 
 afterEach(() => { vi.unstubAllEnvs(); sessionStorage.clear() })
 

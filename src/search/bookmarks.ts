@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/common.js (Sao.common.ViewSearch).
-import { compareArrays } from '../domain'
-import type { Domain, DomainParser } from '../domain'
-import { Encoder } from '../domain/pyson'
-import type { RpcTransport } from '../protocol/transport'
+import { compareArrays } from '@sao-vue/sdk'
+import type { Domain, DomainParser } from '@sao-vue/sdk'
+import { Encoder } from '@sao-vue/sdk'
+import type { RpcTransport } from '@sao-vue/sdk'
 
 export type Bookmark = readonly [id: number, name: string, domain: Domain, removable: boolean]
 type BookmarksByModel = Readonly<Record<string, readonly Bookmark[]>>

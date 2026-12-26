@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Group, Model } from '../data'
+import { Group, Model } from '@sao-vue/sdk'
 import { ScreenController } from '../screens/controller'
 import { TreeViewController } from '../views/tree/controller'
 import ScreenTabPanel from './ScreenTabPanel.vue'

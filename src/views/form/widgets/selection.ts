@@ -2,11 +2,11 @@
 // Selection loading ported from Tryton's sao/src/common.js selection_mixin.
 import { ref, watchEffect } from 'vue'
 import type { Ref } from 'vue'
-import type { DataRecordLike, FieldAdapter } from '../../../data/types'
-import { evaluateDomain } from '../../../domain'
-import type { Domain } from '../../../domain'
-import { stringifyRpc } from '../../../protocol/codec'
-import type { RpcObject, RpcValue } from '../../../protocol/codec'
+import type { DataRecordLike, FieldAdapter } from '@sao-vue/sdk'
+import { evaluateDomain } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import { stringifyRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { FormField } from '../../schema'
 
 export interface SelectionOption {

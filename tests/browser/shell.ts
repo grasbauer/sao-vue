@@ -1,5 +1,5 @@
 import { createApp, h, ref } from 'vue'
-import { loadLocale } from '../../src/i18n/locale'
+import { loadLocale } from '@sao-vue/sdk'
 import SaoShell from '../../src/shell/SaoShell.vue'
 import SaoIcon from '../../src/shell/SaoIcon.vue'
 

@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/tab.js (Sao.Tab.Board).
-import { Model } from '../data'
-import { compareArrays } from '../domain'
-import type { RpcObject } from '../protocol/codec'
-import type { ModelName } from '../services/metadata'
+import { Model } from '@sao-vue/sdk'
+import { compareArrays } from '@sao-vue/sdk'
+import type { RpcObject } from '@sao-vue/sdk'
+import type { ModelName } from '@sao-vue/sdk'
 import { BoardController } from '../views/board/controller'
 import type { BoardControllerOptions } from '../views/board/controller'
 import type { ViewId } from '../views/schema'

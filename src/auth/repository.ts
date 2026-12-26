@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { parseRpc, stringifyRpc } from '../protocol/codec'
-import type { RpcObject } from '../protocol/codec'
+import { parseRpc, stringifyRpc } from '@sao-vue/sdk'
+import type { RpcObject } from '@sao-vue/sdk'
 
 export interface SessionIdentity {
   readonly database: string

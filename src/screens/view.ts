@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import type { DataRecord, FieldDescription, Model } from '../data'
-import type { Domain, SearchField, SearchFieldDefinition, SearchFields } from '../domain'
+import type { DataRecord, FieldDescription, Model } from '@sao-vue/sdk'
+import type { Domain, SearchField, SearchFieldDefinition, SearchFields } from '@sao-vue/sdk'
 import type { ViewDefinition } from '../views/parser'
 import type { FormNode, TreeView, ViewDescriptor, ViewType } from '../views/schema'
 

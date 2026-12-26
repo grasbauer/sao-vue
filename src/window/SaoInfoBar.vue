@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { onBeforeUnmount, shallowRef } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import type { InfoBar } from './InfoBar'
 import './window.css'
 

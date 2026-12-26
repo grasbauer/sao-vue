@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Framework-free email composition controller ported from sao/src/window.js.
-import { readFileData } from '../../core/files'
-import type { DataSession } from '../../data'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { readFileData } from '@sao-vue/sdk'
+import type { DataSession } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { sanitizeHtml } from '../../security/html-sanitizer'
 import { normalizeRichText } from '../../views/form/widgets/richtext'
 import { InfoBar } from '../../window/InfoBar'

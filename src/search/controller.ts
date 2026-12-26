@@ -1,11 +1,11 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/screen.js (Sao.Screen).
-import type { Group, SearchOrder } from '../data'
-import { canonicalizeDomain, DomainParser } from '../domain'
-import type { Domain, DomainParserOptions, SearchFields } from '../domain'
-import { Decoder } from '../domain/pyson'
-import { stringifyRpc } from '../protocol/codec'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { Group, SearchOrder } from '@sao-vue/sdk'
+import { canonicalizeDomain, DomainParser } from '@sao-vue/sdk'
+import type { Domain, DomainParserOptions, SearchFields } from '@sao-vue/sdk'
+import { Decoder } from '@sao-vue/sdk'
+import { stringifyRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 
 export interface SearchTab {
   readonly label: string

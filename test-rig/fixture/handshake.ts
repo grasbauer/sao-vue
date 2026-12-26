@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { AuthApi, authStatus } from '../../src/auth/api'
-import { DateTime } from '../../src/core/values/temporal'
-import { Group, Model } from '../../src/data'
-import type { FieldDescription } from '../../src/data'
-import { RpcError } from '../../src/protocol/errors'
-import { createRpcTransport } from '../../src/protocol/transport'
+import { DateTime } from '@sao-vue/sdk'
+import { Group, Model } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
+import { createRpcTransport } from '@sao-vue/sdk'
 
 const [baseUrl, database, password] = process.argv.slice(2)
 let cookie = ''

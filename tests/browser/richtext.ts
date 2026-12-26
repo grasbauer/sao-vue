@@ -1,6 +1,6 @@
 import { createApp, h, ref } from 'vue'
-import { Group, Model } from '../../src/data'
-import type { DataSession, FieldDescription } from '../../src/data'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataSession, FieldDescription } from '@sao-vue/sdk'
 import { ScreenController } from '../../src/screens/controller'
 import { sanitizeHtml } from '../../src/security/html-sanitizer'
 import { parseView } from '../../src/views/parser'

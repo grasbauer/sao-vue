@@ -23,7 +23,7 @@ afterAll(() => {
   if (previousTimezone === undefined) delete process.env.TZ
   else process.env.TZ = previousTimezone
 
-  const rig = new URL('../../../test-rig/oracle/', import.meta.url)
+  const rig = new URL('../../../../../test-rig/oracle/', import.meta.url)
   const rows = (file: string) => readFileSync(new URL(file, rig), 'utf8').trim().split('\n').slice(1)
   const upstream = rows('upstream-cases.tsv').filter(row => /\tPYSON[ .]/.test(row))
   const mapping = rows('pyson-ports.tsv').map(row => row.split('\t'))

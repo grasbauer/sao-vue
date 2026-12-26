@@ -3,8 +3,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (TranslateDialog and TranslateMixin).
 import { nextTick, reactive, ref, useId, useTemplateRef } from 'vue'
-import type { DataRecordLike } from '../../../data/types'
-import type { RpcObject, RpcValue } from '../../../protocol/codec'
+import type { DataRecordLike } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { iconUrl } from '../../../shell/assets'
 import { sanitizeHtml } from '../../../security/html-sanitizer'
 import { useFormContext } from '../context'

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, ref, watch } from 'vue'
-import type { DataRecord } from '../../data'
-import type { Domain } from '../../domain'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import type { DataRecord } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { FormNode } from '../schema'
 import { useFormContext } from './context'
 import { accesskey } from './layout'

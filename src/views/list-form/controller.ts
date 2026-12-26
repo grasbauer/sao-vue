@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/list_form.js (Sao.View.ListForm and Sao.View.ListGroupViewForm).
 import { ref, shallowReactive, toRaw } from 'vue'
-import type { DataRecord, Group } from '../../data'
+import type { DataRecord, Group } from '@sao-vue/sdk'
 import type { ScreenButton, ScreenView, ScreenViewState } from '../../screens/view'
 import { viewFields } from '../../screens/view'
 import { FormViewController } from '../form/controller'

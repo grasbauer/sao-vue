@@ -2,8 +2,8 @@
 // Menu, favorites and global-search behavior ported from Tryton's sao/src/sao.js.
 import { ActionDispatcher } from '../actions/action'
 import type { ActionValue } from '../actions/action'
-import { Decoder } from '../domain/pyson'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import { Decoder } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { WorkspaceTabAttributes } from '../workspace/route'
 
 export interface ShellSession {

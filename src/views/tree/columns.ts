@@ -1,11 +1,11 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/tree.js (tree columns, affixes and symbols).
-import { downloadFile } from '../../core/files'
-import { humanize } from '../../core/values/humanize'
-import { formatDate, formatDateTime, formatTime } from '../../core/values/temporal-format'
-import { DateOnly, DateTime, Time } from '../../core/values/temporal'
-import type { DataRecord, Model } from '../../data'
-import type { FieldAdapter } from '../../data/types'
+import { downloadFile } from '@sao-vue/sdk'
+import { humanize } from '@sao-vue/sdk'
+import { formatDate, formatDateTime, formatTime } from '@sao-vue/sdk'
+import { DateOnly, DateTime, Time } from '@sao-vue/sdk'
+import type { DataRecord, Model } from '@sao-vue/sdk'
+import type { FieldAdapter } from '@sao-vue/sdk'
 import { iconUrl } from '../../shell/assets'
 import { viewIdsFor } from '../navigation'
 import type { TreeField, ViewNodeAttributes } from '../schema'

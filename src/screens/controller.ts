@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/screen.js (Sao.Screen).
-import { Group } from '../data'
-import type { DataRecord, FieldDescription, SearchOrder } from '../data'
-import { compareArrays } from '../domain'
-import type { Domain, SearchFields } from '../domain'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import { Group } from '@sao-vue/sdk'
+import type { DataRecord, FieldDescription, SearchOrder } from '@sao-vue/sdk'
+import { compareArrays } from '@sao-vue/sdk'
+import type { Domain, SearchFields } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { SearchController } from '../search/controller'
 import type { SearchControllerOptions, SearchInput, SearchPage } from '../search/controller'
 import { parseView } from '../views/parser'

@@ -4,7 +4,7 @@
 import moment from 'moment'
 import type { Moment } from 'moment'
 import { computed } from 'vue'
-import { DateOnly, DateTime, Time } from '../../../core/values/temporal'
+import { DateOnly, DateTime, Time } from '@sao-vue/sdk'
 import {
   dateFormat as resolveDateFormat,
   formatDate,
@@ -14,8 +14,8 @@ import {
   parseDate,
   parseDateTime,
   parseTime,
-} from '../../../core/values/temporal-format'
-import type { DataRecordLike } from '../../../data/types'
+} from '@sao-vue/sdk'
+import type { DataRecordLike } from '@sao-vue/sdk'
 import SaoIcon from '../../../shell/SaoIcon.vue'
 import { useFormContext } from '../context'
 import { recordLanguage, scalarField, temporalCanonical, useSyncedDraft } from './common'

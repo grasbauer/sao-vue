@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/window.js (Sao.Window.Search); see COPYRIGHT and LICENSE.
-import type { DataRecord, SearchOrder } from '../data'
-import type { Domain } from '../domain'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import type { RpcObject } from '../protocol/codec'
+import type { DataRecord, SearchOrder } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject } from '@sao-vue/sdk'
 import type { ScreenController } from '../screens/controller'
 
 export const searchWindowButtons = ['ok', 'add', 'remove', 'delete'] as const

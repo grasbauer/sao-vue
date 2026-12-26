@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { createApp, h, ref } from 'vue'
-import { Group, Model } from '../../src/data'
-import type { DataSession, FieldDescription } from '../../src/data'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataSession, FieldDescription } from '@sao-vue/sdk'
 import { ChatChannelClient, RecordChatController } from '../../src/features/chat/controller'
-import { english } from '../../src/i18n/locale'
+import { english } from '@sao-vue/sdk'
 import { ScreenController } from '../../src/screens/controller'
 import type { FormView as FormViewDescriptor } from '../../src/views/schema'
 import { FormViewController } from '../../src/views/form'

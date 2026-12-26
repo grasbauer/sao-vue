@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/chat.js channel RPC and subscription behavior.
-import type { DateTime } from '../../core/values/temporal'
-import type { RpcValue } from '../../protocol/codec'
-import type { RpcTransport } from '../../protocol/transport'
+import type { DateTime } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcTransport } from '@sao-vue/sdk'
 
 export type ChatFollowerType = 'user' | 'email' | string
 

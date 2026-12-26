@@ -1,12 +1,12 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/window.js Attachment and Note windows.
-import { unwrapParenthesizedLabel } from '../../core/labels'
-import { Group, Model } from '../../data'
-import type { DataRecord } from '../../data'
-import type { Locale } from '../../i18n/locale'
-import { english } from '../../i18n/locale'
+import { unwrapParenthesizedLabel } from '@sao-vue/sdk'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataRecord } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
 import { ScreenController } from '../../screens/controller'
-import type { ModelAccessProvider } from '../../services/metadata'
+import type { ModelAccessProvider } from '@sao-vue/sdk'
 import { FormWindowController } from '../../window/form'
 import { createWindowScreenView } from '../../window/screen-view'
 import { resourceReference } from './attachments'

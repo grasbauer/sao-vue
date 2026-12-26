@@ -4,7 +4,7 @@
 import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
 import { CodeScannerController } from '../../features/scanner/controller'
 import CodeScannerDialog from '../../features/scanner/CodeScannerDialog.vue'
-import { english } from '../../i18n/locale'
+import { english } from '@sao-vue/sdk'
 import SaoIcon from '../../shell/SaoIcon.vue'
 import type { IconName } from '../../shell/assets'
 import type { ViewScreen, WidgetRendererRegistry } from '../registry'

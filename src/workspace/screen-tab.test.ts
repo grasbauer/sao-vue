@@ -2,10 +2,10 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { english } from '../i18n/locale'
-import type { RpcValue } from '../protocol/codec'
-import type { RpcRequest } from '../protocol/transport'
-import { Group, Model } from '../data'
+import { english } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
+import { Group, Model } from '@sao-vue/sdk'
 import { ScreenController } from '../screens/controller'
 import type { ScreenOptions } from '../screens/controller'
 import { CalendarController } from '../views/calendar/controller'

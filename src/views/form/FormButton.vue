@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, ref, watch } from 'vue'
-import type { DataRecord } from '../../data'
+import type { DataRecord } from '@sao-vue/sdk'
 import type { ScreenButton } from '../../screens/view'
 import type { FormNode } from '../schema'
 import { useFormContext } from './context'

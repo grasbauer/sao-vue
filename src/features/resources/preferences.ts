@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // User preferences dialog controller ported from Tryton's sao/src/window.js.
-import { Group, Model } from '../../data'
-import type { DataSession } from '../../data'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataSession } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { ScreenController } from '../../screens/controller'
 import type { ScreenViewDefinition } from '../../screens/view'
 

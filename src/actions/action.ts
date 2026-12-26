@@ -1,13 +1,13 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/action.js action, keyword, report and URL dispatch.
-import { downloadFile } from '../core/files'
-import { unwrapParenthesizedLabel } from '../core/labels'
-import type { Domain } from '../domain'
-import { Decoder } from '../domain/pyson'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import type { RpcObject, RpcValue } from '../protocol/codec'
-import type { RpcTransport } from '../protocol/transport'
+import { downloadFile } from '@sao-vue/sdk'
+import { unwrapParenthesizedLabel } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import { Decoder } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import type { RpcTransport } from '@sao-vue/sdk'
 import type { ViewId, ViewType } from '../views/schema'
 import type { WorkspaceTabAttributes } from '../workspace/route'
 

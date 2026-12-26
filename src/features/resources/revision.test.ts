@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { DateTime } from '../../core/values/temporal'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { DateTime } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import {
   applyScreenRevision,
   initialRevisionForDialog,

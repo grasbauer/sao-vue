@@ -6,14 +6,14 @@ const locales = [
   'bg', 'ca', 'cs', 'de', 'es', 'es_419', 'et', 'fa', 'fi', 'fr', 'hu', 'id',
   'it', 'lo', 'lt', 'nl', 'pl', 'pt', 'ro', 'ru', 'sl', 'tr', 'uk', 'zh_CN',
 ]
-const catalogs = import.meta.glob<Record<string, string[]>>('../../locale/*.po', { import: 'default' })
+const catalogs = import.meta.glob<Record<string, string[]>>('../../../../locale/*.po', { import: 'default' })
 
 test('ships exactly the 24 pinned PO catalogs', () => {
-  expect(Object.keys(catalogs).sort()).toEqual(locales.map(code => `../../locale/${code}.po`).sort())
+  expect(Object.keys(catalogs).sort()).toEqual(locales.map(code => `../../../../locale/${code}.po`).sort())
 })
 
 test.each(locales)('compiles the %s catalog with translations', async (code) => {
-  const catalog = await catalogs[`../../locale/${code}.po`]()
+  const catalog = await catalogs[`../../../../locale/${code}.po`]()
   expect(Object.values(catalog).some(forms => forms.some(Boolean))).toBe(true)
 })
 

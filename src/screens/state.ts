@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/screen.js (Sao.Screen tree state).
-import { Model } from '../data'
-import type { DataRecord, Group } from '../data'
-import type { Domain } from '../domain'
-import { stringifyRpc } from '../protocol/codec'
-import type { RpcValue } from '../protocol/codec'
+import { Model } from '@sao-vue/sdk'
+import type { DataRecord, Group } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import { stringifyRpc } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
 import type { ViewDescriptor } from '../views/schema'
 import type { IdPath, ScreenViewState } from './view'
 

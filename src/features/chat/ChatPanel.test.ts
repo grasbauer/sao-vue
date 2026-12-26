@@ -3,9 +3,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DateTime } from '../../core/values/temporal'
-import type { RpcValue } from '../../protocol/codec'
-import type { RpcRequest, RpcTransport } from '../../protocol/transport'
+import { DateTime } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest, RpcTransport } from '@sao-vue/sdk'
 import ChatPanel from './ChatPanel.vue'
 import { ChatChannelClient, RecordChatController } from './controller'
 import type { ChatBus } from './controller'

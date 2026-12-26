@@ -2,8 +2,8 @@
 // Shared behavior ported from Tryton's sao/src/view/form.js (Sao.View.Form.BinaryMixin).
 import { computed, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
-import { downloadFile, readFileData } from '../../../core/files'
-import type { DataRecordLike, FieldAdapter } from '../../../data/types'
+import { downloadFile, readFileData } from '@sao-vue/sdk'
+import type { DataRecordLike, FieldAdapter } from '@sao-vue/sdk'
 import { useFormContext } from '../context'
 import { scalarField } from './common'
 import type { ScalarWidgetProps } from './common'

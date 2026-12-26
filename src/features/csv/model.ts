@@ -2,14 +2,14 @@
 // CSV field trees, dialect handling and row conversion ported from sao/src/window.js.
 import moment from 'moment'
 import Papa from 'papaparse'
-import { binaryString } from '../../core/files'
-import { unwrapParenthesizedLabel } from '../../core/labels'
-import { Decimal } from '../../core/values/decimal'
-import { Duration, formatDuration } from '../../core/values/duration'
-import { DateOnly, DateTime } from '../../core/values/temporal'
-import { momentFormat } from '../../core/values/temporal-format'
-import type { FieldDescription } from '../../data'
-import type { RpcValue } from '../../protocol/codec'
+import { binaryString } from '@sao-vue/sdk'
+import { unwrapParenthesizedLabel } from '@sao-vue/sdk'
+import { Decimal } from '@sao-vue/sdk'
+import { Duration, formatDuration } from '@sao-vue/sdk'
+import { DateOnly, DateTime } from '@sao-vue/sdk'
+import { momentFormat } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
 
 export const BOM_UTF8 = '\uFEFF'
 

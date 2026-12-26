@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Icon lookup and conversion ported from Sao.common.IconFactory in sao/src/common.js.
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { iconUrl } from './assets'
 import type { IconName } from './assets'
 

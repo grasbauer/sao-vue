@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { AuthApi } from '../../src/auth/api'
-import { Model } from '../../src/data'
+import { Model } from '@sao-vue/sdk'
 import { EmailComposeController } from '../../src/features/email/controller'
-import { createRpcTransport } from '../../src/protocol/transport'
+import { createRpcTransport } from '@sao-vue/sdk'
 
 const [baseUrl, database, password] = process.argv.slice(2)
 let cookie = ''

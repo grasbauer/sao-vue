@@ -1,12 +1,12 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { createApp, h } from 'vue'
-import { DateTime } from '../../src/core/values/temporal'
+import { DateTime } from '@sao-vue/sdk'
 import ChatPanel from '../../src/features/chat/ChatPanel.vue'
 import { ChatChannelClient, RecordChatController } from '../../src/features/chat/controller'
 import type { ChatFollower, ChatMessage } from '../../src/features/chat/controller'
-import { english } from '../../src/i18n/locale'
-import type { RpcValue } from '../../src/protocol/codec'
-import type { RpcRequest, RpcTransport } from '../../src/protocol/transport'
+import { english } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest, RpcTransport } from '@sao-vue/sdk'
 
 const listening = new URLSearchParams(location.search).get('listening') === '1'
 const timestamp = DateTime.fromUTC({ year: 2026, month: 11, day: 17, hour: 10, minute: 30 })

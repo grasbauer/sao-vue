@@ -1,5 +1,4 @@
 import moment from 'moment'
-import { shallowRef } from 'vue'
 
 type Catalog = Readonly<Record<string, readonly string[]>>
 type Value = string | number
@@ -13,8 +12,8 @@ export interface Locale {
   ngettext(singular: string, plural: string, count: number, ...values: Value[]): string
 }
 
-const catalogs = import.meta.glob<Catalog>('../../locale/*.po', { import: 'default' })
-const momentLocales: Partial<Record<string, () => Promise<unknown>>> = import.meta.glob('../../node_modules/moment/dist/locale/*.js')
+const catalogs = import.meta.glob<Catalog>('../../../../locale/*.po', { import: 'default' })
+const momentLocales: Partial<Record<string, () => Promise<unknown>>> = import.meta.glob('../../../../node_modules/moment/dist/locale/*.js')
 const rtlScripts = new Set(['Arab', 'Hebr', 'Nkoo', 'Rohg', 'Samr', 'Syrc', 'Thaa', 'Adlm'])
 const placeholders = /%([1-9]\d*)/g
 
@@ -89,8 +88,19 @@ export interface DynamicLocale extends Locale {
   setLocale(locale: Locale): void
 }
 
-export function createDynamicLocale(initial: Locale = english): DynamicLocale {
-  const current = shallowRef(initial)
+export interface LocaleReference {
+  value: Locale
+}
+
+export type LocaleReferenceFactory = (value: Locale) => LocaleReference
+
+const plainLocaleReference: LocaleReferenceFactory = value => ({ value })
+
+export function createDynamicLocale(
+  initial: Locale = english,
+  createReference: LocaleReferenceFactory = plainLocaleReference,
+): DynamicLocale {
+  const current = createReference(initial)
   return {
     get language() { return current.value.language },
     get direction() { return current.value.direction },
@@ -113,8 +123,8 @@ export function isDynamicLocale(locale: Locale): locale is DynamicLocale {
 async function loadMomentLocale(tag: Intl.Locale): Promise<void> {
   if (tag.language === 'en') return
   const exact = tag.baseName.toLowerCase()
-  const exactLoad = momentLocales[`../../node_modules/moment/dist/locale/${exact}.js`]
-  const baseLoad = momentLocales[`../../node_modules/moment/dist/locale/${tag.language}.js`]
+  const exactLoad = momentLocales[`../../../../node_modules/moment/dist/locale/${exact}.js`]
+  const baseLoad = momentLocales[`../../../../node_modules/moment/dist/locale/${tag.language}.js`]
   const load = exactLoad ?? baseLoad
   if (!load) return
   const activeLocale = moment.locale()
@@ -133,7 +143,7 @@ export async function loadLocale(language: string, direction?: Direction): Promi
   const candidates = parts.map((_, index) => parts.slice(0, parts.length - index).join('_'))
   if (tag.script && tag.region) candidates.splice(-1, 0, `${tag.language}_${tag.region}`)
   for (const candidate of candidates) {
-    const load = catalogs[`../../locale/${candidate}.po`]
+    const load = catalogs[`../../../../locale/${candidate}.po`]
     if (load) return createLocale(normalizeLanguage(candidate), await load(), direction)
   }
   return direction ? createLocale(new Intl.Locale('en'), undefined, direction) : english

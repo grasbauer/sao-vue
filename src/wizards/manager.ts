@@ -2,7 +2,7 @@
 // Composition helpers for wizard dialog and workspace-tab hosts.
 import { ActionDispatcher } from '../actions/action'
 import type { ActionDispatcherPorts, ActionValue } from '../actions/action'
-import type { RpcObject } from '../protocol/codec'
+import type { RpcObject } from '@sao-vue/sdk'
 import type { Workspace } from '../workspace/tabs'
 import { WizardWorkspaceTab } from './tab'
 import { WizardDialogController, WizardFormController } from './wizard'

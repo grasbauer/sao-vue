@@ -2,10 +2,10 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import type { DataSession } from '../data'
-import type { RpcRequest } from '../protocol/transport'
-import type { RpcValue } from '../protocol/codec'
-import { RpcError } from '../protocol/errors'
+import type { DataSession } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
 import { Workspace } from '../workspace/tabs'
 import { WizardManager } from './manager'
 import { WizardDialogController, WizardFormController } from './wizard'

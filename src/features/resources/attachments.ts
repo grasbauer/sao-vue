@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/window.js attachment resource helpers.
-import { downloadFile, safeLinkUrl } from '../../core/files'
-import type { DataRecord } from '../../data'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { downloadFile, safeLinkUrl } from '@sao-vue/sdk'
+import type { DataRecord } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 
 export interface AttachmentRow {
   readonly id: number

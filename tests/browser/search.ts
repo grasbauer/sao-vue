@@ -1,6 +1,6 @@
 import { createApp, h } from 'vue'
-import { Group, Model } from '../../src/data'
-import { createRpcTransport } from '../../src/protocol/transport'
+import { Group, Model } from '@sao-vue/sdk'
+import { createRpcTransport } from '@sao-vue/sdk'
 import { SearchBookmarks } from '../../src/search/bookmarks'
 import { SearchController } from '../../src/search/controller'
 import SearchPanel from '../../src/search/SearchPanel.vue'

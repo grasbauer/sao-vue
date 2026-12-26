@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { nextTick, onMounted, onUnmounted, shallowRef, ref, watch } from 'vue'
-import { isDynamicLocale, loadLocale } from '../i18n/locale'
-import type { Direction, Locale } from '../i18n/locale'
-import { RpcError } from '../protocol/errors'
-import { BusService, createBusId } from '../services/bus'
+import { isDynamicLocale, loadLocale } from '@sao-vue/sdk'
+import type { Direction, Locale } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
+import { BusService, createBusId } from '@sao-vue/sdk'
 import { AuthApi, AuthCancelled, authStatus, trytonSeries } from './api'
 import type { AskChallenge, AuthService, Challenge } from './api'
 import { databaseFromHash, openServicePopup, popupDisabled } from './browser'

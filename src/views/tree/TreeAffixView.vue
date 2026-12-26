@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { ref, watch } from 'vue'
-import type { DataRecord } from '../../data'
+import type { DataRecord } from '@sao-vue/sdk'
 import type { TreeAffix, TreeSymbol } from './columns'
 import type { AffixState } from './columns'
 

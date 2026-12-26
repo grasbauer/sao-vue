@@ -4,8 +4,8 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
-import type { DataSession } from '../data'
-import type { RpcValue } from '../protocol/codec'
+import type { DataSession } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
 import { WizardManager } from './manager'
 import WizardManagerHost from './WizardManagerHost.vue'
 

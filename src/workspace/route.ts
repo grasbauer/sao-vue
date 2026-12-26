@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/sao.js URL codec and sao/src/screen.js get_url.
-import type { Domain } from '../domain'
-import { parseRpc, stringifyRpc } from '../protocol/codec'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { Domain } from '@sao-vue/sdk'
+import { parseRpc, stringifyRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { ViewId, ViewType } from '../views/schema'
 
 export interface WorkspaceTabAttributes {

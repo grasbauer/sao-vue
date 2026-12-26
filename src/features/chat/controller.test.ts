@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { DateTime } from '../../core/values/temporal'
-import type { RpcValue } from '../../protocol/codec'
-import type { RpcRequest, RpcTransport } from '../../protocol/transport'
+import { DateTime } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest, RpcTransport } from '@sao-vue/sdk'
 import { ChatChannelClient, RecordChatController } from './controller'
 import type { ChatBus, ChatFollower } from './controller'
 

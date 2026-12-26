@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/wizard.js wizard lifecycle, transitions and host behavior.
-import { Group, Model } from '../data'
-import type { DataRecord, DataSession } from '../data'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataRecord, DataSession } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import { ScreenController } from '../screens/controller'
 import type { ScreenView, ScreenViewDefinition } from '../screens/view'
 import type { ViewDescriptor } from '../views/schema'

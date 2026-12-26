@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.URL, Email, CallTo and SIP).
 import { computed, ref, watch } from 'vue'
-import { safeLinkUrl, schemeLinkUrl } from '../../../core/files'
+import { safeLinkUrl, schemeLinkUrl } from '@sao-vue/sdk'
 import { iconUrl as localIconUrl } from '../../../shell/assets'
 import type { IconName } from '../../../shell/assets'
 import { useFormContext } from '../context'

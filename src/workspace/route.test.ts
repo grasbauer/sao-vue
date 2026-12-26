@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it } from 'vitest'
-import { DateOnly } from '../core/values/temporal'
+import { DateOnly } from '@sao-vue/sdk'
 import {
   decodeLegacyPath,
   decodeWorkspaceHash,

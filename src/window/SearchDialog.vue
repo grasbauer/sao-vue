@@ -2,9 +2,9 @@
 /* global HTMLElement, document */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import type { DataRecord } from '../data'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { DataRecord } from '@sao-vue/sdk'
 import { applicationError } from './common'
 import type { SearchWindowController } from './search'
 import DialogHeader from './DialogHeader.vue'

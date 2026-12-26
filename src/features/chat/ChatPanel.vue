@@ -3,9 +3,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/chat.js modal panel.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { dateFormat, formatDateTime } from '../../core/values/temporal-format'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
+import { dateFormat, formatDateTime } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from '../../shell/SaoIcon.vue'
 import { sizedAvatarUrl } from '../../shell/assets'
 import type { ChatFollower, RecordChatController } from './controller'

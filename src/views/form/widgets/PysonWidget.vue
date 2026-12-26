@@ -2,8 +2,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.PYSON).
 import { computed } from 'vue'
-import { Decoder, Encoder, stringify } from '../../../domain/pyson'
-import { encodePysonSource } from '../../../domain/pyson/source'
+import { Decoder, Encoder, stringify } from '@sao-vue/sdk'
+import { encodePysonSource } from '@sao-vue/sdk'
 import { iconUrl } from '../../../shell/assets'
 import { useFormContext } from '../context'
 import { evalNumberAttribute, recordLanguage, scalarField, useSyncedDraft } from './common'

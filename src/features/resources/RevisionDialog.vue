@@ -2,9 +2,9 @@
 /* global HTMLElement, document */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
-import { DateTime } from '../../core/values/temporal'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import { DateTime } from '@sao-vue/sdk'
 import { formatRevision } from './revision'
 import type { RevisionEntry } from './revision'
 

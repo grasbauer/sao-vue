@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { MemoryRpcCache } from '../protocol/cache'
-import { stringifyRpc } from '../protocol/codec'
-import type { RpcObject, RpcValue } from '../protocol/codec'
-import { RpcError } from '../protocol/errors'
-import { createRpcTransport, readRpcResponse, rpcRequestHeaders } from '../protocol/transport'
-import type { RpcMutationHandlers } from '../protocol/transport'
+import { MemoryRpcCache } from '@sao-vue/sdk'
+import { stringifyRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
+import { createRpcTransport, readRpcResponse, rpcRequestHeaders } from '@sao-vue/sdk'
+import type { RpcMutationHandlers } from '@sao-vue/sdk'
 import { isDatabase, isUserId } from './repository'
 
 export const trytonSeries = import.meta.env.VITE_TRYTON_SERIES || '8.3'

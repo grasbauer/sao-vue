@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Notification menu behavior ported from Tryton's sao/src/notification.js.
 import type { ActionValue } from '../actions/action'
-import type { RpcObject } from '../protocol/codec'
+import type { RpcObject } from '@sao-vue/sdk'
 import type { WorkspaceTabAttributes } from '../workspace/route'
 import type { ShellSession } from './menu'
 

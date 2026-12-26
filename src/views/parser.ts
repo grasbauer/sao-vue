@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view.js, sao/src/screen.js and sao/src/view/.
-import type { FieldDescription } from '../data/types'
+import type { FieldDescription } from '@sao-vue/sdk'
 import { graphTypes, viewTypes } from './schema'
 import type {
   CalendarView, FieldNode, FormLayout, FormNode, GraphField, GraphView, TreeNode, TreeView,

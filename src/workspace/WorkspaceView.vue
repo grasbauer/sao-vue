@@ -2,8 +2,8 @@
 /* global Event, HTMLDetailsElement, HTMLElement, KeyboardEvent, MouseEvent, Node, ResizeObserver, document, window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import { installSaoCompatibility, registerSaoTabOpener } from '../extensions/compatibility'
 import type { SaoCompatibilityWindow } from '../extensions/compatibility'
 import RecordChatPanel from '../features/chat/ChatPanel.vue'

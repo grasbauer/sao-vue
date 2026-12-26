@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Image).
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { imageMaxSize, imageUrl, revokeObjectUrl, transparentImageUrl } from '../../../core/files'
+import { imageMaxSize, imageUrl, revokeObjectUrl, transparentImageUrl } from '@sao-vue/sdk'
 import { iconUrl } from '../../../shell/assets'
 import { useFormContext } from '../context'
 import type { ScalarWidgetProps } from './common'

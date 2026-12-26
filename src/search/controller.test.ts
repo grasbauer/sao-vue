@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Group, Model } from '../data'
+import { Group, Model } from '@sao-vue/sdk'
 import type { SearchControllerOptions } from './controller'
 import { SearchController } from './controller'
 import { filterChips, filterText, withoutFilterChip } from './filters'
-import { Eval, Encoder } from '../domain/pyson'
-import type { RpcValue } from '../protocol/codec'
-import type { RpcRequest } from '../protocol/transport'
+import { Eval, Encoder } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 
 const fields = {
   name: { string: 'Name', type: 'char' },

@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Integer and Sao.View.Form.Float).
 import { computed, nextTick, ref, watchEffect } from 'vue'
-import type { DataRecordLike } from '../../../data/types'
+import type { DataRecordLike } from '@sao-vue/sdk'
 import { useFormContext } from '../context'
 import { recordLanguage, scalarField, useSyncedDraft } from './common'
 import type { ScalarWidgetProps } from './common'

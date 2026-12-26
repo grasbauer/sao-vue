@@ -2,8 +2,8 @@
 /* global DataTransferItem, DragEvent, Event, File, HTMLDetailsElement, HTMLElement, HTMLInputElement, getComputedStyle, navigator, window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import type { AttachmentMenuEntry } from '../features/resources/attachments'
 import type { ActionValue } from '../actions/action'
 import type { ModelToolbars, ToolbarScreenLike } from '../actions/tab'
@@ -11,7 +11,7 @@ import { installSaoModelAccessProvider, saoPluginRegistry, subscribeSaoPluginReg
 import type { SaoCompatibilityWindow } from '../extensions/compatibility'
 import { collectPluginEntries, pluginActionData } from '../extensions/plugins'
 import type { SaoPluginKeyword, SaoPluginMenuEntry } from '../extensions/plugins'
-import type { ModelAccessProvider } from '../services/metadata'
+import type { ModelAccessProvider } from '@sao-vue/sdk'
 import SaoIcon from '../shell/SaoIcon.vue'
 import type { IconName } from '../shell/assets'
 import { splitWorkspaceHash, workspaceHash } from './route'

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { expect, test, vi } from 'vitest'
-import { BusService } from '../services/bus'
+import { BusService } from '@sao-vue/sdk'
 import { AuthApi } from './api'
 import { SessionRepository } from './repository'
 import { SessionController } from './session'

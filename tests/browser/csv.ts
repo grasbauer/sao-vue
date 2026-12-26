@@ -1,9 +1,9 @@
 /* global document, window */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { createApp, h, shallowRef } from 'vue'
-import { Model } from '../../src/data'
-import type { RpcObject, RpcValue } from '../../src/protocol/codec'
-import type { RpcRequest } from '../../src/protocol/transport'
+import { Model } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import type { ScreenController } from '../../src/screens/controller'
 import CsvDialog from '../../src/features/csv/CsvDialog.vue'
 import { CsvExportController, CsvImportController } from '../../src/features/csv/controller'

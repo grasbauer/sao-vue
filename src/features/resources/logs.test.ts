@@ -2,11 +2,11 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { DateTime } from '../../core/values/temporal'
-import { DataRecord, Group, Model } from '../../data'
-import type { FieldDescription } from '../../data'
-import type { RpcValue } from '../../protocol/codec'
-import type { RpcRequest } from '../../protocol/transport'
+import { DateTime } from '@sao-vue/sdk'
+import { DataRecord, Group, Model } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import { TreeViewController } from '../../views/tree/controller'
 import { fetchRecordLog, RecordLogController } from './logs'
 

@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/screen.js (Sao.ScreenContainer).
-import type { DomainParser, SearchFieldDefinition } from '../domain'
+import type { DomainParser, SearchFieldDefinition } from '@sao-vue/sdk'
 
 export interface FilterRange {
   from: string

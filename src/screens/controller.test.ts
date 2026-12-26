@@ -2,10 +2,10 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { Group, Model } from '../data'
-import type { Domain } from '../domain'
-import type { RpcValue } from '../protocol/codec'
-import type { RpcRequest } from '../protocol/transport'
+import { Group, Model } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import { ScreenController } from './controller'
 import type { ScreenOptions } from './controller'
 import type { ScreenView, ScreenViewState } from './view'

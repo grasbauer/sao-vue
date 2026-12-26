@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import './shell/theme.css'
-import type { Locale } from './i18n/locale'
+import type { Locale } from '@sao-vue/sdk'
 
 defineProps<{ locale?: Locale }>()
 </script>

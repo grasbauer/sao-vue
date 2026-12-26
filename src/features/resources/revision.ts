@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Revision selection and application rules ported from Tryton's sao/src/tab.js.
-import { formatDateTime } from '../../core/values/temporal-format'
-import { DateTime } from '../../core/values/temporal'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { formatDateTime } from '@sao-vue/sdk'
+import { DateTime } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 
 export interface RevisionEntry {
   readonly at: DateTime

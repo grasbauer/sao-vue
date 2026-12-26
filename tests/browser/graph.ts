@@ -1,14 +1,14 @@
 import { createApp, h, ref } from 'vue'
-import { DateOnly } from '../../src/core/values/temporal'
-import { Group, Model } from '../../src/data'
-import type { DataSession, FieldDescription } from '../../src/data'
+import { DateOnly } from '@sao-vue/sdk'
+import { Group, Model } from '@sao-vue/sdk'
+import type { DataSession, FieldDescription } from '@sao-vue/sdk'
 import type { GraphType } from '../../src/views/schema'
 import { parseView } from '../../src/views/parser'
 import type { GraphView } from '../../src/views/schema'
 import SaoGraph from '../../src/views/graph/GraphView.vue'
 import { GraphController } from '../../src/views/graph/controller'
 import type { GraphActionData } from '../../src/views/graph/controller'
-import type { RpcObject } from '../../src/protocol/codec'
+import type { RpcObject } from '@sao-vue/sdk'
 
 const session: DataSession = {
   context: { language: 'en', date_format: '%d/%m/%Y' },

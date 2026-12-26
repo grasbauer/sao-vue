@@ -3,7 +3,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
 import type { ToolbarScreenLike } from '../actions/tab'
-import type { ModelAccessRights } from '../services/metadata'
+import type { ModelAccessRights } from '@sao-vue/sdk'
 import {
   installSaoCompatibility,
   installSaoModelAccessProvider,

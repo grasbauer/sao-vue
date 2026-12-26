@@ -2,7 +2,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Document).
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { createObjectUrl, guessMimetype, revokeObjectUrl } from '../../../core/files'
+import { createObjectUrl, guessMimetype, revokeObjectUrl } from '@sao-vue/sdk'
 import { useFormContext } from '../context'
 import type { ScalarWidgetProps } from './common'
 import { useBinaryWidget } from './binary'

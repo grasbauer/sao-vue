@@ -2,8 +2,8 @@
 /* global HTMLElement, document, File, MouseEvent, KeyboardEvent, Event, HTMLInputElement */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoInfoBar from '../../window/SaoInfoBar.vue'
 import '../../window/window.css'
 import CsvFieldList from './CsvFieldList.vue'

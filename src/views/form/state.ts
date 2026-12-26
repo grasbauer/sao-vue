@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js and sao/src/common.js.
-import type { DataRecordLike } from '../../data/types'
-import { Decoder as PysonDecoder } from '../../domain/pyson'
-import type { Domain } from '../../domain'
-import type { Locale } from '../../i18n/locale'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import type { DataRecordLike } from '@sao-vue/sdk'
+import { Decoder as PysonDecoder } from '@sao-vue/sdk'
+import type { Domain } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { ScreenButton } from '../../screens/view'
 import { iconUrl } from '../../shell/assets'
 import type { IconName } from '../../shell/assets'

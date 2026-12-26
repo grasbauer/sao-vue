@@ -3,8 +3,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import type { RpcValue } from '../protocol/codec'
-import type { RpcRequest, RpcTransport } from '../protocol/transport'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest, RpcTransport } from '@sao-vue/sdk'
 import { ChatChannelClient, RecordChatController } from '../features/chat/controller'
 import { saoPluginRegistry } from '../extensions/compatibility'
 import type { SaoCompatibilityWindow } from '../extensions/compatibility'

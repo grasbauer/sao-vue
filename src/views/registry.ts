@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import type { Component } from 'vue'
-import type { DataRecordLike } from '../data/types'
+import type { DataRecordLike } from '@sao-vue/sdk'
 import type { FormField, TreeField } from './schema'
 
 export interface ViewScreen {

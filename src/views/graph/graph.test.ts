@@ -2,12 +2,12 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { Decimal } from '../../core/values/decimal'
-import { Duration } from '../../core/values/duration'
-import { DateOnly, DateTime } from '../../core/values/temporal'
-import { Group, Model } from '../../data'
-import type { FieldDescription } from '../../data/types'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
+import { Decimal } from '@sao-vue/sdk'
+import { Duration } from '@sao-vue/sdk'
+import { DateOnly, DateTime } from '@sao-vue/sdk'
+import { Group, Model } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { GraphType } from '../schema'
 import { parseView } from '../parser'
 import type { GraphField, GraphView } from '../schema'

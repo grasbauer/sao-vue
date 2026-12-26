@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /* global MouseEvent, Event, HTMLOptionElement, HTMLInputElement */
 import { computed, nextTick, reactive, useId, useTemplateRef } from 'vue'
-import type { DomainParser } from '../domain'
-import type { Locale } from '../i18n/locale'
+import type { DomainParser } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import DialogHeader from '../window/DialogHeader.vue'
 import { filterChoices, filterText, numericFilter, selectionFilter, temporalFilterType } from './filters'
 import type { FilterRange, FilterValue } from './filters'

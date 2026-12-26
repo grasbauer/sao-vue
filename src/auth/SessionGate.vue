@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Locale } from '../i18n/locale'
+import type { Locale } from '@sao-vue/sdk'
 import AuthenticatedShell from '../shell/AuthenticatedShell.vue'
 import SaoShell from '../shell/SaoShell.vue'
 import { useSessionGate } from './useSessionGate'

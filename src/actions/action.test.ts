@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { parseRpc } from '../protocol/codec'
-import type { RpcObject, RpcValue } from '../protocol/codec'
-import type { RpcRequest } from '../protocol/transport'
+import { parseRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import { ActionDispatcher, evaluateAction } from './action'
 import type { ActionSession, ActionValue } from './action'
 

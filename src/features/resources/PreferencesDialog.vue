@@ -2,8 +2,8 @@
 /* global HTMLElement, document */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watchEffect } from 'vue'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import { SaoForm, FormViewController } from '../../views/form'
 import type { FormDescriptor } from '../../views/form'
 import DialogHeader from '../../window/DialogHeader.vue'

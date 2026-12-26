@@ -2,8 +2,8 @@
 /* global HTMLElement, document */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from '../shell/SaoIcon.vue'
 import type { IconName } from '../shell/assets'
 import type { ActiveCommonDialog, CommonDialogResult, CommonDialogs } from './common'

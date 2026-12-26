@@ -15,7 +15,7 @@ function port(name: string, run: () => void) {
 }
 
 afterAll(() => {
-  const rig = new URL('../../test-rig/oracle/', import.meta.url)
+  const rig = new URL('../../../../test-rig/oracle/', import.meta.url)
   const rows = (file: string) => readFileSync(new URL(file, rig), 'utf8').trim().split('\n').slice(1)
   const upstream = rows('upstream-cases.tsv').filter(row => /\tDomainInversion[ .]/.test(row))
   const mapping = rows('domain-inversion-ports.tsv').map(row => row.split('\t'))

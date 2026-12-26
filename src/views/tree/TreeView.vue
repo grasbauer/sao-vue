@@ -2,7 +2,7 @@
 /* global MouseEvent, Event, HTMLInputElement, KeyboardEvent, Element, DragEvent, HTMLElement, Node, document, window, IntersectionObserver, ResizeObserver */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { DataRecord } from '../../data'
+import type { DataRecord } from '@sao-vue/sdk'
 import type { ViewScreen } from '../registry'
 import type { TreeView as TreeDescriptor } from '../schema'
 import TreeAffixView from './TreeAffixView.vue'

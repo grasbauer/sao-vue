@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /* global Element, Event, HTMLButtonElement, HTMLDetailsElement, HTMLElement, HTMLFormElement, document, window */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from './SaoIcon.vue'
 import NotificationBadge from './NotificationBadge.vue'
 import { useShellControls } from './useShellControls'

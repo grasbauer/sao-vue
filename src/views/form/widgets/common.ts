@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { reactive, watch } from 'vue'
 import type { Ref } from 'vue'
-import type { DataRecordLike, FieldAdapter } from '../../../data/types'
+import type { DataRecordLike, FieldAdapter } from '@sao-vue/sdk'
 import type { FormField } from '../../schema'
 import type { FieldWidgetState } from '../state'
 

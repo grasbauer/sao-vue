@@ -2,8 +2,8 @@
 /* global HTMLElement, document, setTimeout, clearTimeout */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from '../../shell/SaoIcon.vue'
 import '../../window/window.css'
 import type { CodeScannerController } from './controller'

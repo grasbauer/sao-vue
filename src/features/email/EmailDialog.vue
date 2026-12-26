@@ -2,8 +2,8 @@
 /* global HTMLElement, HTMLInputElement, HTMLSelectElement, document, File, Event */
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from '../../shell/SaoIcon.vue'
 import RichTextToolbar from '../../views/form/widgets/RichTextToolbar.vue'
 import SaoInfoBar from '../../window/SaoInfoBar.vue'

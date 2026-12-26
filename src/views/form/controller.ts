@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form).
 import { nextTick, ref, toRaw } from 'vue'
-import type { DataRecord } from '../../data'
-import type { DataRecordLike } from '../../data/types'
+import type { DataRecord } from '@sao-vue/sdk'
+import type { DataRecordLike } from '@sao-vue/sdk'
 import type { ScreenButton, ScreenView } from '../../screens/view'
 import { viewFields } from '../../screens/view'
 import type { ViewScreen } from '../registry'

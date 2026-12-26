@@ -1,10 +1,10 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Plugin registry and Translate View behavior ported from Tryton's sao/src/plugins.js.
-import type { Domain } from '../domain'
-import type { Locale } from '../i18n/locale'
-import { english } from '../i18n/locale'
-import type { RpcValue } from '../protocol/codec'
-import type { ModelAccessProvider } from '../services/metadata'
+import type { Domain } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { ModelAccessProvider } from '@sao-vue/sdk'
 import { toolbarActionData } from '../actions/tab'
 import type { ToolbarScreenLike } from '../actions/tab'
 import type { WorkspaceTabAttributes } from '../workspace/route'

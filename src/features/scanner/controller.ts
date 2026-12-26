@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Framework-free barcode scanner controller ported from sao/src/window.js.
-import { english } from '../../i18n/locale'
-import type { Locale } from '../../i18n/locale'
-import { RpcError } from '../../protocol/errors'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
 import { playSound } from '../../shell/assets'
 import type { Sound } from '../../shell/assets'
 

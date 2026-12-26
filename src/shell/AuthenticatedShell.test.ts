@@ -4,10 +4,10 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionController } from '../auth/session'
-import type { RpcValue } from '../protocol/codec'
-import { RpcError } from '../protocol/errors'
-import type { RpcRequest } from '../protocol/transport'
-import { BusService } from '../services/bus'
+import type { RpcValue } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
+import { BusService } from '@sao-vue/sdk'
 import AuthenticatedShell from './AuthenticatedShell.vue'
 
 const menuAction = JSON.stringify({

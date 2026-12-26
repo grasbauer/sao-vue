@@ -15,6 +15,17 @@ export default defineConfig(
     },
   },
   {
+    files: ['packages/sdk/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['vue', 'vue/*'],
+          message: 'packages/sdk is framework-neutral and must not import Vue.',
+        }],
+      }],
+    },
+  },
+  {
     files: ['test-rig/**/*.mjs'],
     languageOptions: {
       globals: { console: 'readonly', URL: 'readonly' },

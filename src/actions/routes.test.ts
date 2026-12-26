@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { DateOnly } from '../core/values/temporal'
-import { parseRpc } from '../protocol/codec'
-import type { RpcObject, RpcValue } from '../protocol/codec'
-import type { RpcRequest } from '../protocol/transport'
+import { DateOnly } from '@sao-vue/sdk'
+import { parseRpc } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import { decodeLegacyPath } from '../workspace/route'
 import { workspaceDeepLinkOpen } from '../workspace/router'
 import { Workspace, WorkspaceTab } from '../workspace/tabs'

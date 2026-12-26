@@ -9,10 +9,10 @@ import type { EmailComposeRecord, EmailControllerOptions } from './controller'
 import EmailDialog from './EmailDialog.vue'
 import EmailDialogHost from './EmailDialogHost.vue'
 import { EmailDialogs } from './dialogs'
-import type { DataSession } from '../../data'
-import { english } from '../../i18n/locale'
-import type { RpcValue } from '../../protocol/codec'
-import type { RpcTransport } from '../../protocol/transport'
+import type { DataSession } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { RpcValue } from '@sao-vue/sdk'
+import type { RpcTransport } from '@sao-vue/sdk'
 
 
 beforeEach(() => {

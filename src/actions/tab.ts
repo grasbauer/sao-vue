@@ -1,8 +1,8 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Framework-free toolbar action and email behavior ported from Tryton's sao/src/tab.js.
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { ActionDispatcher, ActionValue } from './action'
 
 export interface ToolbarRecord {

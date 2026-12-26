@@ -2,10 +2,10 @@
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { describe, expect, it, vi } from 'vitest'
-import { DataRecord, Group, Model } from '../../data'
-import type { FieldDescription } from '../../data'
-import type { RpcObject, RpcValue } from '../../protocol/codec'
-import type { RpcRequest } from '../../protocol/transport'
+import { DataRecord, Group, Model } from '@sao-vue/sdk'
+import type { FieldDescription } from '@sao-vue/sdk'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
+import type { RpcRequest } from '@sao-vue/sdk'
 import { AttachmentWindowController, NoteWindowController } from './windows'
 
 const writableAccess = {

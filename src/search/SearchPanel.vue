@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /* global KeyboardEvent */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef } from 'vue'
-import { humanize } from '../core/values/humanize'
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { humanize } from '@sao-vue/sdk'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SearchFilters from './SearchFilters.vue'
 import { filterChips, withoutFilterChip } from './filters'
 import SaoIcon from '../shell/SaoIcon.vue'

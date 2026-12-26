@@ -1,6 +1,6 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Adapters from screen and form command ports to the action dispatcher.
-import type { RpcObject, RpcValue } from '../protocol/codec'
+import type { RpcObject, RpcValue } from '@sao-vue/sdk'
 import type { ScreenCommandPorts } from '../screens/controller'
 import type { FormActionPorts, LinkActionValue } from '../views/form/state'
 import type { ActionDispatcher, ActionValue } from './action'

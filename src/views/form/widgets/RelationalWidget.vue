@@ -4,12 +4,12 @@
 // Ported from Tryton's sao/src/view/form.js (Sao.View.Form.Many2One/One2One/Reference)
 // and sao/src/common.js (InputCompletion/update_completion).
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { Model } from '../../../data'
-import type { FieldAdapter } from '../../../data/types'
-import type { RpcObject } from '../../../protocol/codec'
-import { DomainParser } from '../../../domain'
+import { Model } from '@sao-vue/sdk'
+import type { FieldAdapter } from '@sao-vue/sdk'
+import type { RpcObject } from '@sao-vue/sdk'
+import { DomainParser } from '@sao-vue/sdk'
 import { ScreenController } from '../../../screens/controller'
-import { english } from '../../../i18n/locale'
+import { english } from '@sao-vue/sdk'
 import { iconUrl } from '../../../shell/assets'
 import SearchDialog from '../../../window/SearchDialog.vue'
 import FormDialog from '../../../window/FormDialog.vue'

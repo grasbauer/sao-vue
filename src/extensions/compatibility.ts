@@ -1,7 +1,7 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Browser-global compatibility surface used by legacy custom.js scripts.
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import type { WorkspaceTabAttributes } from '../workspace/route'
 import { createTranslatePlugin } from './plugins'
 import type { LazyModelAccessProvider, SaoPluginRegistry } from './plugins'

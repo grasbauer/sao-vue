@@ -2,9 +2,9 @@
 /* global KeyboardEvent, Event, HTMLInputElement */
 import moment from 'moment'
 import { computed, useTemplateRef } from 'vue'
-import { dateFormat, momentFormat } from '../core/values/temporal-format'
-import { Decoder } from '../domain/pyson'
-import type { Locale } from '../i18n/locale'
+import { dateFormat, momentFormat } from '@sao-vue/sdk'
+import { Decoder } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
 import SaoIcon from '../shell/SaoIcon.vue'
 
 const props = defineProps<{

@@ -1,9 +1,9 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 // Ported from Tryton's sao/src/common.js modal helpers; see COPYRIGHT and LICENSE.
-import { english } from '../i18n/locale'
-import type { Locale } from '../i18n/locale'
-import { RpcError } from '../protocol/errors'
-import type { RpcObject } from '../protocol/codec'
+import { english } from '@sao-vue/sdk'
+import type { Locale } from '@sao-vue/sdk'
+import { RpcError } from '@sao-vue/sdk'
+import type { RpcObject } from '@sao-vue/sdk'
 
 export function ellipsize(value: string, length: number, locale: Locale = english): string {
   if (value.length <= length) return value

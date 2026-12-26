@@ -15,7 +15,7 @@ afterAll(() => {
   if (previousTimezone === undefined) delete process.env.TZ
   else process.env.TZ = previousTimezone
 
-  const rig = new URL('../../test-rig/oracle/', import.meta.url)
+  const rig = new URL('../../../../test-rig/oracle/', import.meta.url)
   const manifest = (file: string) => readFileSync(new URL(file, rig), 'utf8').trim().split('\n').slice(1)
   const upstream = new Set(manifest('upstream-cases.tsv'))
   const mapping = manifest('rpc-ports.tsv').map(row => row.split('\t'))
