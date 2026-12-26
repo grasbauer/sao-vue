@@ -215,7 +215,10 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
   const fieldLabel = (await page.locator('.sao-form label.form-label').first().boundingBox())!
   const notebookTabText = (await page.locator('.sao-form .form-notebook > .nav-tabs > li:not([hidden]) > button > span').first().boundingBox())!
   const pickerButton = (await page.locator('.sao-workspace-tabs__picker > summary').boundingBox())!
-  const viewSwitchEnd = (await page.locator('.sao-record-toolbar:visible button#switch_').boundingBox())!
+  const pickerChevron = (await page.locator('.sao-workspace-tabs__picker .sao-chevron-down').boundingBox())!
+  const viewSwitch = page.locator('.sao-record-toolbar:visible button#switch_')
+  const viewSwitchButton = (await viewSwitch.boundingBox())!
+  const viewSwitchIcon = (await viewSwitch.locator('.sao-icon').boundingBox())!
   const totalBox = (await page.locator('.sao-form .form-item--stacked.xalign-end .input-group').boundingBox())!
 
   const expectedGutter = 24
@@ -224,12 +227,25 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
   expect(Math.abs((fieldLabel.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
   expect(Math.abs((notebookTabText.x - rootBox.x) - expectedGutter)).toBeLessThanOrEqual(1)
 
-  const rightEdge = rootBox.x + rootBox.width
-  expect(Math.abs((rightEdge - (pickerButton.x + pickerButton.width)) - expectedGutter)).toBeLessThanOrEqual(1)
-  expect(Math.abs((rightEdge - (viewSwitchEnd.x + viewSwitchEnd.width)) - expectedGutter)).toBeLessThanOrEqual(1)
-  const railBox = (await page.locator('.sao-workspace-tabs__rail:visible').boundingBox())!
-  expect(Math.abs((rightEdge - (railBox.x + railBox.width)))).toBeLessThanOrEqual(1)
+  const rightEdge = ({ x, width }: { x: number; width: number }) => x + width
+  const center = ({ x, width }: { x: number; width: number }) => x + width / 2
+  const rail = page.locator('.sao-workspace-tabs__rail:visible')
+  const railBox = (await rail.boundingBox())!
+  const panelRightEdge = await page.locator('.sao-workspace-tabs__panel:visible').evaluate(panel =>
+    panel.getBoundingClientRect().left + panel.clientLeft + panel.clientWidth)
+  expect(Math.abs(panelRightEdge - rightEdge(railBox))).toBeLessThanOrEqual(1)
   expect(Math.abs((railBox.x - (totalBox.x + totalBox.width)) - expectedGutter)).toBeLessThanOrEqual(1)
+
+  expect(Math.abs(rightEdge(pickerButton) - rightEdge(viewSwitchButton))).toBeLessThanOrEqual(1)
+  expect(Math.abs(center(pickerChevron) - center(viewSwitchIcon))).toBeLessThanOrEqual(1)
+  for (const button of await rail.locator('.sao-record-toolbar__button').all()) {
+    expect(Math.abs(rightEdge(pickerButton) - rightEdge((await button.boundingBox())!))).toBeLessThanOrEqual(1)
+    expect(Math.abs(center(pickerChevron) - center((await button.locator('.sao-icon').boundingBox())!))).toBeLessThanOrEqual(1)
+  }
+
+  await page.getByRole('tab', { name: 'Parteien' }).click()
+  await expect(rail).toHaveCount(0)
+  expect(Math.abs(rightEdge(pickerButton) - rightEdge((await viewSwitch.boundingBox())!))).toBeLessThanOrEqual(1)
 })
 
 test('phones merge the tab strip and record heading into one bar', async ({ page }) => {
