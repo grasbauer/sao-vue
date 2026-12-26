@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { afterAll, expect, test } from 'vitest'
 import { sanitizeHtml } from './html-sanitizer'
 
@@ -21,8 +22,18 @@ function port(name: string, run: () => void) {
   })
 }
 
+function repoRoot() {
+  let directory = process.cwd()
+  while (!existsSync(path.join(directory, 'test-rig/oracle'))) {
+    const parent = path.dirname(directory)
+    if (parent === directory) throw new Error('Could not locate test-rig/oracle')
+    directory = parent
+  }
+  return directory
+}
+
 afterAll(() => {
-  const manifest = (file: string) => readFileSync(`${process.cwd()}/test-rig/oracle/${file}`, 'utf8').trim().split('\n').slice(1)
+  const manifest = (file: string) => readFileSync(path.join(repoRoot(), 'test-rig/oracle', file), 'utf8').trim().split('\n').slice(1)
   const upstream = new Set(manifest('upstream-cases.tsv'))
   const mapping = manifest('html-sanitizer-ports.tsv').map(row => row.split('\t'))
   expect(mapping).toHaveLength(1)

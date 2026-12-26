@@ -182,7 +182,7 @@ visual_baseline() {
     export PYTHONDONTWRITEBYTECODE=1
     (
         cd -- "$repo_dir"
-        pnpm exec vite build --outDir "$work_dir/visual-dist" --emptyOutDir
+        pnpm --dir packages/client exec vite build --outDir "$work_dir/visual-dist" --emptyOutDir
     )
     restore visual-baseline
     "$venv/bin/trytond-admin" -d visual-baseline -u sale --activate-dependencies
@@ -208,7 +208,7 @@ case "${1:-}" in
         repo_dir=$(dirname -- "$rig_dir")
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --ssr test-rig/fixture/handshake.ts \
+            pnpm --dir packages/client exec vite build --ssr "$repo_dir/test-rig/fixture/handshake.ts" \
                 --outDir "$work_dir/client" --emptyOutDir
         )
         if [[ ! -f "$snapshot" ]]; then
@@ -223,7 +223,7 @@ case "${1:-}" in
         repo_dir=$(dirname -- "$rig_dir")
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --ssr test-rig/fixture/csv.ts \
+            pnpm --dir packages/client exec vite build --ssr "$repo_dir/test-rig/fixture/csv.ts" \
                 --outDir "$work_dir/client" --emptyOutDir
         )
         if [[ ! -f "$snapshot" ]]; then
@@ -238,7 +238,7 @@ case "${1:-}" in
         repo_dir=$(dirname -- "$rig_dir")
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --ssr test-rig/fixture/email.ts \
+            pnpm --dir packages/client exec vite build --ssr "$repo_dir/test-rig/fixture/email.ts" \
                 --outDir "$work_dir/client" --emptyOutDir
         )
         if [[ ! -f "$snapshot" ]]; then
@@ -270,7 +270,7 @@ case "${1:-}" in
         export PYTHONDONTWRITEBYTECODE=1
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --outDir "$work_dir/sales-dist" --emptyOutDir
+            pnpm --dir packages/client exec vite build --outDir "$work_dir/sales-dist" --emptyOutDir
         )
         restore sales-e2e
         "$venv/bin/trytond-admin" -d sales-e2e -u sale --activate-dependencies
@@ -288,7 +288,7 @@ case "${1:-}" in
         fi
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --base=/sao/ --outDir "$work_dir/production-dist" --emptyOutDir
+            pnpm --dir packages/client exec vite build --base=/sao/ --outDir "$work_dir/production-dist" --emptyOutDir
         )
         restore production-smoke
         "$venv/bin/python" "$fixture_dir/fixture.py" probe production-smoke production-smoke
@@ -303,7 +303,7 @@ case "${1:-}" in
         fi
         (
             cd -- "$repo_dir"
-            pnpm exec vite build --outDir "$work_dir/invoices-dist" --emptyOutDir
+            pnpm --dir packages/client exec vite build --outDir "$work_dir/invoices-dist" --emptyOutDir
         )
         restore invoices
         "$venv/bin/python" "$fixture_dir/fixture.py" probe invoices invoices

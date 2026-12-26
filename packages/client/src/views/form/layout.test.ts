@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { parseView } from '../parser'
 import type { FormView } from '../schema'
@@ -15,7 +15,7 @@ function parseForm(arch: string, options?: Parameters<typeof parseView>[1]): For
 describe('form grid layout', () => {
   test('uses a nonbreaking space before required label markers', () => {
     const style = document.createElement('style')
-    style.textContent = readFileSync('src/views/form/form.css', 'utf8')
+    style.textContent = readFileSync(existsSync('src/views/form/form.css') ? 'src/views/form/form.css' : 'packages/client/src/views/form/form.css', 'utf8')
     document.head.append(style)
     const marker = Array.from(style.sheet?.cssRules ?? []).find(
       (rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === '.sao-form label.required::after',

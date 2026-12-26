@@ -8,33 +8,26 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm --dir packages/client exec vite",
     "lint": "eslint .",
-    "typecheck": "vue-tsc --noEmit && pnpm --filter @sao-vue/sdk typecheck",
+    "typecheck": "pnpm --filter @sao-vue/client typecheck && pnpm --filter @sao-vue/sdk typecheck",
     "test": "vitest run",
     "test:browser": "node test-rig/parity/run-stamped.mjs --report .artifacts/parity/playwright-results.json -- playwright test",
     "test:e2e:purchase": "playwright test --config playwright.e2e.config.ts purchase.pw.ts",
     "test:e2e:lager": "bash test-rig/e2e/lager/run.sh",
     "test:e2e:visual": "bash test-rig/fixture/run.sh visual",
     "test:e2e:visual:update": "bash test-rig/fixture/run.sh visual --update-snapshots",
-    "build": "vite build",
+    "build": "pnpm --dir packages/client exec vite build --outDir ../../dist --emptyOutDir",
     "test:deployment": "bash test-rig/deployment/run.sh",
     "test:matrix": "node test-rig/parity/check-matrix.mjs --unit .artifacts/unit/vitest-results.json --browser .artifacts/parity/playwright-results.json --oracle .artifacts/oracle/report.json --fixture .artifacts/fixture/report.json --seed-manifest .artifacts/fixture/seed-manifest.json --deployment-dir .artifacts/deployment --catalog test-rig/parity/scenarios.tsv --output .artifacts/parity/matrix-report.json",
     "test:matrix:release": "pnpm run test:matrix --release true",
     "test:unit:report": "node test-rig/parity/run-stamped.mjs --report .artifacts/unit/vitest-results.json -- vitest run --reporter=default --reporter=json --outputFile=.artifacts/unit/vitest-results.json",
-    "test:sdk": "pnpm --filter @sao-vue/sdk test"
+    "test:sdk": "pnpm --filter @sao-vue/sdk test",
+    "test:client": "pnpm --filter @sao-vue/client test"
   },
   "dependencies": {
-    "@fullcalendar/core": "^6.1.15",
-    "@fullcalendar/daygrid": "^6.1.15",
-    "@fullcalendar/interaction": "^6.1.15",
-    "@fullcalendar/timegrid": "^6.1.15",
-    "@sao-vue/design": "workspace:*",
     "@sao-vue/sdk": "workspace:*",
-    "billboard.js": "^3.18.0",
-    "moment": "2.31.0",
-    "papaparse": "^5.7.2",
-    "vue": "^3.5.47"
+    "moment": "2.31.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

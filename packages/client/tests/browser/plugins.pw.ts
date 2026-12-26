@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
-const customScript = readFileSync('tests/browser/custom.js', 'utf8')
-const customStyle = readFileSync('tests/browser/custom.css', 'utf8')
+const customScript = readFileSync(new URL('./custom.js', import.meta.url), 'utf8')
+const customStyle = readFileSync(new URL('./custom.css', import.meta.url), 'utf8')
 
 async function serveCustomization(page: import('@playwright/test').Page) {
   await page.route('**/custom.js', route => route.fulfill({

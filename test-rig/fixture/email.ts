@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { AuthApi } from '../../src/auth/api'
+import { AuthApi } from '../../packages/client/src/auth/api'
 import { Model } from '@sao-vue/sdk'
-import { EmailComposeController } from '../../src/features/email/controller'
+import { EmailComposeController } from '../../packages/client/src/features/email/controller'
 import { createRpcTransport } from '@sao-vue/sdk'
 
 const [baseUrl, database, password] = process.argv.slice(2)

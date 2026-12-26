@@ -14,7 +14,7 @@ const projects = requested?.length
 if (!projects.length) throw new Error('SAO_BROWSER_PROJECTS did not select a browser project')
 
 export default defineConfig({
-  testDir: './tests/browser',
+  testDir: './packages/client/tests/browser',
   testMatch: '**/*.pw.ts',
   reporter: [
     ['list'],

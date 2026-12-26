@@ -273,7 +273,7 @@ if (release) {
       else if (/\.(ts|vue)$/.test(entry) && readFileSync(target, 'utf8').includes('not available yet')) incompleteFiles.push(path.relative(repoDir, target))
     }
   }
-  scanSource(path.join(repoDir, 'src'))
+  scanSource(path.join(repoDir, 'packages/client/src'))
   requireCondition(incompleteFiles.length === 0, `Release mode found incomplete-feature gating in: ${incompleteFiles.join(', ')}`)
 }
 

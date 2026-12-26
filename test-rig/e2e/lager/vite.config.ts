@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vite'
 import type { ViteDevServer } from 'vite'
-import appConfig from '../../../vite.config.ts'
+import appConfig from '../../../packages/client/vite.config.ts'
 
 const target = `http://127.0.0.1:${process.env.LAGER_TRYTON_PORT ?? '18080'}`
 

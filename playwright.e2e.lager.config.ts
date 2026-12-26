@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 90_000,
   use: { baseURL, browserName: 'chromium', trace: 'retain-on-failure', actionTimeout: 10_000 },
   webServer: {
-    command: `pnpm run dev --config test-rig/e2e/lager/vite.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `pnpm --dir packages/client exec vite --config ../../test-rig/e2e/lager/vite.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
     env: { VITE_TRYTON_SERIES: '8.2' },
     url: baseURL,
   },

@@ -89,7 +89,7 @@ for (const family of ['images', 'sounds']) {
   }
 }
 
-const publicRoot = path.join(repo, 'public')
+const publicRoot = path.join(repo, 'packages/client/public')
 const publicFiles = filesUnder(publicRoot)
 const wrongCopies = []
 for (const source of publicFiles) {

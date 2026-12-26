@@ -46,7 +46,7 @@ function serveStatic(url, response, { base, dist, staticRequests }) {
   let relative = decodeURIComponent(url.pathname.slice(base.length))
   if (!relative || relative === 'index.html') relative = 'index.html'
   const fixtureFile = relative === 'custom.js' || relative === 'custom.css'
-    ? path.join(repo, 'tests/browser', relative)
+    ? path.join(repo, 'packages/client/tests/browser', relative)
     : undefined
   const target = fixtureFile ?? path.resolve(dist, relative)
   if (!fixtureFile && !target.startsWith(`${dist}${path.sep}`)) {

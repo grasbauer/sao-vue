@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { customizationHooks, prioritizeCustomStyle } from './customization'
 
 describe('customization compatibility hooks', () => {
   it('keeps the upstream optional custom script and style hooks in index.html', () => {
-    const html = readFileSync('index.html', 'utf8')
+    const html = readFileSync(existsSync('index.html') ? 'index.html' : 'packages/client/index.html', 'utf8')
     expect(html).toContain('theme="default"')
     expect(html).toContain('src="%BASE_URL%custom.js"')
     expect(html).toContain('href="%BASE_URL%custom.css"')

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { AuthApi, authStatus } from '../../src/auth/api'
+import { AuthApi, authStatus } from '../../packages/client/src/auth/api'
 import { DateTime } from '@sao-vue/sdk'
 import { Group, Model } from '@sao-vue/sdk'
 import type { FieldDescription } from '@sao-vue/sdk'

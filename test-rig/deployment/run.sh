@@ -19,8 +19,8 @@ mkdir -p -- "$dist" "$repeat_dist" "$stage" "$repeat_stage"
 
 (
     cd -- "$repo_dir"
-    pnpm exec vite build --base="$base" --outDir "$dist" --emptyOutDir
-    pnpm exec vite build --base="$base" --outDir "$repeat_dist" --emptyOutDir
+    pnpm --dir packages/client exec vite build --base="$base" --outDir "$dist" --emptyOutDir
+    pnpm --dir packages/client exec vite build --base="$base" --outDir "$repeat_dist" --emptyOutDir
 )
 diff -qr -- "$dist" "$repeat_dist"
 node "$deployment_dir/check-artifacts.mjs" --dist "$dist" --base "$base" --report "$work_dir/artifact-report.json"

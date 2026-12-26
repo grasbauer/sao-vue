@@ -62,7 +62,7 @@ After the unit, browser, oracle, fixture and deployment evidence exists, verify 
 pnpm run test:matrix:release
 ```
 
-The checker rejects missing catalog entries, uncatalogued tests, skipped/todo/flaky or retry-only results, missing browser projects, absent oracle ports, fixture probes not executed exactly once, failed deployment evidence, and evidence whose source-tree stamp does not match the current checkout. Release mode (`--release true`, used by CI and `pnpm run test:matrix:release`) additionally requires the release/rollback documentation and rejects incomplete-feature placeholder text in `src`. It writes both `.artifacts/parity/matrix-report.json` and `.artifacts/parity/matrix-report.tsv`; CI archives those with the upstream and candidate reports, browser smoke screenshot, deployment package, production-smoke report and seed manifest in `parity-matrix-evidence`.
+The checker rejects missing catalog entries, uncatalogued tests, skipped/todo/flaky or retry-only results, missing browser projects, absent oracle ports, fixture probes not executed exactly once, failed deployment evidence, and evidence whose source-tree stamp does not match the current checkout. Release mode (`--release true`, used by CI and `pnpm run test:matrix:release`) additionally requires the release/rollback documentation and rejects incomplete-feature placeholder text in `packages/client/src`. It writes both `.artifacts/parity/matrix-report.json` and `.artifacts/parity/matrix-report.tsv`; CI archives those with the upstream and candidate reports, browser smoke screenshot, deployment package, production-smoke report and seed manifest in `parity-matrix-evidence`.
 
 ## Tryton demo database
 

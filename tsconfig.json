@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
+  "include": ["packages/client/src/**/*.ts", "packages/client/src/**/*.vue", "packages/client/vite.config.ts", "vite.config.ts"]
 }
