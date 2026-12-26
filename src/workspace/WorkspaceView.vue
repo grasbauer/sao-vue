@@ -31,13 +31,29 @@ const tabs = shallowRef([...props.workspace.tabs])
 const current = shallowRef(props.workspace.current)
 const dragged = shallowRef<string>()
 const modified = shallowRef<ReadonlySet<string>>(new Set())
+const formViews = shallowRef<ReadonlySet<string>>(new Set())
+const rails = shallowRef<ReadonlyMap<string, HTMLElement>>(new Map())
 const tabSubscriptions = new Map<WorkspaceTab, () => void>()
 
-function refreshModified() {
-  const next = tabs.value.filter(tab => tab.modified).map(tab => tab.id)
-  if (next.length !== modified.value.size || next.some(id => !modified.value.has(id))) {
-    modified.value = new Set(next)
+function updateIds(target: typeof modified, matches: (tab: WorkspaceTab) => boolean) {
+  const next = tabs.value.filter(matches).map(tab => tab.id)
+  if (next.length !== target.value.size || next.some(id => !target.value.has(id))) {
+    target.value = new Set(next)
   }
+}
+
+function showsForm(tab: WorkspaceTab): boolean {
+  return (tab as { screen?: { currentView?: { type?: string } } }).screen?.currentView?.type === 'form'
+}
+
+function refreshTabs() {
+  updateIds(modified, tab => tab.modified)
+  updateIds(formViews, showsForm)
+}
+
+function setRail(tab: WorkspaceTab, element: unknown) {
+  if (!element || rails.value.get(tab.id) === element) return
+  rails.value = new Map(rails.value).set(tab.id, element as HTMLElement)
 }
 
 function trackTabs() {
@@ -47,9 +63,9 @@ function trackTabs() {
     tabSubscriptions.delete(tab)
   }
   for (const tab of tabs.value) {
-    if (!tabSubscriptions.has(tab)) tabSubscriptions.set(tab, tab.subscribe(refreshModified))
+    if (!tabSubscriptions.has(tab)) tabSubscriptions.set(tab, tab.subscribe(refreshTabs))
   }
-  refreshModified()
+  refreshTabs()
 }
 trackTabs()
 
@@ -417,6 +433,7 @@ watch(current, async tab => {
             :locale="locale"
             :history="history"
             :chat="chat"
+            :rail="formViews.has(tab.id) ? rails.get(tab.id) : null"
             @close="close"
             @command="command"
           />
@@ -441,6 +458,14 @@ watch(current, async tab => {
               :locale-date-format="localeDateFormat"
             />
           </aside>
+          <div
+            v-show="formViews.has(tab.id)"
+            :ref="element => setRail(tab, element)"
+            class="sao-workspace-tabs__rail"
+            role="toolbar"
+            aria-orientation="vertical"
+            :aria-label="tab.nameShort"
+          />
         </div>
       </section>
       <div

@@ -224,7 +224,45 @@
   padding: 0.875rem;
 }
 
+.sao-workspace-tabs__rail {
+  flex: 0 0 3.25rem;
+  border-inline-start: 1px solid var(--sao-border);
+}
+
+.sao-workspace-tabs__rail > .sao-record-toolbar__group {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 7;
+  flex-direction: column;
+  padding-block: 0.625rem;
+}
+
+.sao-workspace-tabs__rail .sao-record-toolbar__button {
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-block: 0.375rem;
+}
+
+.sao-workspace-tabs__rail .sao-chevron-down {
+  display: none;
+}
+
+.sao-workspace-tabs__rail .sao-record-toolbar__button .sao-record-toolbar__badge {
+  margin-inline-start: 0;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.sao-workspace-tabs__rail .sao-record-toolbar__dropdown-menu {
+  inset-inline-end: calc(100% + 0.5rem);
+  inset-block-start: 0;
+}
+
 @media (max-width: 991px) {
+  .sao-workspace-tabs__rail {
+    display: none;
+  }
+
   .sao-workspace-tabs__body {
     flex-direction: column;
   }
@@ -418,6 +456,24 @@
   color: var(--sao-primary-strong, var(--sao-primary));
 }
 
+.sao-record-toolbar__group--actions .sao-record-toolbar__button,
+.sao-workspace-tabs__rail .sao-record-toolbar__button {
+  background: transparent;
+  box-shadow: none;
+}
+
+.sao-record-toolbar__group--actions .sao-record-toolbar__button,
+.sao-record-toolbar__group--actions .sao-record-toolbar__button:hover:not(:disabled),
+.sao-workspace-tabs__rail .sao-record-toolbar__button,
+.sao-workspace-tabs__rail .sao-record-toolbar__button:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.sao-record-toolbar__group--actions .sao-record-toolbar__button:hover:not(:disabled),
+.sao-workspace-tabs__rail .sao-record-toolbar__button:hover:not(:disabled) {
+  background: var(--sao-primary-soft, var(--sao-selection));
+}
+
 .sao-record-toolbar__attachments,
 .sao-record-toolbar__action-menu {
   position: relative;
@@ -498,6 +554,10 @@
   font-size: 0.75rem;
   line-height: 1.25rem;
   text-align: center;
+}
+
+.sao-record-toolbar__button .sao-record-toolbar__badge {
+  margin-inline-start: 0.375rem;
 }
 
 .sao-record-toolbar__badge--attention {

@@ -412,9 +412,9 @@ describe('workspace view', () => {
     await views[0].trigger('click')
     expect(showView).toHaveBeenCalledWith('tree')
 
-    const copyLink = wrapper.get('button[aria-label="Copy link"]')
-    expect(copyLink.attributes('title')).toBe('Copy link')
-    expect(copyLink.text()).toBe('')
+    expect(wrapper.find('.sao-record-toolbar__buttons [aria-label="Copy link"]').exists()).toBe(false)
+    const copyLink = wrapper.findAll('.sao-record-toolbar__title-menu [role="menuitem"]')
+      .find(item => item.text() === 'Copy link')!
     expect(copyLink.get('img').attributes('src')).toContain('tryton-copy.svg')
     expect(wrapper.get('#relate img').attributes('src')).toContain('tryton-link.svg')
 
@@ -424,18 +424,48 @@ describe('workspace view', () => {
     await copyLink.trigger('click')
     await flushPromises()
     expect(prompt).toHaveBeenCalledWith('Copy link', link)
-    expect(copyLink.attributes('aria-label')).toBe('Copy link')
     expect(wrapper.get('.sao-record-toolbar__announcement').text()).toBe('')
     prompt.mockRestore()
 
     await copyLink.trigger('click')
     await flushPromises()
     expect(writeText).toHaveBeenLastCalledWith(link)
-    expect(copyLink.attributes('title')).toBe('Link copied')
-    expect(copyLink.attributes('aria-label')).toBe('Link copied')
-    expect(copyLink.get('img').attributes('src')).toContain('tryton-ok.svg')
     expect(wrapper.get('.sao-record-toolbar__announcement').text()).toBe('Link copied')
     window.location.hash = ''
+    wrapper.unmount()
+  })
+
+  it('moves attachments, notes and chat into the right rail while a form view is shown', async () => {
+    class RecordTab extends VisualTab {
+      readonly screen = { currentView: { type: 'form' } }
+      override get chatEnabled() { return true }
+    }
+    const workspace = new Workspace()
+    const tab = workspace.add(new RecordTab('Invoices')) as RecordTab
+    const wrapper = mount(WorkspaceView, { props: { workspace } })
+    await flushPromises()
+    const rail = wrapper.get('.sao-workspace-tabs__rail')
+    const toolbar = wrapper.get('.sao-record-toolbar')
+    const resources = ['.sao-record-toolbar__attachments', 'button#note', 'button#chat']
+
+    for (const selector of resources) {
+      expect(rail.element.querySelector(selector)).not.toBeNull()
+      expect(toolbar.element.querySelector(selector)).toBeNull()
+    }
+    for (const selector of ['summary#action', 'summary#relate', 'summary#print', 'button#email']) {
+      expect(toolbar.element.querySelector(selector)).not.toBeNull()
+    }
+    rail.element.querySelector<HTMLButtonElement>('button#note')!.click()
+    expect(tab.commands).toHaveBeenCalledWith('note')
+
+    tab.screen.currentView = { type: 'tree' }
+    tab.changed()
+    await flushPromises()
+    expect((rail.element as HTMLElement).style.display).toBe('none')
+    for (const selector of resources) {
+      expect(toolbar.element.querySelector(selector)).not.toBeNull()
+      expect(rail.element.querySelector(selector)).toBeNull()
+    }
     wrapper.unmount()
   })
 
