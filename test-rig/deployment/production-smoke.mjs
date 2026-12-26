@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import path from 'node:path'
 import { argv } from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { chromium } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 
 function option(name, fallback) {
   const index = argv.indexOf(name)
@@ -193,8 +193,9 @@ async function main() {
     const avatar = page.locator('img.sao-user-menu__avatar')
     assert(await avatar.count() === 1, 'authenticated shell did not render the fixture user avatar')
     await avatar.waitFor({ state: 'visible' })
-    assert(await avatar.evaluate(image => image.complete && image.naturalWidth > 0),
-      'fixture user avatar did not load through the deployment proxy')
+    await expect.poll(() => avatar.evaluate(image => image.complete && image.naturalWidth > 0), {
+      message: 'fixture user avatar did not load through the deployment proxy',
+    }).toBe(true)
     assert(proxiedRequests.some(request => request.path.startsWith(`${base}avatar/`) && request.status === 200),
       'fixture user avatar request did not stay below the deployment subpath')
     assert((await page.locator('html').getAttribute('lang')) === 'en', 'document language was not applied')

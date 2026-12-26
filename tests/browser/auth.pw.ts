@@ -181,6 +181,7 @@ async function tryton(context: BrowserContext, options: {
         expect(body.params[0]).toHaveLength(1)
         return result(null)
       case 'model.ir.model.list_history':
+      case 'model.ir.chat.channel.get_models':
         return result([])
       case 'model.ir.model.list_models':
         return result(options.noPartyAccess
