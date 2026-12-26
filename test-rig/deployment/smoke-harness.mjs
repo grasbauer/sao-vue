@@ -100,11 +100,11 @@ export async function assertAuthenticatedUser(page, name, timeout, message) {
   const summary = page.locator('.sao-user-menu__summary')
   await summary.waitFor({ state: 'visible' })
   await page.waitForFunction(
-    user => document.querySelector('.sao-user-menu__summary')?.textContent?.includes(user),
+    user => document.querySelector('.sao-user-menu__summary')?.getAttribute('title')?.includes(user),
     name,
     { timeout },
   ).catch(() => {})
-  assert((await summary.textContent())?.includes(name), message)
+  assert((await summary.getAttribute('title'))?.includes(name), message)
 }
 
 export async function assertDeploymentPage(page, base, database) {
