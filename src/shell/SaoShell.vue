@@ -80,7 +80,6 @@ function closeOutsideDropdowns(event: Event) {
   if (!(target instanceof Element)) return
   if (searchForm.value && !searchForm.value.contains(target) && !searchToggle.value?.contains(target)) {
     emit('searchDismiss')
-    if (phone.value && searchOpen.value) searchOpen.value = false
   }
   for (const details of document.querySelectorAll<HTMLDetailsElement>('details[data-sao-dropdown][open]')) {
     if (!details.contains(target)) details.removeAttribute('open')
