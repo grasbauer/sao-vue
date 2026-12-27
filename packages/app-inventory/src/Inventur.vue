@@ -21,9 +21,10 @@ defineOptions({ name: 'InventurScaffold' })
 const props = withDefaults(defineProps<{
   inventory: Inventory
   saveError?: string
+  invalidRowId?: number | null
   jumps?: boolean
   embedded?: boolean
-}>(), { saveError: undefined, jumps: false, embedded: false })
+}>(), { saveError: undefined, invalidRowId: null, jumps: false, embedded: false })
 const emit = defineEmits<{
   overview: []
   save: [rowId: number, quantityText: string]
@@ -310,6 +311,7 @@ function saveRow(row: InventoryRow): void {
             <SaoInput
               :aria-label="`Ist-Menge für ${selectedRow.article}`"
               :model-value="draft(selectedRow)"
+              :aria-invalid="invalidRowId === selectedRow.id ? 'true' : undefined"
               numeric
               @update:model-value="drafts[selectedRow.id] = $event"
             />
@@ -408,6 +410,7 @@ function saveRow(row: InventoryRow): void {
               <SaoInput
                 :aria-label="`Ist-Menge für ${row.article}`"
                 :model-value="draft(row)"
+                :aria-invalid="invalidRowId === row.id ? 'true' : undefined"
                 numeric
                 @update:model-value="drafts[row.id] = $event"
                 @change="saveRow(row)"

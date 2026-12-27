@@ -345,6 +345,26 @@
     outline-offset: 2px;
   }
 
+  .sao-input[aria-invalid='true'],
+  .sao-input[aria-invalid='true']:focus {
+    border-color: var(--sao-danger);
+  }
+
+  .sao-input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sao-danger) 13%, transparent);
+  }
+
+  .sao-app main [role='alert'] {
+    margin: var(--sao-space-md) var(--sao-space-4xl) 0;
+    padding: var(--sao-space-md) var(--sao-space-lg);
+    color: var(--sao-danger);
+    background: color-mix(in srgb, var(--sao-danger) 7%, var(--sao-surface));
+    border: 1px solid color-mix(in srgb, var(--sao-danger) 32%, var(--sao-border));
+    border-radius: var(--sao-radius);
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-medium);
+  }
+
   .sao-input[data-numeric] {
     width: 5rem;
     min-block-size: 2rem;

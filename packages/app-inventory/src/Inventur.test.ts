@@ -101,6 +101,21 @@ describe('scan-first inventory counting', () => {
     wrapper.unmount()
   })
 
+
+  it('marks the rejected counting input as invalid', () => {
+    const wrapper = mount(Inventur, {
+      props: {
+        inventory: inventory([inventoryRow(10)]),
+        saveError: 'Tryton rejected the quantity',
+        invalidRowId: 10,
+      },
+    })
+
+    expect(wrapper.find('[role="alert"]').text()).toBe('Tryton rejected the quantity')
+    expect(wrapper.find('input[aria-label="Ist-Menge für ART-1"]').attributes('aria-invalid')).toBe('true')
+    wrapper.unmount()
+  })
+
   it('saves a typed counting quantity once from the save action', async () => {
     const wrapper = mountInventur()
     const input = wrapper.find('input[aria-label="Ist-Menge für ART-1"]')

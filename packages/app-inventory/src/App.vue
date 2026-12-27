@@ -36,6 +36,7 @@ const activeInventory = shallowRef<Inventory | null>(null)
 const loading = shallowRef(true)
 const error = shallowRef('')
 const saveError = shallowRef('')
+const saveErrorRowId = shallowRef<number | null>(null)
 const loginRequired = shallowRef(false)
 const loginError = shallowRef('')
 const loginName = shallowRef('')
@@ -91,12 +92,14 @@ async function login(): Promise<void> {
 
 function openInventory(inventory: Inventory): void {
   saveError.value = ''
+  saveErrorRowId.value = null
   activeInventory.value = inventory
 }
 
 function jump(target: SaoHostJump): void {
   if (!props.host) return
   saveError.value = ''
+  saveErrorRowId.value = null
   void Promise.resolve(props.host.jump(target)).catch(cause => {
     saveError.value = errorText(cause)
   })
@@ -129,6 +132,7 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
   const inventory = activeInventory.value
   if (!inventory) return
   saveError.value = ''
+  saveErrorRowId.value = null
   try {
     const quantity = parseQuantity(quantityText)
     const row = inventory.rows.find(item => item.id === rowId)
@@ -138,6 +142,7 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
     inventories.value = inventories.value.map(item => item.id === updated.id ? updated : item)
   } catch (cause) {
     saveError.value = errorText(cause)
+    saveErrorRowId.value = rowId
   }
 }
 </script>
@@ -147,6 +152,7 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
     v-if="activeInventory"
     :inventory="activeInventory"
     :save-error="saveError"
+    :invalid-row-id="saveErrorRowId"
     :jumps="!!host"
     :embedded="embedded"
     @overview="activeInventory = null"

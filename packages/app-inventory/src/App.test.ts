@@ -6,7 +6,7 @@ import { DateOnly, english } from '@sao-vue/sdk'
 import type { RpcRequest, RpcValue, SaoHostContext } from '@sao-vue/sdk'
 import App from './App.vue'
 
-function transport(calls?: RpcRequest[]) {
+function transport(calls?: RpcRequest[], failWrite = false) {
   return {
     async call(request: RpcRequest): Promise<RpcValue> {
       calls?.push(request)
@@ -43,6 +43,7 @@ function transport(calls?: RpcRequest[]) {
             'unit.': { rec_name: 'Unit' },
           }] as unknown as RpcValue
         case 'model.stock.inventory.line.write':
+          if (failWrite) throw new Error('Invalid quantity')
           return null
         case 'model.stock.inventory.line.read':
           return [{ id: 10, _timestamp: '2026-12-27T13:00:00' }] as unknown as RpcValue
@@ -53,9 +54,9 @@ function transport(calls?: RpcRequest[]) {
   }
 }
 
-function hostContext(jump = vi.fn(), calls?: RpcRequest[]): SaoHostContext {
+function hostContext(jump = vi.fn(), calls?: RpcRequest[], failWrite = false): SaoHostContext {
   return {
-    transport: transport(calls),
+    transport: transport(calls, failWrite),
     database: 'synthetic',
     userId: 1,
     login: 'admin',
@@ -118,6 +119,22 @@ describe('inventory app host integration', () => {
     await tableToggle!.trigger('click')
     expect(wrapper.find('table').exists()).toBe(true)
     expect(wrapper.text()).toContain('ARTIKEL')
+    wrapper.unmount()
+  })
+
+
+  it('marks a server-rejected quantity invalid', async () => {
+    const calls: RpcRequest[] = []
+    const wrapper = mount(App, { props: { host: hostContext(vi.fn(), calls, true), embedded: true } })
+    await openInventory(wrapper)
+
+    const input = wrapper.find('input[aria-label="Ist-Menge für SYN-001"]')
+    await input.setValue('-5')
+    const save = wrapper.findAll('button').find(button => button.text() === 'Speichern')
+    await save!.trigger('click')
+
+    await vi.waitFor(() => expect(wrapper.find('[role="alert"]').text()).toBe('Invalid quantity'))
+    expect(input.attributes('aria-invalid')).toBe('true')
     wrapper.unmount()
   })
 
