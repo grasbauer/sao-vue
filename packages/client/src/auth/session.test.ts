@@ -66,6 +66,34 @@ test('a missing preference language falls back to the login language in the RPC 
   expect(JSON.parse(sessionStorage.getItem('sao_context_fixture')!)).toEqual({ language: 'de_DE' })
 })
 
+test('clearCache invalidates only the selected cached RPC method', async () => {
+  const repository = new SessionRepository(localStorage, sessionStorage)
+  repository.save({ database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null })
+  const results = { cached: 0, other: 0 }
+  const send: typeof fetch = async (_input, init) => {
+    const { id, method } = JSON.parse(String(init?.body))
+    if (method === 'model.res.user.get_preferences') return Response.json({ id, result: { language: 'en' } })
+    if (method === 'model.example.cached' || method === 'model.example.other') {
+      const key = method.endsWith('.cached') ? 'cached' : 'other'
+      results[key] += 1
+      return Response.json({ id, result: results[key] }, { headers: { 'X-Tryton-Cache': '60' } })
+    }
+    throw new Error(`Unexpected RPC ${method}`)
+  }
+  const session = new SessionController(new AuthApi('https://sao.example/', send), repository,
+    'client', 'en', async () => null, async () => null)
+  await session.restore('fixture')
+
+  const cached = { method: 'model.example.cached' }
+  const other = { method: 'model.example.other' }
+  expect(await session.call(cached)).toBe(1)
+  expect(await session.call(cached)).toBe(1)
+  expect(await session.call(other)).toBe(1)
+  session.clearCache('model.example.cached')
+  expect(await session.call(cached)).toBe(2)
+  expect(await session.call(other)).toBe(1)
+})
+
 test('switching sessions resets bus state and logout aborts before the server responds', async () => {
   vi.useFakeTimers()
   try {

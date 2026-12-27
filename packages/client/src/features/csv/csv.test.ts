@@ -355,7 +355,9 @@ describe('CSV export controller', () => {
     const ask = vi.fn(async () => 'New export')
     const confirm = vi.fn(async () => true)
     const clearToolbarCache = vi.fn()
-    const { screen, calls } = harness({ templateData })
+    const clearCache = vi.fn()
+    const { screen, calls, session } = harness({ templateData })
+    session.clearCache = clearCache
     const controller = new CsvExportController(screen, 'Record', [], { ask, confirm, clearToolbarCache })
     await controller.open()
     expect(controller.predefinedExports).toHaveLength(1)
@@ -377,6 +379,7 @@ describe('CSV export controller', () => {
       ignore_search_limit: true,
     })
     expect(clearToolbarCache).toHaveBeenCalledExactlyOnceWith('test.record')
+    expect(clearCache).toHaveBeenCalledExactlyOnceWith('model.test.record.view_toolbar_get')
 
     controller.selectedTemplate = 91
     controller.addSelected('name', 'Name')
@@ -385,11 +388,13 @@ describe('CSV export controller', () => {
     expect(updateCall?.params?.[0]).toBe(91)
     expect(updateCall?.params?.[2]).toEqual(['lines/name', 'name'])
     expect(clearToolbarCache).toHaveBeenCalledTimes(2)
+    expect(clearCache).toHaveBeenCalledTimes(2)
 
     await controller.deleteTemplate()
     expect(methods(calls)).toContain('model.ir.export.unset')
     expect(controller.predefinedExports.find(entry => entry.id === 91)).toBeUndefined()
     expect(clearToolbarCache).toHaveBeenCalledTimes(3)
+    expect(clearCache).toHaveBeenCalledTimes(3)
   })
 
   it('runs direct toolbar exports without locale formatting or dialog dialect', async () => {

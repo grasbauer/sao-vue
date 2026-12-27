@@ -10,6 +10,7 @@ export interface DataSession extends RpcTransport {
   readonly locale?: RpcObject
   readonly database?: string
   notificationFields?(model: string): readonly string[] | Promise<readonly string[]>
+  clearCache?(method?: string): void
 }
 
 export interface DataConfig {
