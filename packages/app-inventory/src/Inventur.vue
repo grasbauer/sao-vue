@@ -13,7 +13,7 @@ import {
   SaoToolbar,
 } from '@sao-vue/design'
 import { formatDate } from '@sao-vue/sdk'
-import { formatDifference, formatQuantity } from './inventory'
+import { formatDifference, formatQuantity, parseQuantity } from './inventory'
 import type { Inventory, InventoryRow } from './inventory'
 
 defineOptions({ name: 'InventurScaffold' })
@@ -34,6 +34,8 @@ const emit = defineEmits<{
 const filters = ['Alle', 'Offen', 'Differenzen', 'Gezählt']
 const activeFilter = shallowRef('Alle')
 const search = shallowRef('')
+const tableMode = shallowRef(false)
+const selectedRowId = shallowRef<number | null>(null)
 const drafts = reactive<Record<number, string>>({})
 
 watch(() => props.inventory.rows, rows => {
@@ -57,6 +59,10 @@ const visibleRows = computed(() => {
   })
 })
 
+const selectedRow = computed(() => {
+  return visibleRows.value.find(row => row.id === selectedRowId.value) ?? visibleRows.value[0] ?? null
+})
+
 function dateLabel(): string {
   return formatDate('%d.%m.%Y', props.inventory.date, 'de')
 }
@@ -73,6 +79,48 @@ function draft(row: InventoryRow): string {
   return drafts[row.id] ?? formatQuantity(row.actual)
 }
 
+function numericDraft(row: InventoryRow): number {
+  try {
+    return parseQuantity(draft(row)) ?? row.actual ?? 0
+  } catch {
+    return row.actual ?? 0
+  }
+}
+
+function adjust(row: InventoryRow, delta: number): void {
+  drafts[row.id] = formatQuantity(Math.max(0, numericDraft(row) + delta))
+}
+
+function liveDifference(row: InventoryRow): string {
+  try {
+    const quantity = parseQuantity(draft(row))
+    if (quantity === null || row.expected === null) return '–'
+    return formatDifference(quantity - row.expected)
+  } catch {
+    return formatDifference(row.difference)
+  }
+}
+
+function selectRelative(direction: 1 | -1): void {
+  const rows = visibleRows.value
+  if (!rows.length) return
+  const current = selectedRow.value
+  const index = current ? rows.indexOf(current) : 0
+  selectedRowId.value = rows[(index + direction + rows.length) % rows.length].id
+}
+
+function scanSelect(): void {
+  const needle = search.value.trim().toLocaleLowerCase('de-DE')
+  if (!needle) return
+  const exact = props.inventory.rows.find(row =>
+    row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
+  const match = exact ?? (visibleRows.value.length === 1 ? visibleRows.value[0] : null)
+  if (!match) return
+  activeFilter.value = 'Alle'
+  selectedRowId.value = match.id
+  search.value = ''
+}
+
 function saveRow(row: InventoryRow): void {
   emit('save', row.id, draft(row))
 }
@@ -86,6 +134,12 @@ function saveRow(row: InventoryRow): void {
       :title="`Inventur ${inventory.id}`"
     >
       <template #actions>
+        <SaoButton
+          :aria-pressed="tableMode ? 'true' : 'false'"
+          @click="tableMode = !tableMode"
+        >
+          {{ tableMode ? 'Zählen' : 'Tabelle' }}
+        </SaoButton>
         <SaoButton
           v-if="jumps"
           @click="emit('jumpInventory')"
@@ -103,9 +157,11 @@ function saveRow(row: InventoryRow): void {
         <SaoSearchInput
           v-model="search"
           label="Artikel suchen oder scannen"
-          placeholder="Artikelnummer, Name, Hersteller oder Lot suchen / scannen …"
+          placeholder="Scan oder Artikelnummer eingeben …"
+          @keydown.enter.prevent="scanSelect"
         />
         <SaoFilterPills
+          v-if="tableMode"
           v-model="activeFilter"
           aria-label="Statusfilter"
           :options="filters"
@@ -125,7 +181,117 @@ function saveRow(row: InventoryRow): void {
         {{ saveError }}
       </p>
 
-      <SaoDataTable aria-label="Inventurpositionen">
+      <section
+        v-if="!tableMode"
+        data-counting
+        aria-label="Einzelfassung"
+      >
+        <p v-if="!selectedRow">
+          Keine Positionen gefunden.
+        </p>
+        <template v-else>
+          <nav aria-label="Inventurposition wählen">
+            <button
+              type="button"
+              aria-label="Vorherige Position"
+              @click="selectRelative(-1)"
+            >
+              ←
+            </button>
+            <button
+              v-if="jumps && selectedRow.productId !== null"
+              type="button"
+              data-product
+              @click="emit('jumpProduct', selectedRow)"
+            >
+              <small>Artikel {{ selectedRow.article }}</small>
+              <strong>{{ selectedRow.description || selectedRow.article }}</strong>
+              <small v-if="selectedRow.lot">Lot {{ selectedRow.lot }}</small>
+            </button>
+            <div
+              v-else
+              data-product
+            >
+              <small>Artikel {{ selectedRow.article }}</small>
+              <strong>{{ selectedRow.description || selectedRow.article }}</strong>
+              <small v-if="selectedRow.lot">Lot {{ selectedRow.lot }}</small>
+            </div>
+            <button
+              type="button"
+              aria-label="Nächste Position"
+              @click="selectRelative(1)"
+            >
+              →
+            </button>
+          </nav>
+
+          <dl>
+            <div>
+              <dt>Soll</dt>
+              <dd>{{ formatQuantity(selectedRow.expected) }}</dd>
+            </div>
+            <div>
+              <dt>Differenz</dt>
+              <dd>{{ liveDifference(selectedRow) }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <SaoStatusBadge :tone="statusTone(selectedRow.status)">
+                  {{ selectedRow.status }}
+                </SaoStatusBadge>
+              </dd>
+            </div>
+          </dl>
+
+          <div
+            role="group"
+            data-stepper
+            :aria-label="`Ist-Menge für ${selectedRow.article}`"
+          >
+            <button
+              type="button"
+              aria-label="Menge verringern"
+              @click="adjust(selectedRow, -1)"
+            >
+              −
+            </button>
+            <SaoInput
+              :aria-label="`Ist-Menge für ${selectedRow.article}`"
+              :model-value="draft(selectedRow)"
+              numeric
+              @update:model-value="drafts[selectedRow.id] = $event"
+              @change="saveRow(selectedRow)"
+            />
+            <button
+              type="button"
+              aria-label="Menge erhöhen"
+              @click="adjust(selectedRow, 1)"
+            >
+              +
+            </button>
+          </div>
+
+          <p>
+            <small>
+              {{ selectedRow.unit }}
+              <template v-if="selectedRow.countedBy"> · zuletzt von {{ selectedRow.countedBy }}</template>
+            </small>
+          </p>
+
+          <SaoButton
+            data-primary
+            @click="saveRow(selectedRow)"
+          >
+            Speichern
+          </SaoButton>
+        </template>
+      </section>
+
+      <SaoDataTable
+        v-else
+        aria-label="Inventurpositionen"
+      >
         <thead>
           <tr>
             <th scope="col">
@@ -217,6 +383,117 @@ function saveRow(row: InventoryRow): void {
 </template>
 
 <style scoped>
+[data-counting] {
+  max-inline-size: 37rem;
+  display: grid;
+  gap: var(--sao-space-xl);
+  margin: var(--sao-space-3xl) auto;
+  padding-inline: var(--sao-space-xl);
+  text-align: center;
+}
+
+[data-counting] nav {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+  align-items: stretch;
+  gap: var(--sao-space-md);
+}
+
+[data-counting] nav > button {
+  min-block-size: 4.5rem;
+  border-radius: 1rem;
+  font-size: 1.5rem;
+}
+
+[data-counting] [data-product] {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  min-block-size: 4.5rem;
+  padding: var(--sao-space-md);
+  overflow: hidden;
+  border: 1px solid var(--sao-border);
+  border-radius: 1rem;
+  background: var(--sao-surface);
+  box-shadow: 0 1px 2px rgb(9 9 11 / 4%);
+}
+
+[data-counting] [data-product] strong {
+  overflow: hidden;
+  font-size: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-counting] [data-product] small {
+  color: var(--sao-muted);
+}
+
+[data-counting] dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sao-space-md);
+  margin: 0;
+}
+
+[data-counting] dl > div {
+  padding: var(--sao-space-md);
+  border: 1px solid var(--sao-border);
+  border-radius: 0.8rem;
+  background: var(--sao-surface-subtle, var(--sao-menu-surface));
+}
+
+[data-counting] dt {
+  color: var(--sao-muted);
+  font-size: 0.75rem;
+  font-weight: var(--sao-font-weight-semibold);
+  text-transform: uppercase;
+}
+
+[data-counting] dd {
+  margin: 0.125rem 0 0;
+  font-size: 1.5rem;
+  font-weight: var(--sao-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-stepper] {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(7rem, 10rem) 4.75rem;
+  justify-content: center;
+  gap: var(--sao-space-md);
+}
+
+[data-stepper] button {
+  min-block-size: 4.75rem;
+  border-radius: 1.1rem;
+  font-size: 2rem;
+  font-weight: var(--sao-font-weight-bold);
+}
+
+[data-stepper] input {
+  width: 100%;
+  min-block-size: 4.75rem;
+  border-radius: 1.1rem;
+  font-size: 2rem;
+  font-weight: var(--sao-font-weight-bold);
+  text-align: center;
+}
+
+[data-counting] > button[data-primary] {
+  min-block-size: 3.5rem;
+  border-color: transparent;
+  background: var(--sao-primary);
+  color: #fff;
+  font-size: 1.125rem;
+}
+
+[data-counting] > button[data-primary]:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--sao-primary-strong);
+  color: #fff;
+}
+
 td button {
   min-block-size: 0;
   display: inline;
@@ -233,5 +510,16 @@ td button:hover {
   background: transparent;
   color: var(--sao-primary-strong);
   text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  [data-counting] {
+    margin-block: var(--sao-space-xl);
+    padding-inline: var(--sao-space-sm);
+  }
+
+  [data-counting] dl {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
