@@ -2,23 +2,22 @@
 /* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
 import { english } from '@sao-vue/sdk'
 import type { Locale } from '@sao-vue/sdk'
-import { onBeforeUnmount, shallowRef, watch } from 'vue'
-import type { IconFactory } from './icons'
-import ResolvedIcon from './ResolvedIcon.vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import SaoIcon from './SaoIcon.vue'
 import { defaultSidebarAppRegistry, filterPermittedSidebarApps } from './apps'
 import type { SidebarAppAccessLoader, SidebarAppEntry, SidebarAppRegistry } from './apps'
 
 const props = withDefaults(defineProps<{
   access: SidebarAppAccessLoader
-  icons: IconFactory
   collapsed?: boolean
+  entries?: readonly SidebarAppEntry[]
   groups?: unknown
   administrator?: unknown
   locale?: Locale
   registry?: SidebarAppRegistry
 }>(), {
   collapsed: false,
+  entries: () => [],
   groups: undefined,
   administrator: undefined,
   locale: () => english,
@@ -26,25 +25,29 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  activate: [entry: SidebarAppEntry]
+  activate: []
   error: [error: unknown]
 }>()
 
-const visibleEntries = shallowRef<readonly SidebarAppEntry[]>([])
+const visibleEntries = ref<readonly SidebarAppEntry[]>([])
 let generation = 0
 let unsubscribe: (() => void) | undefined
 
 async function refresh() {
   const current = ++generation
-  const entries = props.registry.entries
-  const filtered = entries.length
-    ? await filterPermittedSidebarApps(entries, { groups: props.groups, administrator: props.administrator, access: props.access })
-    : []
-  if (current === generation) visibleEntries.value = filtered
+  try {
+    const entries = [...props.entries, ...props.registry.entries]
+    const filtered = entries.length
+      ? await filterPermittedSidebarApps(entries, { groups: props.groups, administrator: props.administrator, access: props.access })
+      : []
+    if (current === generation) visibleEntries.value = filtered
+  } catch (error) {
+    if (current === generation) emit('error', error)
+  }
 }
 
 watch(
-  () => [props.registry, props.access, props.groups, props.administrator] as const,
+  () => [props.entries, props.registry, props.access, props.groups, props.administrator] as const,
   () => { void refresh() },
 )
 watch(() => props.registry, registry => {
@@ -57,47 +60,27 @@ onBeforeUnmount(() => {
   generation += 1
   unsubscribe?.()
 })
-
-async function activate(entry: SidebarAppEntry) {
-  emit('activate', entry)
-  try {
-    await entry.open()
-  } catch (error) {
-    emit('error', error)
-  }
-}
 </script>
 
 <template>
   <section
-    v-if="visibleEntries.length"
+    :hidden="visibleEntries.length === 0"
     :aria-label="locale.gettext('Apps')"
   >
-    <h2 v-if="!collapsed">
-      {{ locale.gettext('Apps') }}
-    </h2>
-    <ul :data-layout="collapsed ? 'rail' : undefined">
-      <li
-        v-for="entry in visibleEntries"
-        :key="entry.id"
-      >
+    <ul
+      v-if="visibleEntries.length"
+      :data-layout="collapsed ? 'rail' : undefined"
+    >
+      <li>
         <div>
           <button
             type="button"
-            :aria-label="collapsed ? entry.name : undefined"
-            :title="collapsed ? entry.name : undefined"
-            @click="void activate(entry)"
+            :aria-label="collapsed ? locale.gettext('Apps') : undefined"
+            :title="collapsed ? locale.gettext('Apps') : undefined"
+            @click="emit('activate')"
           >
-            <ResolvedIcon
-              v-if="entry.icon || !collapsed"
-              :factory="icons"
-              :name="entry.icon"
-            />
-            <SaoIcon
-              v-else
-              name="tryton-menu"
-            />
-            <span v-if="!collapsed">{{ entry.name }}</span>
+            <SaoIcon name="tryton-launch" />
+            <span v-if="!collapsed">{{ locale.gettext('Apps') }}</span>
           </button>
         </div>
       </li>
@@ -110,12 +93,6 @@ section {
   margin-block-start: 0.5rem;
   padding-block-start: 0.5rem;
   border-block-start: 1px solid var(--sao-border);
-}
-
-h2 {
-  color: var(--sao-muted);
-  font-size: 0.75rem;
-  margin: 0 var(--sao-menu-icon-inset, 0.375rem) 0.25rem;
 }
 
 ul {

@@ -18,13 +18,17 @@ import type { Inventory, InventoryRow } from './inventory'
 
 defineOptions({ name: 'InventurScaffold' })
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   inventory: Inventory
   saveError?: string
-}>()
+  jumps?: boolean
+  embedded?: boolean
+}>(), { saveError: undefined, jumps: false, embedded: false })
 const emit = defineEmits<{
   overview: []
   save: [rowId: number, quantityText: string]
+  jumpInventory: []
+  jumpProduct: [row: InventoryRow]
 }>()
 
 const filters = ['Alle', 'Offen', 'Differenzen', 'Gezählt']
@@ -75,13 +79,19 @@ function saveRow(row: InventoryRow): void {
 </script>
 
 <template>
-  <SaoApp>
+  <SaoApp :data-embedded="embedded || undefined">
     <SaoHeader
       compact
       :subtitle="`${inventory.location} · Inventur ${inventory.id} · ${dateLabel()}`"
       :title="`Inventur ${inventory.id}`"
     >
       <template #actions>
+        <SaoButton
+          v-if="jumps"
+          @click="emit('jumpInventory')"
+        >
+          In Tryton öffnen
+        </SaoButton>
         <SaoButton @click="emit('overview')">
           Übersicht
         </SaoButton>
@@ -164,7 +174,15 @@ function saveRow(row: InventoryRow): void {
             :key="row.id"
           >
             <td>
-              <strong>{{ row.article }}</strong> {{ row.description }}
+              <button
+                v-if="jumps && row.productId !== null"
+                type="button"
+                @click="emit('jumpProduct', row)"
+              >
+                <strong>{{ row.article }}</strong>
+              </button>
+              <strong v-else>{{ row.article }}</strong>
+              {{ row.description }}
             </td>
             <td>{{ row.lot }}</td>
             <td data-align="numeric">
@@ -197,3 +215,23 @@ function saveRow(row: InventoryRow): void {
     </main>
   </SaoApp>
 </template>
+
+<style scoped>
+td button {
+  min-block-size: 0;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sao-primary-strong);
+  font-weight: var(--sao-font-weight-semibold);
+  text-align: start;
+}
+
+td button:hover {
+  background: transparent;
+  color: var(--sao-primary-strong);
+  text-decoration: underline;
+}
+</style>

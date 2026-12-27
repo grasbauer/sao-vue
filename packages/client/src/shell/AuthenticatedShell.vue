@@ -19,9 +19,9 @@ import CsvDialogHost from '../features/csv/CsvDialogHost.vue'
 import { CsvDialogs, workspaceCsvPorts } from '../features/csv/dialogs'
 import EmailDialogHost from '../features/email/EmailDialogHost.vue'
 import { EmailDialogs, workspaceEmailPorts } from '../features/email/dialogs'
+import InventoryApp from '@sao-vue/app-inventory'
 import { english } from '@sao-vue/sdk'
-import type { Locale } from '@sao-vue/sdk'
-import type { RpcObject } from '@sao-vue/sdk'
+import type { Locale, RpcObject, SaoHostContext, SaoHostJump } from '@sao-vue/sdk'
 import type { ScreenController } from '../screens/controller'
 import { createScreenView } from '../screens/view-factory'
 import { ModelAccess, ModelChat, ModelHistory, ModelName } from '@sao-vue/sdk'
@@ -29,6 +29,7 @@ import type { BusMessage, BusService } from '@sao-vue/sdk'
 import { showNotification } from '@sao-vue/sdk'
 import WorkspaceView from '../workspace/WorkspaceView.vue'
 import ScreenTabPanel from '../workspace/ScreenTabPanel.vue'
+import { ClientAppWorkspaceTab, clientAppTab } from '../workspace/app-tab'
 import { BoardWorkspaceTab, createWorkspaceTab } from '../workspace/board-tab'
 import { WorkspacePersistence } from '../workspace/persistence'
 import { treeOpenRecordTabAttributes } from '../workspace/screen-tab'
@@ -36,6 +37,7 @@ import { FormWorkspaceTab, Workspace } from '../workspace/tabs'
 import { SaoBoard } from '../views/board'
 import type { WorkspaceTab } from '../workspace/tabs'
 import { WorkspaceRouter, workspaceDeepLinkOpen } from '../workspace/router'
+import type { WorkspaceTabAttributes } from '../workspace/route'
 import { installWorkspaceShortcuts } from '../workspace/shortcuts'
 import { closeWorkspaceTabsWithWarning, workspaceDialogPorts } from '../workspace/dialog-ports'
 import { CommonDialogs } from '../window/common'
@@ -59,9 +61,10 @@ import RevisionDialog from '../features/resources/RevisionDialog.vue'
 import type { SessionController } from '../auth/session'
 import type { SessionIdentity } from '../auth/repository'
 import MenuTree from './MenuTree.vue'
+import AppsLauncherPanel from './AppsLauncherPanel.vue'
 import SidebarApps from './SidebarApps.vue'
 import { createSidebarAppAccessLoader, defaultSidebarAppRegistry } from './apps'
-import type { SidebarAppRegistry } from './apps'
+import type { SidebarAppEntry, SidebarAppRegistry } from './apps'
 import ResolvedIcon from './ResolvedIcon.vue'
 import SaoIcon from './SaoIcon.vue'
 import SaoShell from './SaoShell.vue'
@@ -235,6 +238,9 @@ workspace = new Workspace(async (attributes, { restoring }) => {
     if (typeof attributes.model === 'string') {
       await Promise.all([modelAccess.load(attributes.model), chatModelsReady])
     }
+    if (typeof attributes.app === 'string') {
+      return new ClientAppWorkspaceTab(attributes)
+    }
     const tab = await createWorkspaceTab(attributes, {
       session: props.session,
       restoring,
@@ -394,6 +400,56 @@ function wizardTab(tab: WorkspaceTab): WizardWorkspaceTab | null {
 
 function boardTab(tab: WorkspaceTab): BoardWorkspaceTab | null {
   return tab instanceof BoardWorkspaceTab ? tab : null
+}
+
+async function openAppsLauncher() {
+  shellError.value = ''
+  shell.value?.closeMenu()
+  try {
+    await workspace.create({ app: 'apps', name: props.locale.gettext('Apps') })
+  } catch (error) {
+    shellError.value = describe(error)
+  }
+}
+
+async function openInventoryApp() {
+  shellError.value = ''
+  try {
+    await workspace.create({ app: 'inventory', name: 'Inventur' })
+  } catch (error) {
+    shellError.value = describe(error)
+    throw error
+  }
+}
+
+const builtinSidebarApps: readonly SidebarAppEntry[] = [
+  {
+    id: 'inventory',
+    name: 'Inventur',
+    description: 'Inventuren zählen und Differenzen prüfen',
+    icon: 'tryton-barcode-scanner',
+    permissions: { models: [{ model: 'stock.inventory', read: true, write: true }] },
+    open: openInventoryApp,
+  },
+]
+
+const hostContext: SaoHostContext = {
+  transport: props.session,
+  get database() { return props.session.database },
+  get userId() { return props.identity.userId },
+  get login() { return props.identity.login },
+  get context() { return props.session.context },
+  locale: props.locale,
+  async jump(target: SaoHostJump) {
+    const attributes: WorkspaceTabAttributes = {
+      model: target.model,
+      mode: target.resId === undefined ? ['tree'] : ['form', 'tree'],
+      context: { ...props.session.context },
+    }
+    if (target.resId !== undefined) attributes.res_id = target.resId
+    if (target.name) attributes.name = target.name
+    await workspace.create(attributes)
+  },
 }
 
 async function reloadMenu() {
@@ -871,12 +927,12 @@ onBeforeUnmount(() => {
       <SidebarApps
         :access="sidebarAppAccess"
         :collapsed="collapsed"
+        :entries="builtinSidebarApps"
         :groups="session.context.groups"
         :administrator="session.context.administrator"
-        :icons="icons"
         :locale="locale"
         :registry="appRegistry"
-        @activate="shell?.closeMenu()"
+        @activate="void openAppsLauncher()"
         @error="shellError = describe($event)"
       />
     </template>
@@ -918,6 +974,24 @@ onBeforeUnmount(() => {
             :controller="wizardTab(tab)!.wizard"
             :locale="locale"
             :form-ports="formPorts"
+          />
+          <AppsLauncherPanel
+            v-else-if="clientAppTab(tab)?.appId === 'apps'"
+            :key="`${tab.id}-${clientAppTab(tab)!.renderVersion}`"
+            :access="sidebarAppAccess"
+            :entries="builtinSidebarApps"
+            :groups="session.context.groups"
+            :administrator="session.context.administrator"
+            :icons="icons"
+            :locale="locale"
+            :registry="appRegistry"
+            @error="shellError = describe($event)"
+          />
+          <InventoryApp
+            v-else-if="clientAppTab(tab)?.appId === 'inventory'"
+            :key="`${tab.id}-${clientAppTab(tab)!.renderVersion}`"
+            :host="hostContext"
+            embedded
           />
         </template>
         <template #empty>

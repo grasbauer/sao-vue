@@ -21,6 +21,10 @@
     line-height: var(--sao-line-height);
   }
 
+  .sao-app[data-embedded] {
+    min-height: 100%;
+  }
+
   .sao-app :focus-visible {
     outline: 2px solid var(--sao-focus);
     outline-offset: 2px;
@@ -186,6 +190,63 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--sao-space-md);
+  }
+
+  .sao-app-launcher > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--sao-space-lg);
+    max-inline-size: 58rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .sao-app-launcher li {
+    min-inline-size: 0;
+  }
+
+  .sao-app-launcher button {
+    inline-size: 100%;
+    min-block-size: 10rem;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    justify-items: start;
+    gap: var(--sao-space-sm);
+    padding: var(--sao-space-xl);
+    text-align: start;
+  }
+
+  .sao-app-launcher button > span:first-child {
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--sao-primary-strong);
+    background: var(--sao-primary-soft);
+    border-radius: 0.9rem;
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-bold);
+  }
+
+  .sao-app-launcher button > span:first-child .sao-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+  }
+
+  .sao-app-launcher button strong {
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-semibold);
+  }
+
+  .sao-app-launcher button small {
+    color: var(--sao-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
   }
 
   .sao-card {

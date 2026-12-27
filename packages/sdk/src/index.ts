@@ -8,6 +8,8 @@ export * from './data'
 export * from './domain'
 export * from './domain/pyson'
 
+export * from './host'
+
 export * from './core/files'
 export * from './core/labels'
 export * from './core/values/clock'

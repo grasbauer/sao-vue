@@ -434,7 +434,7 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
         :aria-labelledby="`${tab.id}-tab`"
         @scroll="tab.scrollTop = ($event.target as HTMLElement).scrollTop"
       >
-        <header>
+        <header v-if="tab.toolbar">
           <WorkspaceToolbar
             :tab="tab"
             :locale="locale"

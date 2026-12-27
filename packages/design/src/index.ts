@@ -1,4 +1,6 @@
+export type { SaoAppLauncherItem } from './app-launcher'
 export { default as SaoApp } from './components/SaoApp.vue'
+export { default as SaoAppLauncher } from './components/SaoAppLauncher.vue'
 export { default as SaoButton } from './components/SaoButton.vue'
 export { default as SaoCard } from './components/SaoCard.vue'
 export { default as SaoCardList } from './components/SaoCardList.vue'
