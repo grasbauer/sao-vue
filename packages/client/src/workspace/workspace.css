@@ -306,6 +306,12 @@
   border-block-end: 0;
 }
 
+@media (width > 767px) {
+  .sao-workspace-tabs > div > [role='tabpanel'] > header[data-app-toolbar] {
+    display: none;
+  }
+}
+
 .sao-record-toolbar {
   position: relative;
   z-index: 8;
