@@ -144,14 +144,16 @@ onBeforeUnmount(() => {
       </div>
       <div class="sao-dialog-actions sao-dialog-sheet__footer">
         <button
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           @click="cancel"
         >
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
           :disabled="loading"
         >

@@ -366,12 +366,12 @@ async function tryton(context: BrowserContext, options: {
 }
 
 async function expectAuthenticatedShell(page: Page) {
-  await expect(page.locator('.sao-user-menu__summary')).toHaveAttribute('title', 'Demo User')
+  await expect(page.locator("details[data-kind='account'] > summary")).toHaveAttribute('title', 'Demo User')
   await expect(page.getByRole('navigation', { name: /^(Menu|Menü)$/ })).toContainText('Administration')
 }
 
 async function logout(page: Page) {
-  await page.locator('.sao-user-menu__summary').click()
+  await page.locator("details[data-kind='account'] > summary").click()
   await page.getByRole('menuitem', { name: 'Logout' }).click()
 }
 
@@ -422,8 +422,8 @@ test('discovers databases, completes password and text challenges, restores and 
   await startLogin(page)
   await answerChallenges(page, true)
   await expectAuthenticatedShell(page)
-  await expect(page.locator('.sao-menu__header').getByRole('img', { name: 'Tryton' })).toHaveCount(0)
-  await expect(page.locator('.sao-menu__footer .sao-user-menu__company')).toHaveText('Fixture')
+  await expect(page.locator('.sao-menu > header').getByRole('img', { name: 'Tryton' })).toHaveCount(0)
+  await expect(page.locator(".sao-menu > footer details[data-kind='account'] span[dir='auto']")).toHaveText('Fixture')
   await expect(page).toHaveURL(/#fixture$/)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sao_device_cookies')!)))
     .toEqual({ fixture: { demo: 'new-device' } })
@@ -455,7 +455,7 @@ test('preferences follow and change the user language', async ({ page, context }
   const initialMenu = requests.filter(({ body }) => body.method === 'model.ir.ui.menu.search_read').at(-1)
   expect(initialMenu?.body.params.at(-1)).toMatchObject({ language: 'de' })
 
-  await page.locator('.sao-user-menu__summary').click()
+  await page.locator("details[data-kind='account'] > summary").click()
   const preferencesItem = page.getByRole('menuitem', { name: 'Einstellungen...' })
   await expect(preferencesItem).toBeVisible()
   await preferencesItem.click()
@@ -474,7 +474,7 @@ test('preferences follow and change the user language', async ({ page, context }
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog).toBeHidden()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await page.locator('.sao-user-menu__summary').click()
+  await page.locator("details[data-kind='account'] > summary").click()
   await expect(page.getByRole('menuitem', { name: 'Preferences...' })).toBeVisible()
   const saved = requests.filter(({ body }) => body.method === 'model.res.user.set_preferences').at(-1)
   expect(saved?.body.params[0]).toMatchObject({ language: 'en' })
@@ -488,7 +488,7 @@ test('preferences align inline and stacked company selects', async ({ page, cont
   await startLogin(page)
   await answerChallenges(page)
   await expectAuthenticatedShell(page)
-  await page.locator('.sao-user-menu__summary').click()
+  await page.locator("details[data-kind='account'] > summary").click()
   await page.getByRole('menuitem', { name: 'Preferences...' }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Preferences' })
@@ -619,9 +619,9 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   await expect(page.getByRole('tab', { name: /Parties/ })).toBeVisible()
   await expect(page).toHaveURL(/#fixture\/model\/party\.party/)
 
-  const sidebarHeader = page.locator('.sao-menu__header')
-  const footer = page.locator('.sao-menu__footer')
-  const account = footer.locator('.sao-user-menu__summary')
+  const sidebarHeader = page.locator('.sao-menu > header')
+  const footer = page.locator('.sao-menu > footer')
+  const account = footer.locator("details[data-kind='account'] > summary")
   const bell = footer.getByLabel('Notifications', { exact: true })
   const accountBounds = (await account.boundingBox())!
   const bellBounds = (await bell.boundingBox())!
@@ -629,7 +629,7 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   expect(accountBounds.y + accountBounds.height / 2).toBeCloseTo(bellBounds.y + bellBounds.height / 2)
   await expect(footer.getByRole('button', { name: 'Favorites' })).toHaveCount(0)
   await expect(footer.getByRole('button', { name: 'Show this help' })).toHaveCount(0)
-  const tabStrip = page.locator('.sao-workspace-tabs__bar')
+  const tabStrip = page.locator('.sao-workspace-tabs > header')
   const hamburger = sidebarHeader.getByRole('button', { name: 'Menu', exact: true })
   const search = sidebarHeader.getByRole('searchbox', { name: 'Global search' })
   const headerBounds = (await sidebarHeader.boundingBox())!
@@ -647,8 +647,8 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   await expect(hamburger).toHaveAttribute('aria-expanded', 'false')
   await expect(search).toBeHidden()
   await expect(page.getByRole('button', { name: 'Global search' })).toBeVisible()
-  await expect(account.locator('.sao-user-menu__avatar')).toBeVisible()
-  await expect(account.locator('.sao-user-menu__company')).toHaveCount(0)
+  await expect(account.locator(':scope > span:first-of-type')).toBeVisible()
+  await expect(account.locator("span[dir='auto']")).toHaveCount(0)
   expect((await bell.boundingBox())!.y).toBeGreaterThan((await account.boundingBox())!.y)
   await bell.click()
   await expect(footer.getByRole('menuitem', { name: 'All Notifications...' })).toBeVisible()
@@ -661,7 +661,7 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   await expect(search).toBeVisible()
 
   const navigation = page.getByRole('navigation')
-  const searchHint = sidebarHeader.locator('.sao-navbar__search-hint')
+  const searchHint = sidebarHeader.locator("form[role='search'] kbd")
   await navigation.evaluate(menu => menu.style.inlineSize = '0')
   await expect(searchHint).toBeHidden()
   await expect(search).toHaveCSS('padding-inline-end', '8px')
@@ -670,13 +670,13 @@ test('menu, pinned items and global search open shared workspace URLs', async ({
   await expect(search).toHaveCSS('padding-inline-end', '60px')
   await navigation.evaluate(menu => menu.style.removeProperty('inline-size'))
 
-  const pinned = navigation.locator('.sao-menu-tree__pinned').getByRole('button', { name: 'Parties' })
+  const pinned = navigation.locator('ul[data-pinned]').getByRole('button', { name: 'Parties' })
   await expect(pinned).toBeInViewport({ ratio: 1 })
   const hamburgerIconX = (await hamburger.locator('.sao-icon').boundingBox())!.x
-  const pinnedHeadingX = (await navigation.locator('.sao-menu-tree__heading').boundingBox())!.x
+  const pinnedHeadingX = (await navigation.locator('h2').boundingBox())!.x
   const pinnedIconX = (await pinned.locator('.sao-icon').boundingBox())!.x
-  const topLevelIconX = (await entries.first().locator('.sao-menu-tree__label .sao-icon').boundingBox())!.x
-  const avatarX = (await account.locator('.sao-user-menu__avatar').boundingBox())!.x
+  const topLevelIconX = (await entries.first().locator('button').first().locator('.sao-icon').boundingBox())!.x
+  const avatarX = (await account.locator(':scope > span:first-of-type').boundingBox())!.x
   expect(pinnedHeadingX).toBeCloseTo(hamburgerIconX, 1)
   expect(pinnedIconX).toBeCloseTo(hamburgerIconX, 1)
   expect(topLevelIconX).toBeCloseTo(hamburgerIconX, 1)
@@ -707,7 +707,7 @@ test('workspace commands open the wired CSV import and export dialogs', async ({
   await page.getByRole('treeitem').nth(1).getByRole('button', { name: 'Parties', exact: true }).click()
   await expect(page.getByRole('tab', { name: /Parties/ })).toBeVisible()
 
-  const titleMenu = page.locator('.sao-record-toolbar__title-menu')
+  const titleMenu = page.locator('.sao-record-toolbar > details')
   await titleMenu.locator('summary').click()
   await titleMenu.getByRole('menuitem', { name: 'Import...' }).click()
   const importDialog = page.getByRole('dialog', { name: 'CSV Import: Parties' })
@@ -817,16 +817,16 @@ test('the phone drawer keeps account actions and scrollable notifications on sho
   await expectAuthenticatedShell(page)
 
   await page.setViewportSize({ width: 390, height: 480 })
-  const bar = page.locator('.sao-navbar')
+  const bar = page.locator('.sao-shell > header')
   const drawerToggle = bar.getByRole('button', { name: 'Menu' })
   await expect(drawerToggle.locator('.notification-badge')).toHaveText('9+')
   await expect(bar.getByRole('button', { name: 'Global search' })).toBeVisible()
   await drawerToggle.click()
-  const footer = page.locator('.sao-menu__footer')
-  const account = footer.locator('.sao-user-menu__summary')
+  const footer = page.locator('.sao-menu > footer')
+  const account = footer.locator("details[data-kind='account'] > summary")
   const bell = footer.getByLabel('Notifications', { exact: true })
   await expect(account).toBeInViewport({ ratio: 1 })
-  await expect(account.locator('.sao-user-menu__company')).toHaveText('Fixture')
+  await expect(account.locator("span[dir='auto']")).toHaveText('Fixture')
   await expect(bell).toBeInViewport({ ratio: 1 })
   await expect(footer.getByRole('button', { name: 'Show this help' })).toHaveCount(0)
   await bell.click()
@@ -918,7 +918,7 @@ test('user-notification bus messages update the count and use granted browser pe
   await bell.click()
   await expect(page.getByText('No notifications at this time')).toBeVisible()
   await expect(page.getByRole('menuitem', { name: 'Preferences...' })).toBeHidden()
-  await page.locator('.sao-user-menu__summary').click()
+  await page.locator("details[data-kind='account'] > summary").click()
   await expect(page.getByText('No notifications at this time')).toBeHidden()
   await expect(page.getByRole('menuitem', { name: 'Preferences...' })).toBeVisible()
 })

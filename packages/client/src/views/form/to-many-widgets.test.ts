@@ -303,7 +303,7 @@ describe('to-many form widgets', () => {
     expect(dialog.element.open).toBe(true)
     expect(input().element.value).toBe('')
     expect(action()).toBeDefined()
-    await dialog.get('.sao-dialog-actions .sao-button--link').trigger('click')
+    await dialog.get('.sao-dialog-actions [data-variant="link"]').trigger('click')
     await settle()
     expect(wrapper.find('dialog.sao-window-form').exists()).toBe(false)
     expect(collectionPayload(setup)).toEqual([['create', [{ name: 'First' }, { name: 'Second' }]]])

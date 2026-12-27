@@ -295,7 +295,7 @@ function keydownTab(event: KeyboardEvent, index: number) {
 watch([current, root], ([tab, workspace], _, onCleanup) => {
   if (!workspace) return
   const element = tab && document.getElementById(`${tab.id}-panel`)
-  const row = element?.querySelector('.sao-workspace-tabs__command-row')
+  const row = element?.querySelector(':scope > header')
   if (!element || !row) return
   element.scrollTop = tab.scrollTop
   const measure = () => {
@@ -318,20 +318,15 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
     :lang="locale.language"
     :dir="locale.direction"
   >
-    <div
-      class="sao-workspace-tabs__bar"
-      :class="{ 'sao-workspace-tabs__bar--single': tabs.length < 2 }"
-    >
+    <header :data-single="tabs.length < 2">
       <ul
-        class="sao-workspace-tabs__list"
         role="tablist"
         :aria-label="locale.gettext('Workspace tabs')"
       >
         <li
           v-for="(tab, index) in tabs"
           :key="tab.id"
-          class="sao-workspace-tabs__item"
-          :class="{ 'sao-workspace-tabs__item--active': tab === current }"
+          :data-active="tab === current"
           draggable="true"
           @dragstart="dragged = tab.id"
           @contextmenu.prevent="contextMenu(tab, $event)"
@@ -340,7 +335,6 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
         >
           <button
             :id="`${tab.id}-tab`"
-            class="sao-workspace-tabs__tab"
             type="button"
             role="tab"
             :aria-selected="tab === current"
@@ -351,18 +345,17 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
             @click="activate(tab)"
             @keydown="keydownTab($event, index)"
           >
-            <span class="sao-workspace-tabs__name">{{ tab.nameShort.trim() }}</span>
+            <span>{{ tab.nameShort.trim() }}</span>
             <span
               v-if="modified.has(tab.id)"
-              class="sao-workspace-tabs__modified"
+              data-modified
               :title="locale.gettext('Unsaved changes')"
             >
               <span aria-hidden="true">*</span>
-              <span class="sao-workspace-tabs__hidden-text">({{ locale.gettext('Unsaved changes') }})</span>
+              <span>({{ locale.gettext('Unsaved changes') }})</span>
             </span>
           </button>
           <button
-            class="sao-workspace-tabs__close"
             type="button"
             :aria-label="locale.gettext('Close')"
             :title="locale.gettext('Close')"
@@ -375,16 +368,11 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
       <details
         v-if="tabs.length"
         ref="picker"
-        class="sao-workspace-tabs__picker"
         @toggle="positionPicker"
         @keydown="keydownPicker"
       >
         <summary :data-count="tabs.length">
-          <span class="sao-workspace-tabs__picker-label">{{ locale.gettext('All tabs (%1)', tabs.length) }}</span>
-          <span
-            class="sao-chevron-down"
-            aria-hidden="true"
-          />
+          <span>{{ locale.gettext('All tabs (%1)', tabs.length) }}</span>
         </summary>
         <ul :aria-label="locale.gettext('All tabs')">
           <li
@@ -399,21 +387,20 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
               <span>{{ tab.nameLong }}</span>
               <span
                 v-if="modified.has(tab.id)"
-                class="sao-workspace-tabs__modified"
+                data-modified
                 :title="locale.gettext('Unsaved changes')"
               >
                 <span aria-hidden="true">*</span>
-                <span class="sao-workspace-tabs__hidden-text">({{ locale.gettext('Unsaved changes') }})</span>
+                <span>({{ locale.gettext('Unsaved changes') }})</span>
               </span>
             </button>
           </li>
         </ul>
       </details>
-    </div>
+    </header>
     <ul
       v-if="menu"
       ref="menuElement"
-      class="sao-workspace-tabs__menu"
       role="menu"
       :aria-label="menu.tab.nameShort"
       :style="{ left: `${menu.x}px`, top: `${menu.y}px` }"
@@ -437,18 +424,17 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
         </button>
       </li>
     </ul>
-    <div class="sao-workspace-tabs__content">
+    <div>
       <section
         v-for="tab in tabs"
         v-show="tab === current"
         :id="`${tab.id}-panel`"
         :key="tab.id"
-        class="sao-workspace-tabs__panel"
         role="tabpanel"
         :aria-labelledby="`${tab.id}-tab`"
         @scroll="tab.scrollTop = ($event.target as HTMLElement).scrollTop"
       >
-        <div class="sao-workspace-tabs__command-row">
+        <header>
           <WorkspaceToolbar
             :tab="tab"
             :locale="locale"
@@ -458,9 +444,9 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
             @close="close"
             @command="command"
           />
-        </div>
-        <div class="sao-workspace-tabs__body">
-          <div class="sao-workspace-tabs__view">
+        </header>
+        <div>
+          <div>
             <slot
               name="panel"
               :tab="tab"
@@ -469,7 +455,6 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
           </div>
           <aside
             v-if="chatController(tab)"
-            class="sao-workspace-tabs__sidebar"
           >
             <RecordChatPanel
               :key="chatController(tab)!.resource"
@@ -482,7 +467,6 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
           <div
             v-show="formViews.has(tab.id)"
             :ref="element => setRail(tab, element)"
-            class="sao-workspace-tabs__rail"
             role="toolbar"
             aria-orientation="vertical"
             :aria-label="tab.nameShort"
@@ -491,7 +475,7 @@ watch([current, root], ([tab, workspace], _, onCleanup) => {
       </section>
       <div
         v-if="!tabs.length"
-        class="sao-workspace-tabs__empty"
+        data-empty
       >
         <slot name="empty" />
       </div>

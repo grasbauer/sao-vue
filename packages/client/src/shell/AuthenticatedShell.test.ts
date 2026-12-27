@@ -240,7 +240,7 @@ describe('AuthenticatedShell workspace persistence', () => {
         expect(wrapper.get('button#chat').attributes('disabled')).toBeUndefined()
       })
       await wrapper.get('button#chat').trigger('click')
-      const panel = wrapper.get('.sao-workspace-tabs__sidebar .chat')
+      const panel = wrapper.get('[role="tabpanel"] aside .chat')
       await vi.waitFor(() => {
         expect(panel.get('.chat-content').text()).toBe('Saved conversation')
         expect(panel.get('button[title="Show followers"]').classes()).toContain('active')
@@ -257,7 +257,7 @@ describe('AuthenticatedShell workspace persistence', () => {
         method: 'model.ir.chat.channel.post', params: ['party.party,4', 'New message', 'public'],
       }))
       await wrapper.get('button#chat').trigger('click')
-      expect(wrapper.find('.sao-workspace-tabs__sidebar').exists()).toBe(false)
+      expect(wrapper.find('[role="tabpanel"] aside').exists()).toBe(false)
       expect(unregister).toHaveBeenCalledWith('chat:party.party,4', expect.any(Function))
       expect(rpc.mock.calls.filter(([{ method }]) => method === 'model.ir.chat.channel.get_models'))
         .toHaveLength(1)
@@ -334,7 +334,7 @@ describe('AuthenticatedShell workspace persistence', () => {
       expect(wrapper.findAll('[role="tab"]')).toHaveLength(0)
       expect(localStorage.getItem(key)).toBe(saved)
 
-      await wrapper.findAll('.sao-user-menu [role="menuitem"]').find(button => button.text() === 'Logout')!.trigger('click')
+      await wrapper.findAll('details[data-kind="account"] [role="menuitem"]').find(button => button.text() === 'Logout')!.trigger('click')
       await vi.waitFor(() => expect(wrapper.emitted('logout')).toHaveLength(1))
       expect(localStorage.getItem(key)).toBe(saved)
     } finally {
@@ -384,7 +384,7 @@ describe('AuthenticatedShell workspace persistence', () => {
     }
     const wrapper = mountShell(session)
     const expectRecord = (id: number, status: string) => {
-      expect(wrapper.get('.sao-record-toolbar__status').text()).toBe(status)
+      expect(wrapper.get('[data-record-status]').text()).toBe(status)
       expect((wrapper.get('input[name="name"]').element as HTMLInputElement).value).toBe(`Party ${id}`)
       expect(window.location.hash).toBe(recordPath.replace('/4;', `/${id};`))
     }
@@ -397,7 +397,7 @@ describe('AuthenticatedShell workspace persistence', () => {
       await wrapper.get('button#previous').trigger('click')
       await vi.waitFor(() => expectRecord(4, '2 / 3'))
       await wrapper.get('button#switch_').trigger('click')
-      await vi.waitFor(() => expect(wrapper.get('.result-range').text()).toBe('1–3 / 3'))
+      await vi.waitFor(() => expect(wrapper.get('.search-panel form[role="search"] [role="status"]').text()).toBe('1–3 / 3'))
       expect(search).toHaveBeenCalledOnce()
     } finally {
       wrapper.unmount()
@@ -429,15 +429,15 @@ describe('AuthenticatedShell workspace persistence', () => {
         await vi.waitFor(() => expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Saved Party'))
         expect(window.location.hash).toBe(recordPath)
         expect(search).toHaveBeenCalledOnce()
-        expect(wrapper.get('.sao-record-toolbar__status').text()).toBe('1 / 1')
-        expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(true)
+        expect(wrapper.get('[data-record-status]').text()).toBe('1 / 1')
+        expect(wrapper.find('button[data-mobile="back"]').exists()).toBe(true)
         await wrapper.get('button#switch_').trigger('click')
         await vi.waitFor(() => {
           expect(window.location.hash).toBe('#fixture/model/party.party;name=%22Saved%20Party%22&views=%5B17%2C29%5D')
-          expect(wrapper.get('.result-range').text()).toBe(status)
+          expect(wrapper.get('.search-panel form[role="search"] [role="status"]').text()).toBe(status)
         })
         expect(search).toHaveBeenCalledTimes(2)
-        expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(false)
+        expect(wrapper.find('button[data-mobile="back"]').exists()).toBe(false)
       } finally {
         wrapper.unmount()
       }
@@ -446,7 +446,7 @@ describe('AuthenticatedShell workspace persistence', () => {
 
   it('keeps the workspace after logout and resumes saving after a cancelled logout', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
-    const logout = '.sao-user-menu [role="menuitem"]'
+    const logout = 'details[data-kind="account"] [role="menuitem"]'
     window.location.hash = listPath
     const wrapper = mountShell(shellSession().session)
     try {
@@ -539,41 +539,41 @@ describe('AuthenticatedShell sidebar', () => {
     const wrapper = mountShell(session)
     await vi.waitFor(() => expect(wrapper.get('.sao-menu').text()).toContain('Sales'))
     await wrapper.get('button[aria-label="Expand Sales"]').trigger('click')
-    const orders = wrapper.get('.sao-menu-tree__item:nth-child(2)')
-    await orders.get('.sao-menu-tree__favorite').trigger('click')
+    const orders = wrapper.get('.sao-menu-tree:not([data-pinned]) > li:nth-child(2)')
+    await orders.get('[aria-pressed]').trigger('click')
     expect(wrapper.findAll('.sao-menu h2').map(heading => heading.text())).toEqual(['Pinned'])
-    await orders.get('.sao-menu-tree__label').trigger('click')
+    await orders.get('.sao-menu-tree li > div > button:first-child').trigger('click')
     await vi.waitFor(() => expect(orders.attributes('aria-current')).toBe('page'))
 
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('true')
     const rail = wrapper.get('.sao-menu')
-    expect(rail.findAll('.sao-menu-tree__label').map(label => label.text())).toEqual(['', '', ''])
-    expect(rail.find('.sao-menu-tree__heading').exists()).toBe(false)
-    expect(rail.find('.sao-menu-tree__favorite').exists()).toBe(false)
-    expect(rail.find('.sao-menu-tree__expander').exists()).toBe(false)
-    expect(rail.findAll('.sao-menu-tree__label').map(button => button.attributes('aria-label')))
+    expect(rail.findAll('.sao-menu-tree[data-pinned] summary, .sao-menu-tree:not([data-pinned]) li > div > button:first-child').map(label => label.text())).toEqual(['', '', ''])
+    expect(rail.find('h2').exists()).toBe(false)
+    expect(rail.find('[aria-pressed]').exists()).toBe(false)
+    expect(rail.find('li > div > button[aria-expanded]').exists()).toBe(false)
+    expect(rail.findAll('.sao-menu-tree[data-pinned] summary, .sao-menu-tree:not([data-pinned]) li > div > button:first-child').map(button => button.attributes('aria-label')))
       .toEqual(['Pinned', 'Sales', 'Reports'])
-    expect(rail.get('.sao-menu-tree__pinned summary').attributes('title')).toBe('Pinned')
-    expect(rail.findAll('.sao-menu-tree__flyout button').map(button => button.text())).toEqual(['Orders'])
-    for (const button of rail.findAll('button.sao-menu-tree__label')) {
+    expect(rail.get('.sao-menu-tree[data-pinned] summary').attributes('title')).toBe('Pinned')
+    expect(rail.findAll('.sao-menu-tree[data-pinned] details > ul button').map(button => button.text())).toEqual(['Orders'])
+    for (const button of rail.findAll('.sao-menu-tree:not([data-pinned]) li > div > button:first-child')) {
       expect(button.attributes('title')).toBe(button.attributes('aria-label'))
       expect(button.find('img.sao-icon').exists()).toBe(true)
     }
-    expect(rail.find('.sao-menu-tree__row--active [aria-label="Sales"]').exists()).toBe(true)
+    expect(rail.find('.sao-menu-tree [data-active="true"] [aria-label="Sales"]').exists()).toBe(true)
     await rail.get('[aria-label="Reports"]').trigger('click')
-    await vi.waitFor(() => expect(rail.get('.sao-menu-tree__item[aria-current="page"]').text()).toBe('Reports'))
+    await vi.waitFor(() => expect(rail.get('.sao-menu-tree:not([data-pinned]) > li[aria-current="page"]').text()).toBe('Reports'))
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
-    await rail.get('.sao-menu-tree__pinned summary').trigger('click')
-    await rail.get('.sao-menu-tree__flyout button').trigger('click')
-    await vi.waitFor(() => expect(rail.get('.sao-menu-tree__pinned button').attributes('aria-current'))
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
+    await rail.get('.sao-menu-tree[data-pinned] summary').trigger('click')
+    await rail.get('.sao-menu-tree[data-pinned] details > ul button').trigger('click')
+    await vi.waitFor(() => expect(rail.get('.sao-menu-tree[data-pinned] button').attributes('aria-current'))
       .toBe('page'))
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
     expect(calls.filter(call => call.method === 'model.ir.action.keyword.get_keyword').map(call => call.params))
       .toEqual([['tree_open', ['ir.ui.menu', 2]], ['tree_open', ['ir.ui.menu', 3]], ['tree_open', ['ir.ui.menu', 2]]])
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
-    await rail.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
+    await rail.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
     expect(rail.text()).toContain('Orders')
     wrapper.unmount()
@@ -586,9 +586,9 @@ describe('AuthenticatedShell sidebar', () => {
     ], [{ id: 2, name: 'Orders', icon: null, favorite: false, childs: [] }])
     const wrapper = mountShell(session)
     await vi.waitFor(() => expect(wrapper.get('.sao-menu').text()).toContain('Sales'))
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
-    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
-    expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(1)
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
+    expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(false)
+    expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child')).toHaveLength(1)
 
     await wrapper.get('button[aria-label="Sales"]').trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
@@ -601,9 +601,9 @@ describe('AuthenticatedShell sidebar', () => {
   })
 
   it.each([
-    ['folder', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Sales"]', 'Sales'],
-    ['leaf', '.sao-menu-tree:not(.sao-menu-tree__pinned) [aria-label="Reports"]', 'Reports'],
-    ['pinned favorite', '.sao-menu-tree__flyout button', 'Orders'],
+    ['folder', '.sao-menu-tree:not([data-pinned]) [aria-label="Sales"]', 'Sales'],
+    ['leaf', '.sao-menu-tree:not([data-pinned]) [aria-label="Reports"]', 'Reports'],
+    ['pinned favorite', '.sao-menu-tree[data-pinned] details > ul button', 'Orders'],
   ])('opens the sidebar at a clicked rail %s', async (_kind, selector, name) => {
     mockMatchMedia()
     const { session } = shellSession([
@@ -618,13 +618,13 @@ describe('AuthenticatedShell sidebar', () => {
     HTMLElement.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this) }
     const wrapper = mountShell(session)
     document.body.append(wrapper.element)
-    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(true))
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
 
     const clicked = wrapper.get(selector).element
     await wrapper.get(selector).trigger('click')
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('false')
-    const button = clicked.isConnected ? clicked : wrapper.get('.sao-menu-tree__pinned button').element
+    const button = clicked.isConnected ? clicked : wrapper.get('.sao-menu-tree[data-pinned] button').element
     await vi.waitFor(() => expect(scrolled).toContain(button))
     expect(document.activeElement).toBe(button)
     expect(button.textContent).toBe(name)
@@ -636,7 +636,7 @@ describe('AuthenticatedShell sidebar', () => {
   it.each([
     ['folder', '[aria-label="Sales"]', ['Sales']],
     ['leaf', '[aria-label="Reports"]', []],
-    ['pinned favorite', '.sao-menu-tree__pinned button', ['Stock']],
+    ['pinned favorite', '.sao-menu-tree[data-pinned] button', ['Stock']],
   ])('collapses other top-level branches when opened from a rail %s', async (_kind, selector, open) => {
     mockMatchMedia()
     const { session } = shellSession([
@@ -653,12 +653,12 @@ describe('AuthenticatedShell sidebar', () => {
     ))
     const wrapper = mountShell(session)
     const openBranches = () => wrapper.findAll('[role="treeitem"][aria-expanded="true"]').map(item => item.text())
-    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(true))
     await wrapper.get('button[aria-label="Expand Sales"]').trigger('click')
     await wrapper.get('button[aria-label="Expand Stock"]').trigger('click')
     expect(openBranches()).toEqual(['Sales', 'Stock'])
 
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
     await wrapper.get(selector).trigger('click')
     expect(openBranches()).toEqual(open)
     wrapper.unmount()
@@ -675,21 +675,21 @@ describe('AuthenticatedShell sidebar', () => {
     ))
     const wrapper = mountShell(session)
     document.body.append(wrapper.element)
-    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(true))
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(true))
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
 
-    expect(wrapper.findAll('.sao-menu-tree__pinned summary')).toHaveLength(1)
-    const details = wrapper.get('.sao-menu-tree__pinned details').element as HTMLDetailsElement
-    const pin = wrapper.get('.sao-menu-tree__pinned summary')
+    expect(wrapper.findAll('.sao-menu-tree[data-pinned] summary')).toHaveLength(1)
+    const details = wrapper.get('.sao-menu-tree[data-pinned] details').element as HTMLDetailsElement
+    const pin = wrapper.get('.sao-menu-tree[data-pinned] summary')
     expect(details.open).toBe(false)
     await pin.trigger('click')
     expect(details.open).toBe(true)
-    expect(wrapper.findAll('.sao-menu-tree__flyout button').map(button => button.text()))
+    expect(wrapper.findAll('.sao-menu-tree[data-pinned] details > ul button').map(button => button.text()))
       .toEqual(['Customer Invoices', 'Supplier Shipments'])
     expect(calls.some(entry => entry.method === 'model.ir.action.keyword.get_keyword')).toBe(false)
     expect(wrapper.get('.sao-layout').attributes('data-menu-collapsed')).toBe('true')
 
-    await wrapper.get('.sao-menu-tree__flyout button').trigger('keydown', { key: 'Escape' })
+    await wrapper.get('.sao-menu-tree[data-pinned] details > ul button').trigger('keydown', { key: 'Escape' })
     expect(details.open).toBe(false)
     expect(document.activeElement).toBe(pin.element)
 
@@ -713,13 +713,13 @@ describe('AuthenticatedShell sidebar', () => {
       { 3: [action, { ...action, id: 21, name: 'Summary' }] },
     )
     const wrapper = mountShell(session)
-    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree__label').exists()).toBe(true))
-    await wrapper.get('.sao-navbar__menu').trigger('click')
-    await wrapper.get('.sao-menu-tree__label').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.sao-menu-tree li > div > button:first-child').exists()).toBe(true))
+    await wrapper.get('.sao-shell > header > button[aria-label="Menu"]').trigger('click')
+    await wrapper.get('.sao-menu-tree li > div > button:first-child').trigger('click')
 
     await vi.waitFor(() => expect(wrapper.find('.sao-action-choice').exists()).toBe(true))
     expect(wrapper.get('.sao-layout').attributes('data-menu-open')).toBe('false')
-    await wrapper.get('.sao-action-choice__panel button:last-of-type').trigger('click')
+    await wrapper.get('.sao-action-choice > div button:last-of-type').trigger('click')
     expect(wrapper.find('.sao-action-choice').exists()).toBe(false)
     wrapper.unmount()
   })
@@ -733,12 +733,12 @@ describe('AuthenticatedShell sidebar', () => {
       return call(request)
     })
     const wrapper = mountShell(session)
-    await wrapper.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await wrapper.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
     const menu = wrapper.get('.sao-menu')
     expect(menu.get('[role="status"] img').attributes('alt')).toBe('Loading...')
     await vi.waitFor(() => expect(menu.get('[role="alert"] img').attributes('alt')).toBe('The action failed.'))
     expect(menu.get('[role="alert"]').text()).toBe('')
-    await menu.get('.sao-menu__header button[aria-label="Menu"]').trigger('click')
+    await menu.get('.sao-menu > header button[aria-label="Menu"]').trigger('click')
     expect(menu.get('[role="alert"]').text()).toBe('The action failed.')
     wrapper.unmount()
   })
@@ -750,15 +750,15 @@ describe('AuthenticatedShell sidebar', () => {
     const layout = wrapper.get('.sao-layout')
     await vi.waitFor(() => expect(layout.attributes('data-menu-open')).toBe('false'))
     expect(layout.attributes('data-menu-collapsed')).toBe('false')
-    expect(wrapper.find('.sao-menu__footer').exists()).toBe(false)
-    await wrapper.get('.sao-navbar__menu').trigger('click')
+    expect(wrapper.find('.sao-menu > footer').exists()).toBe(false)
+    await wrapper.get('.sao-shell > header > button[aria-label="Menu"]').trigger('click')
     expect(layout.attributes('data-menu-open')).toBe('true')
     expect(layout.attributes('data-menu-collapsed')).toBe('false')
     await wrapper.get('button[aria-label="Close menu"]').trigger('click')
     expect(layout.attributes('data-menu-open')).toBe('false')
     await vi.waitFor(() => expect(wrapper.find('.sao-menu [role="tree"][aria-label="Menu"]').exists()).toBe(true))
     expect(wrapper.find('.sao-menu h2').exists()).toBe(false)
-    expect(wrapper.findAll('.sao-menu-tree__label')).toHaveLength(0)
+    expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child')).toHaveLength(0)
     wrapper.unmount()
   })
 })
@@ -775,7 +775,7 @@ describe('AuthenticatedShell sidebar chrome', () => {
       },
     })
     try {
-      const menuItem = await vi.waitFor(() => wrapper.get('.sao-menu-tree__label'))
+      const menuItem = await vi.waitFor(() => wrapper.get('.sao-menu-tree li > div > button:first-child'))
       await wrapper.get('input[type="search"]').setValue('Sales')
       const results = wrapper.get('#search-results')
       await results.trigger('pointerdown')
@@ -804,17 +804,17 @@ describe('AuthenticatedShell sidebar chrome', () => {
         identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
       },
     })
-    const header = wrapper.get('.sao-menu__header')
-    const footer = wrapper.get('.sao-menu__footer')
-    expect(wrapper.find('.sao-navbar').exists()).toBe(false)
+    const header = wrapper.get('.sao-menu > header')
+    const footer = wrapper.get('.sao-menu > footer')
+    expect(wrapper.find('.sao-shell > header').exists()).toBe(false)
     expect(header.find('img[alt="Tryton"]').exists()).toBe(false)
     await vi.waitFor(() => expect(header.find('input[type="search"]').exists()).toBe(true))
     expect(header.get('kbd').text()).toBe('Ctrl+K')
-    expect(footer.get('.sao-user-menu__company').text()).toBe('Fixture Company')
+    expect(footer.get('details[data-kind="account"] summary > span + span').text()).toBe('Fixture Company')
     expect(footer.find('.sao-favorites').exists()).toBe(false)
-    expect(footer.find('.sao-notifications-menu').exists()).toBe(true)
-    expect(footer.find('.sao-navbar__help').exists()).toBe(false)
-    expect(footer.get('.sao-user-menu [aria-keyshortcuts="F1"]').text()).toBe('Help...')
+    expect(footer.find('details[data-kind="notifications"]').exists()).toBe(true)
+    expect(footer.find('.sao-shell > header > button[aria-label="Show this help"]').exists()).toBe(false)
+    expect(footer.get('details[data-kind="account"] [aria-keyshortcuts="F1"]').text()).toBe('Help...')
 
     const hamburger = header.get('[aria-label="Menu"]')
     expect(hamburger.attributes('aria-expanded')).toBe('true')
@@ -825,12 +825,12 @@ describe('AuthenticatedShell sidebar chrome', () => {
     await hamburger.trigger('click')
     expect(header.find('img[alt="Tryton"]').exists()).toBe(false)
     expect(header.find('input[type="search"]').exists()).toBe(false)
-    expect(footer.find('.sao-notifications-menu').exists()).toBe(true)
-    expect(footer.find('.sao-notifications-menu [aria-keyshortcuts="F1"]').exists()).toBe(false)
-    expect(footer.find('.sao-user-menu__avatar').exists()).toBe(true)
-    expect(footer.find('.sao-user-menu__company').exists()).toBe(false)
+    expect(footer.find('details[data-kind="notifications"]').exists()).toBe(true)
+    expect(footer.find('details[data-kind="notifications"] [aria-keyshortcuts="F1"]').exists()).toBe(false)
+    expect(footer.find('details[data-kind="account"] summary > span:first-child > :is(img, span)').exists()).toBe(true)
+    expect(footer.find('details[data-kind="account"] summary > span + span').exists()).toBe(false)
     expect(hamburger.attributes('aria-expanded')).toBe('false')
-    const bell = footer.get<HTMLDetailsElement>('.sao-notifications-menu')
+    const bell = footer.get<HTMLDetailsElement>('details[data-kind="notifications"]')
     bell.element.open = true
     await vi.waitFor(() => expect(bell.text()).toContain('No notifications at this time'))
     expect(logError).toHaveBeenCalledWith(error)
@@ -848,22 +848,22 @@ describe('AuthenticatedShell sidebar chrome', () => {
         identity: { database: 'fixture', login: 'demo', userId: 12, busUrlHost: null, loginService: null },
       },
     })
-    const navbar = await vi.waitFor(() => wrapper.get('.sao-navbar'))
+    const navbar = await vi.waitFor(() => wrapper.get('.sao-shell > header'))
     expect(navbar.find('img[alt="Tryton"]').exists()).toBe(true)
     expect(navbar.find('[aria-label="Global search"]').exists()).toBe(true)
-    expect(wrapper.find('.sao-menu__footer').exists()).toBe(false)
-    await navbar.get('.sao-navbar__menu').trigger('click')
-    expect(wrapper.get('.sao-menu__header').find('[aria-label="Menu"]').exists()).toBe(false)
-    const footer = wrapper.get('.sao-menu__footer')
-    expect(navbar.find('.sao-user-menu').exists()).toBe(false)
+    expect(wrapper.find('.sao-menu > footer').exists()).toBe(false)
+    await navbar.get('.sao-shell > header > button[aria-label="Menu"]').trigger('click')
+    expect(wrapper.get('.sao-menu > header').find('[aria-label="Menu"]').exists()).toBe(false)
+    const footer = wrapper.get('.sao-menu > footer')
+    expect(navbar.find('details[data-kind="account"]').exists()).toBe(false)
     expect(footer.find('.sao-favorites').exists()).toBe(false)
-    expect(footer.find('.sao-navbar__help').exists()).toBe(false)
-    expect(footer.get('.sao-user-menu').text()).toContain('Help...')
+    expect(footer.find('.sao-shell > header > button[aria-label="Show this help"]').exists()).toBe(false)
+    expect(footer.get('details[data-kind="account"]').text()).toContain('Help...')
 
-    const menu = footer.get('.sao-notifications-menu').element as HTMLDetailsElement
+    const menu = footer.get('details[data-kind="notifications"]').element as HTMLDetailsElement
     menu.open = true
-    await vi.waitFor(() => expect(footer.get('.sao-notifications-menu').text()).toContain('No notifications at this time'))
-    expect(footer.get('.sao-notifications-menu').text()).toContain('All Notifications...')
+    await vi.waitFor(() => expect(footer.get('details[data-kind="notifications"]').text()).toContain('No notifications at this time'))
+    expect(footer.get('details[data-kind="notifications"]').text()).toContain('All Notifications...')
     wrapper.unmount()
   })
 })
@@ -930,13 +930,13 @@ describe('AuthenticatedShell wizards', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Timesheet')).toBe(true)
+      expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child').some(item => item.text() === 'Timesheet')).toBe(true)
     })
-    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Timesheet')?.trigger('click')
+    await wrapper.findAll('.sao-menu-tree li > div > button:first-child').find(item => item.text() === 'Timesheet')?.trigger('click')
     await vi.waitFor(() => {
-      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Enter Timesheet')).toBe(true)
+      expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child').some(item => item.text() === 'Enter Timesheet')).toBe(true)
     })
-    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
+    await wrapper.findAll('.sao-menu-tree li > div > button:first-child').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
 
     await vi.waitFor(() => {
       expect(wrapper.find('dialog.sao-wizard-dialog').exists()).toBe(true)
@@ -992,13 +992,13 @@ describe('AuthenticatedShell wizards', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Timesheet')).toBe(true)
+      expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child').some(item => item.text() === 'Timesheet')).toBe(true)
     })
-    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Timesheet')?.trigger('click')
+    await wrapper.findAll('.sao-menu-tree li > div > button:first-child').find(item => item.text() === 'Timesheet')?.trigger('click')
     await vi.waitFor(() => {
-      expect(wrapper.findAll('.sao-menu-tree__label').some(item => item.text() === 'Enter Timesheet')).toBe(true)
+      expect(wrapper.findAll('.sao-menu-tree li > div > button:first-child').some(item => item.text() === 'Enter Timesheet')).toBe(true)
     })
-    await wrapper.findAll('.sao-menu-tree__label').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
+    await wrapper.findAll('.sao-menu-tree li > div > button:first-child').find(item => item.text() === 'Enter Timesheet')?.trigger('click')
 
     await vi.waitFor(() => {
       expect(calls.map(call => call.method)).toContain('wizard.test.wizard.execute')
@@ -1050,9 +1050,9 @@ describe('AuthenticatedShell wizards', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper.find('.sao-menu-tree__label').text()).toContain('Dashboard')
+      expect(wrapper.find('.sao-menu-tree li > div > button:first-child').text()).toContain('Dashboard')
     })
-    await wrapper.find('.sao-menu-tree__label').trigger('click')
+    await wrapper.find('.sao-menu-tree li > div > button:first-child').trigger('click')
 
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('Child dashboard')
@@ -1064,19 +1064,19 @@ describe('AuthenticatedShell wizards', () => {
     expect(calls.map(call => call.method)).toContain('model.ir.action.act_window.get')
     expect(calls.map(call => call.method)).toContain('model.party.party.search')
 
-    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
-    await wrapper.get('.sao-menu-tree__favorite').trigger('click')
-    expect(wrapper.get('.sao-menu-tree__pinned').text()).toContain('Dashboard')
+    expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(false)
+    await wrapper.get('[aria-pressed]').trigger('click')
+    expect(wrapper.get('.sao-menu-tree[data-pinned]').text()).toContain('Dashboard')
     await vi.waitFor(() => expect(calls.at(-1)?.method).toBe('model.ir.ui.menu.favorite.set'))
-    await wrapper.get('.sao-menu-tree__favorite').trigger('click')
-    expect(wrapper.find('.sao-menu-tree__pinned').exists()).toBe(false)
+    await wrapper.get('[aria-pressed]').trigger('click')
+    expect(wrapper.find('.sao-menu-tree[data-pinned]').exists()).toBe(false)
 
     const globalSearch = wrapper.get('input[aria-label="Global search"]')
     await globalSearch.setValue('unavailable')
     await vi.waitFor(() => expect(wrapper.get('.sao-global-search-results [role="alert"]').text())
       .toContain('Your current tab is unaffected.'))
     expect(wrapper.find('.sao-board').exists()).toBe(true)
-    await wrapper.get('.sao-global-search-results__error button').trigger('click')
+    await wrapper.get('#search-results [role="alert"] button').trigger('click')
     await vi.waitFor(() => expect(wrapper.get('.sao-global-search-results [role="status"]').text())
       .toContain('No records or menu items matched "unavailable".'))
     await globalSearch.trigger('keydown', { key: 'Escape' })

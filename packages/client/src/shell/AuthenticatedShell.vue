@@ -732,8 +732,8 @@ onBeforeUnmount(() => {
         id="search-results"
         class="sao-global-search-results"
       >
-        <p class="sao-global-search-results__hint">
-          {{ locale.gettext('Arrow keys to select · Enter to open · Esc to close') }}
+        <p>
+          <small>{{ locale.gettext('Arrow keys to select · Enter to open · Esc to close') }}</small>
         </p>
         <p
           v-if="searching && !searchResults.length"
@@ -743,9 +743,9 @@ onBeforeUnmount(() => {
         </p>
         <div
           v-else-if="searchError"
-          class="sao-global-search-results__error"
+          role="alert"
         >
-          <span role="alert">{{ locale.gettext('Search request failed. Your current tab is unaffected.') }}</span>
+          <span>{{ locale.gettext('Search request failed. Your current tab is unaffected.') }}</span>
           <button
             class="sao-button"
             type="button"
@@ -771,7 +771,7 @@ onBeforeUnmount(() => {
             type="button"
             role="option"
             :aria-selected="index === searchActive"
-            :class="{ 'sao-global-search-results__active': index === searchActive }"
+
             @click="void openSearchResult(result)"
             @mousemove="searchActive = index"
           >
@@ -817,7 +817,7 @@ onBeforeUnmount(() => {
       <p
         v-if="loadingMenu"
         role="status"
-        :class="{ 'sao-menu-status--collapsed': collapsed }"
+        :data-collapsed="collapsed"
       >
         <SaoIcon
           v-if="collapsed"
@@ -832,7 +832,7 @@ onBeforeUnmount(() => {
       <p
         v-else-if="shellError && !menuEntries.length"
         role="alert"
-        :class="{ 'sao-menu-status--collapsed': collapsed }"
+        :data-collapsed="collapsed"
       >
         <SaoIcon
           v-if="collapsed"
@@ -964,7 +964,7 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-label="templateChoice.title"
     >
-      <div class="sao-action-choice__panel">
+      <div>
         <h2>{{ templateChoice.title }}</h2>
         <button
           v-for="(template, name) in templateChoice.values"
@@ -992,7 +992,7 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-label="actionChoice.title"
     >
-      <div class="sao-action-choice__panel">
+      <div>
         <h2>{{ actionChoice.title }}</h2>
         <button
           v-for="(action, name) in actionChoice.values"
@@ -1016,7 +1016,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.sao-menu-status--collapsed {
+p[data-collapsed='true'] {
   margin-inline: 0;
   text-align: center;
 }
@@ -1075,13 +1075,13 @@ onBeforeUnmount(() => {
   padding: 0.5rem 0.75rem;
 }
 
-.sao-global-search-results__hint {
+.sao-global-search-results p small {
   border-block-end: 1px solid var(--sao-border);
   color: var(--sao-muted);
   font-size: 0.75rem;
 }
 
-.sao-global-search-results__error {
+.sao-global-search-results [role='alert'] {
   align-items: center;
   background: color-mix(in srgb, var(--sao-danger) 8%, var(--sao-surface));
   display: flex;
@@ -1109,7 +1109,7 @@ onBeforeUnmount(() => {
 }
 
 .sao-global-search-results [role='option']:hover,
-.sao-global-search-results__active {
+.sao-global-search-results [role='option'][aria-selected='true'] {
   background: var(--sao-selection, #eaf2ff);
 }
 
@@ -1123,7 +1123,7 @@ onBeforeUnmount(() => {
   z-index: 100;
 }
 
-.sao-action-choice__panel {
+.sao-action-choice > div {
   background: var(--sao-surface);
   border: 1px solid var(--sao-border);
   border-radius: 1rem;
@@ -1134,7 +1134,7 @@ onBeforeUnmount(() => {
   padding: 1rem;
 }
 
-.sao-action-choice__panel h2 {
+.sao-action-choice > div h2 {
   margin: 0;
 }
 </style>

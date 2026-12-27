@@ -184,8 +184,8 @@ defineExpose({ open })
           type="button"
           @click="modal?.close()"
         >
-          <span class="sao-dialog-sheet__desktop">{{ locale.gettext('Close') }}</span>
-          <span class="sao-dialog-sheet__mobile">{{ locale.gettext('Cancel') }}</span>
+          <span data-sheet-desktop>{{ locale.gettext('Close') }}</span>
+          <span data-sheet-mobile>{{ locale.gettext('Cancel') }}</span>
         </button>
         <button
           class="sao-button filter-submit"

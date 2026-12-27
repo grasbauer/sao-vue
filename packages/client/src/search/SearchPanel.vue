@@ -210,10 +210,9 @@ onMounted(() => {
     :dir="locale.direction"
     :aria-busy="pending"
   >
-    <div class="search-panel__row">
+    <div>
       <div
         v-if="controller.tabs.length"
-        class="toolbar search-panel__tabs"
         role="group"
         :aria-label="locale.gettext('Filters')"
       >
@@ -236,7 +235,6 @@ onMounted(() => {
         </button>
       </div>
       <form
-        class="toolbar"
         role="search"
         @submit.prevent="submit()"
       >
@@ -251,7 +249,7 @@ onMounted(() => {
         <input
           ref="entry"
           v-model="text"
-          class="entry sao-input"
+          class="sao-input"
           type="search"
           dir="auto"
           autocomplete="off"
@@ -270,7 +268,7 @@ onMounted(() => {
         </datalist>
         <button
           v-if="text"
-          class="sao-button sao-button--icon"
+          class="sao-button"
           type="button"
           :disabled="pending"
           :title="locale.gettext('Clear Search')"
@@ -280,7 +278,7 @@ onMounted(() => {
           <SaoIcon name="tryton-clear" />
         </button>
         <button
-          class="sao-button sao-button--icon"
+          class="sao-button"
           type="submit"
           :disabled="pending"
           :title="locale.gettext('Search')"
@@ -290,7 +288,7 @@ onMounted(() => {
         </button>
         <button
           v-if="controller.canShowInactive"
-          class="sao-button sao-button--icon"
+          class="sao-button"
           type="button"
           :disabled="pending"
           :aria-pressed="page.inactive"
@@ -310,8 +308,8 @@ onMounted(() => {
           <summary class="sao-button">
             {{ locale.gettext('Saved views') }}
           </summary>
-          <div class="saved-views__items">
-            <span class="saved-views__heading">{{ locale.gettext('My views') }}</span>
+          <div>
+            <span>{{ locale.gettext('My views') }}</span>
             <button
               v-for="bookmark in entries"
               :key="bookmark[0]"
@@ -324,7 +322,8 @@ onMounted(() => {
               {{ bookmark[1] }}
             </button>
             <button
-              class="sao-button saved-views__save"
+              class="sao-button"
+              data-save-view
               type="button"
               :disabled="pending || saving || !text.trim() || !!match"
               @click="openBookmarkDialog"
@@ -342,13 +341,12 @@ onMounted(() => {
             </button>
           </div>
         </details>
-        <span class="search-panel__pager">
+        <span>
           <span
-            class="result-range"
             role="status"
           >{{ range }}</span>
           <button
-            class="sao-button sao-button--icon"
+            class="sao-button"
             type="button"
             :disabled="pending || !page.hasPrevious"
             :title="locale.gettext('Previous')"
@@ -358,7 +356,7 @@ onMounted(() => {
             <SaoIcon name="tryton-back" />
           </button>
           <button
-            class="sao-button sao-button--icon"
+            class="sao-button"
             type="button"
             :disabled="pending || !page.hasNext"
             :title="locale.gettext('Next')"
@@ -379,7 +377,7 @@ onMounted(() => {
       <button
         v-for="chip in chips"
         :key="chip.index"
-        class="sao-button chip"
+        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Remove filter %1', chip.label)"
         :disabled="pending"
@@ -391,7 +389,8 @@ onMounted(() => {
     </div>
     <div
       v-if="errorText"
-      class="feedback feedback--error"
+      class="feedback"
+      data-tone="error"
     >
       <span role="alert">{{ errorText }}</span>
       <button
@@ -417,7 +416,8 @@ onMounted(() => {
     </div>
     <p
       v-if="bookmarkError"
-      class="feedback feedback--error"
+      class="feedback"
+      data-tone="error"
       role="alert"
     >
       {{ bookmarkError }}
@@ -466,7 +466,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.search-panel, .search-panel__row, .toolbar {
+.search-panel,
+.search-panel > div:first-child,
+.search-panel [role='search'],
+.search-panel > div:first-child > [role='group'] {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
@@ -482,26 +485,28 @@ onMounted(() => {
   box-shadow: 0 1px 2px rgb(24 28 55 / 3%);
 }
 
-.search-panel__row, .toolbar {
+.search-panel > div:first-child,
+.search-panel [role='search'],
+.search-panel > div:first-child > [role='group'] {
   align-items: center;
 }
 
-.search-panel__row {
+.search-panel > div:first-child {
   column-gap: 1rem;
 }
 
-form.toolbar {
+.search-panel form[role='search'] {
   flex: 1 1 30rem;
   justify-content: flex-end;
   min-inline-size: 0;
 }
 
-.entry {
+.search-panel input[type='search'] {
   flex: 1 1 14rem;
   min-inline-size: 0;
 }
 
-.search-panel__tabs + form .entry {
+.search-panel > div:first-child > [role='group'] + form input[type='search'] {
   flex-basis: 8rem;
   inline-size: 8rem;
   max-inline-size: 24rem;
@@ -511,7 +516,7 @@ form.toolbar {
   position: relative;
 }
 
-.saved-views__items {
+.saved-views > div {
   background: var(--sao-surface);
   border: 1px solid var(--sao-border);
   border-radius: 0.5rem;
@@ -527,30 +532,30 @@ form.toolbar {
   z-index: 10;
 }
 
-.saved-views__items button {
+.saved-views > div button {
   text-align: start;
   white-space: normal;
 }
 
-.saved-views__save {
+.saved-views [data-save-view] {
   margin-block-start: 0.15rem;
 }
 
-.saved-views__heading,
-.result-range {
+.saved-views > div > span,
+.search-panel [role='status'] {
   color: var(--sao-muted);
   font-size: 0.75rem;
 }
 
-.saved-views__heading {
+.saved-views > div > span {
   padding: 0.25rem 0.5rem;
 }
 
-.result-range {
+.search-panel [role='status'] {
   font-variant-numeric: tabular-nums;
 }
 
-.search-panel__pager {
+.search-panel form[role='search'] > span {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -565,7 +570,7 @@ form.toolbar {
   gap: 0.35rem;
 }
 
-.chip {
+.chips button {
   background: var(--sao-primary-soft);
   border-radius: 1rem;
   display: inline-flex;
@@ -582,11 +587,11 @@ form.toolbar {
   padding: 0.4rem 0.6rem;
 }
 
-.feedback--error {
+.feedback[data-tone='error'] {
   background: color-mix(in srgb, var(--sao-danger) 8%, var(--sao-surface));
 }
 
-.sao-button--icon {
+.search-panel form[role='search'] button[aria-label] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -608,15 +613,15 @@ form.toolbar {
 }
 
 @media (max-width: 767px) {
-  form.toolbar {
+  .search-panel form[role='search'] {
     flex-basis: 100%;
   }
 
-  .search-panel__tabs + form .entry {
+  .search-panel > div:first-child > [role='group'] + form input[type='search'] {
     max-inline-size: none;
   }
 
-  .search-panel__tabs {
+  .search-panel > div:first-child > [role='group'] {
     flex-basis: 100%;
     contain: inline-size;
     flex-shrink: 0;
@@ -626,7 +631,7 @@ form.toolbar {
     white-space: nowrap;
   }
 
-  .search-panel__tabs > * {
+  .search-panel > div:first-child > [role='group'] > * {
     flex-shrink: 0;
   }
 }

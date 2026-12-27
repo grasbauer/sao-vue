@@ -49,17 +49,17 @@ describe('workspace view', () => {
     const workspace = new Workspace()
     const tab = workspace.add(new RecordTab('Sales')) as RecordTab
     const wrapper = mount(WorkspaceView, { props: { workspace } })
-    expect(wrapper.find('.sao-record-toolbar__mobile-save').exists()).toBe(false)
+    expect(wrapper.find('button[data-mobile="save"]').exists()).toBe(false)
 
-    await wrapper.get('.sao-record-toolbar__mobile-back').trigger('click')
+    await wrapper.get('button[data-mobile="back"]').trigger('click')
     expect(tab.showView).toHaveBeenCalledWith('tree')
 
     tab.dirty = true
     tab.active = 'tree'
     tab.refresh()
     await flushPromises()
-    expect(wrapper.find('.sao-record-toolbar__mobile-back').exists()).toBe(false)
-    await wrapper.get('.sao-record-toolbar__mobile-save').trigger('click')
+    expect(wrapper.find('button[data-mobile="back"]').exists()).toBe(false)
+    await wrapper.get('button[data-mobile="save"]').trigger('click')
     expect(tab.commands).toHaveBeenCalledWith('save')
   })
 
@@ -73,14 +73,14 @@ describe('workspace view', () => {
     const workspace = new Workspace()
     const tab = workspace.add(new PagedTab('Sales')) as PagedTab
     const wrapper = mount(WorkspaceView, { props: { workspace } })
-    expect(wrapper.find('.sao-record-toolbar__group--navigation').exists()).toBe(false)
-    expect(wrapper.find('.sao-record-toolbar__status').exists()).toBe(false)
+    expect(wrapper.find('[role="group"][data-group="navigation"]').exists()).toBe(false)
+    expect(wrapper.find('[data-record-status]').exists()).toBe(false)
 
     tab.active = 'form'
     tab.refresh()
     await flushPromises()
-    const navigation = wrapper.get('.sao-record-toolbar__group--navigation')
-    expect(navigation.get('.sao-record-toolbar__status').text()).toBe('50 records')
+    const navigation = wrapper.get('[role="group"][data-group="navigation"]')
+    expect(navigation.get('[data-record-status]').text()).toBe('50 records')
     expect(navigation.find('#previous').exists()).toBe(true)
     expect(navigation.find('#next').exists()).toBe(true)
   })
@@ -93,7 +93,7 @@ describe('workspace view', () => {
     expect(buttons[2].attributes('title')).toBe('Module / Invoices / Customer Invoices')
     expect(buttons[2].attributes('aria-selected')).toBe('true')
     expect(wrapper.get(`#${tabs[2].id}-panel`).isVisible()).toBe(true)
-    expect(wrapper.get(`#${tabs[2].id}-panel .sao-record-toolbar__title--long`).text())
+    expect(wrapper.get(`#${tabs[2].id}-panel [data-title="long"]`).text())
       .toBe('Module / Invoices / Customer Invoices')
     expect(wrapper.get(`#${tabs[0].id}-panel`).attributes('style')).toContain('display: none')
 
@@ -121,13 +121,13 @@ describe('workspace view', () => {
     workspace.add(single)
     await flushPromises()
     const button = wrapper.get(`#${single.id}-tab`)
-    expect(button.get('.sao-workspace-tabs__name').element.textContent).toBe('Standalone')
+    expect(button.get('span').element.textContent).toBe('Standalone')
     expect(button.attributes('title')).toBe('  Standalone  ')
   })
 
   it('closes tabs from the close button and middle click', async () => {
     const { workspace, tabs, wrapper } = setup()
-    await wrapper.findAll('.sao-workspace-tabs__close')[0].trigger('click')
+    await wrapper.findAll('[role="tablist"] > li > button[aria-label="Close"]')[0].trigger('click')
     await flushPromises()
     expect(workspace.tabs).not.toContain(tabs[0])
     expect(wrapper.emitted('close')).toEqual([[tabs[0]]])
@@ -139,7 +139,7 @@ describe('workspace view', () => {
 
   it('reorders tabs by drag and drop order', async () => {
     const { workspace, tabs, wrapper } = setup()
-    const items = wrapper.findAll('.sao-workspace-tabs__item')
+    const items = wrapper.findAll('[role="tablist"] > li')
     await items[0].trigger('dragstart')
     await items[2].trigger('drop')
     expect(workspace.tabs).toEqual([tabs[1], tabs[2], tabs[0]])
@@ -148,8 +148,8 @@ describe('workspace view', () => {
   it('renders the record toolbar, status and command shortcuts', async () => {
     const { tabs, wrapper } = setup(['Parties'])
     const tab = tabs[0]
-    expect(wrapper.get('.sao-record-toolbar__title--long').text()).toBe('Module / Parties')
-    expect(wrapper.get('.sao-record-toolbar__title--short').text()).toBe('Parties')
+    expect(wrapper.get('[data-title="long"]').text()).toBe('Module / Parties')
+    expect(wrapper.get('[data-title="short"]').text()).toBe('Parties')
     expect(wrapper.find('[aria-label="Copy link"]').exists()).toBe(false)
     const save = wrapper.get('button#save')
     expect(save.attributes('aria-keyshortcuts')).toBe('ctrl+s')
@@ -171,35 +171,34 @@ describe('workspace view', () => {
     expect(actionSummary.attributes('title')).toBe('Launch action')
     expect(actionSummary.attributes('aria-label')).toBe('Launch action')
     expect(actionSummary.get('img').attributes('src')).toContain('tryton-launch.svg')
-    expect(actionSummary.get('.sao-chevron-down').attributes('aria-hidden')).toBe('true')
     const actionMenu = actionSummary.element.closest('details')
     expect(actionMenu).not.toBeNull()
     actionMenu!.setAttribute('open', '')
     await flushPromises()
     expect(toolbarActions).toHaveBeenCalledOnce()
-    expect(wrapper.findAll('.sao-record-toolbar__action-menu [role="menuitem"]')
+    expect(wrapper.findAll('details[data-menu="actions"] [role="menuitem"]')
       .some(item => item.text() === 'Launch thing')).toBe(false)
     actionMenu!.removeAttribute('open')
     actionMenu!.dispatchEvent(new Event('toggle'))
     actionMenu!.setAttribute('open', '')
     await flushPromises()
     expect(toolbarActions).toHaveBeenCalledTimes(2)
-    const toolbarEntry = wrapper.findAll('.sao-record-toolbar__action-menu [role="menuitem"]')
+    const toolbarEntry = wrapper.findAll('details[data-menu="actions"] [role="menuitem"]')
       .find(item => item.text() === 'Launch thing')
     expect(toolbarEntry).toBeDefined()
     await toolbarEntry!.trigger('click')
     expect(executeToolbarAction).toHaveBeenCalledWith(expect.objectContaining({ id: 31 }))
     expect(actionMenu!.hasAttribute('open')).toBe(false)
 
-    await wrapper.get('.sao-record-toolbar__title-menu > summary').trigger('click')
-    const actionMenuItem = wrapper.findAll('.sao-record-toolbar__title-menu [role="menuitem"]')
+    await wrapper.get('.sao-record-toolbar > details > summary').trigger('click')
+    const actionMenuItem = wrapper.findAll('.sao-record-toolbar > details [role="menuitem"]')
       .find(item => item.text().includes('Actions...'))
     expect(actionMenuItem).toBeDefined()
     await actionMenuItem!.trigger('click')
     expect(actionMenu!.hasAttribute('open')).toBe(true)
     actionMenu!.removeAttribute('open')
 
-    await wrapper.get('.sao-record-toolbar__title-menu > summary').trigger('click')
+    await wrapper.get('.sao-record-toolbar > details > summary').trigger('click')
     const close = wrapper.findAll('[role="menuitem"]').find(item => item.text().includes('Close Tab'))
     expect(close).toBeDefined()
     await close!.trigger('click')
@@ -286,7 +285,7 @@ describe('workspace view', () => {
     expect(wrapper.find('button#chat').exists()).toBe(true)
     workspace.select(workspace.tabs[0])
     await flushPromises()
-    const panels = wrapper.findAll('.sao-workspace-tabs__panel')
+    const panels = wrapper.findAll('[role="tabpanel"]')
     expect(panels[0].find('button#chat').exists()).toBe(false)
     expect(panels[1].find('button#chat').exists()).toBe(true)
   })
@@ -306,7 +305,7 @@ describe('workspace view', () => {
     tabs[0].changed()
     await flushPromises()
 
-    expect(wrapper.find('.sao-workspace-tabs__sidebar .chat').exists()).toBe(true)
+    expect(wrapper.find('[role="tabpanel"] aside .chat').exists()).toBe(true)
     expect(wrapper.get('textarea').attributes('placeholder')).toBe('Enter a message')
     controller.dispose()
   })
@@ -314,12 +313,12 @@ describe('workspace view', () => {
   it('offers close actions for the right-clicked tab from its context menu', async () => {
     const { workspace, tabs, wrapper } = setup(['A', 'B', 'C', 'D'])
     const open = async (index: number) => {
-      await wrapper.findAll('.sao-workspace-tabs__item')[index].trigger('contextmenu', { clientX: 5, clientY: 5 })
+      await wrapper.findAll('[role="tablist"] > li')[index].trigger('contextmenu', { clientX: 5, clientY: 5 })
     }
-    const entry = (id: string) => wrapper.get(`.sao-workspace-tabs__menu [data-action="${id}"]`)
+    const entry = (id: string) => wrapper.get(`.sao-workspace-tabs > ul[role="menu"] [data-action="${id}"]`)
 
     await open(3)
-    expect(wrapper.findAll('.sao-workspace-tabs__menu [role="menuitem"]').map(item => item.text()))
+    expect(wrapper.findAll('.sao-workspace-tabs > ul[role="menu"] [role="menuitem"]').map(item => item.text()))
       .toEqual(['Close', 'Close others', 'Close to the right', 'Close all'])
     expect(entry('close-right').attributes('disabled')).toBeDefined()
 
@@ -329,7 +328,7 @@ describe('workspace view', () => {
     expect(workspace.tabs).toEqual([tabs[0], tabs[1]])
     expect(workspace.current).toBe(tabs[1])
     expect(wrapper.emitted('close')).toEqual([[tabs[2]], [tabs[3]]])
-    expect(wrapper.find('.sao-workspace-tabs__menu').exists()).toBe(false)
+    expect(wrapper.find('.sao-workspace-tabs > ul[role="menu"]').exists()).toBe(false)
 
     await open(0)
     await entry('close-others').trigger('click')
@@ -347,7 +346,7 @@ describe('workspace view', () => {
   it('stops closing at a tab that refuses and keeps it selected', async () => {
     const { workspace, tabs, wrapper } = setup(['A', 'B', 'C'])
     const refused = vi.spyOn(tabs[1], 'closeAllowed').mockResolvedValue(false)
-    await wrapper.findAll('.sao-workspace-tabs__item')[2].trigger('contextmenu', { clientX: 5, clientY: 5 })
+    await wrapper.findAll('[role="tablist"] > li')[2].trigger('contextmenu', { clientX: 5, clientY: 5 })
     await wrapper.get('[data-action="close-all"]').trigger('click')
     await flushPromises()
     expect(refused).toHaveBeenCalledOnce()
@@ -364,16 +363,16 @@ describe('workspace view', () => {
     await tab.trigger('keydown', { key: 'F10', shiftKey: true })
     await flushPromises()
     expect(document.activeElement?.textContent?.trim()).toBe('Close')
-    await wrapper.get('.sao-workspace-tabs__menu').trigger('keydown', { key: 'ArrowUp' })
+    await wrapper.get('.sao-workspace-tabs > ul[role="menu"]').trigger('keydown', { key: 'ArrowUp' })
     expect(document.activeElement?.textContent?.trim()).toBe('Close all')
-    await wrapper.get('.sao-workspace-tabs__menu').trigger('keydown', { key: 'Escape' })
-    expect(wrapper.find('.sao-workspace-tabs__menu').exists()).toBe(false)
+    await wrapper.get('.sao-workspace-tabs > ul[role="menu"]').trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('.sao-workspace-tabs > ul[role="menu"]').exists()).toBe(false)
     expect(document.activeElement).toBe(tab.element)
 
     await tab.trigger('contextmenu', { clientX: 5, clientY: 5 })
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await flushPromises()
-    expect(wrapper.find('.sao-workspace-tabs__menu').exists()).toBe(false)
+    expect(wrapper.find('.sao-workspace-tabs > ul[role="menu"]').exists()).toBe(false)
     expect(workspace.tabs).toHaveLength(2)
     wrapper.unmount()
   })
@@ -387,14 +386,14 @@ describe('workspace view', () => {
     const draft = workspace.add(new DraftTab('Draft')) as DraftTab
     workspace.add(new VisualTab('Other'))
     const wrapper = mount(WorkspaceView, { props: { workspace } })
-    expect(wrapper.get('.sao-workspace-tabs__picker summary').text()).toBe('All tabs (2)')
-    expect(wrapper.find('.sao-workspace-tabs__modified').exists()).toBe(false)
+    expect(wrapper.get('.sao-workspace-tabs > header > details summary').text()).toBe('All tabs (2)')
+    expect(wrapper.find('[data-modified]').exists()).toBe(false)
 
     draft.dirty = true
     draft.changed()
     await flushPromises()
     expect(wrapper.findAll('[role="tab"]')[0].text()).toContain('(Unsaved changes)')
-    const entries = wrapper.findAll('.sao-workspace-tabs__picker button')
+    const entries = wrapper.findAll('.sao-workspace-tabs > header > details button')
     expect(entries[0].text()).toContain('Module / Draft')
     expect(entries[0].text()).toContain('*')
     expect(entries[1].attributes('aria-current')).toBe('true')
@@ -423,7 +422,7 @@ describe('workspace view', () => {
     const tab = workspace.add(new LinkTab('Parties')) as LinkTab
     const wrapper = mount(WorkspaceView, { props: { workspace } })
 
-    expect(wrapper.findAll('.sao-record-toolbar__label').map(item => item.text()))
+    expect(['save', 'new_', 'reload'].map(id => wrapper.get(`button#${id}`).text()))
       .toEqual(['Save', 'New', 'Reload'])
     const viewSwitch = wrapper.get('button#switch_')
     expect(viewSwitch.text()).toBe('')
@@ -433,8 +432,8 @@ describe('workspace view', () => {
     await viewSwitch.trigger('click')
     expect(tab.commands).toHaveBeenCalledWith('switch_')
 
-    expect(wrapper.find('.sao-record-toolbar__buttons [aria-label="Copy link"]').exists()).toBe(false)
-    const copyLink = wrapper.findAll('.sao-record-toolbar__title-menu [role="menuitem"]')
+    expect(wrapper.find('[data-buttons] [aria-label="Copy link"]').exists()).toBe(false)
+    const copyLink = wrapper.findAll('.sao-record-toolbar > details [role="menuitem"]')
       .find(item => item.text() === 'Copy link')!
     expect(copyLink.get('img').attributes('src')).toContain('tryton-copy.svg')
     expect(wrapper.get('#relate img').attributes('src')).toContain('tryton-link.svg')
@@ -445,13 +444,13 @@ describe('workspace view', () => {
     await copyLink.trigger('click')
     await flushPromises()
     expect(prompt).toHaveBeenCalledWith('Copy link', link)
-    expect(wrapper.get('.sao-record-toolbar__announcement').text()).toBe('')
+    expect(wrapper.get('[data-buttons] > span[role="status"]').text()).toBe('')
     prompt.mockRestore()
 
     await copyLink.trigger('click')
     await flushPromises()
     expect(writeText).toHaveBeenLastCalledWith(link)
-    expect(wrapper.get('.sao-record-toolbar__announcement').text()).toBe('Link copied')
+    expect(wrapper.get('[data-buttons] > span[role="status"]').text()).toBe('Link copied')
     window.location.hash = ''
     wrapper.unmount()
   })
@@ -465,9 +464,9 @@ describe('workspace view', () => {
     const tab = workspace.add(new RecordTab('Invoices')) as RecordTab
     const wrapper = mount(WorkspaceView, { props: { workspace } })
     await flushPromises()
-    const rail = wrapper.get('.sao-workspace-tabs__rail')
+    const rail = wrapper.get('[role="toolbar"][aria-orientation="vertical"]')
     const toolbar = wrapper.get('.sao-record-toolbar')
-    const resources = ['.sao-record-toolbar__attachments', 'button#note', 'button#chat']
+    const resources = ['details[data-menu="attachments"]', 'button#note', 'button#chat']
 
     for (const selector of resources) {
       expect(rail.element.querySelector(selector)).not.toBeNull()

@@ -31,7 +31,7 @@ test('index loads the sample custom script and style hooks after the application
 test('authorized translation access exposes Translate view and opens its translation tab', async ({ page }) => {
   await page.goto('/tests/browser/workspace.html?dirty=1')
   await expect(page.locator('.sao-plugin-menu')).toHaveCount(0)
-  const menu = page.locator('.sao-record-toolbar__action-menu').filter({ has: page.locator('summary#action') })
+  const menu = page.locator("details[data-menu='actions']").filter({ has: page.locator('summary#action') })
   const translate = menu.getByRole('menuitem', { name: 'Translate view' })
   await menu.locator('summary').click()
   await expect(translate).toHaveCount(0)
@@ -68,7 +68,7 @@ test('a sample custom plugin runs with the upstream payload and opens a tab', as
   await page.addInitScript(customScript)
   await page.goto('/tests/browser/workspace.html?dirty=1')
 
-  const menu = page.locator('.sao-record-toolbar__action-menu').filter({ has: page.locator('summary#action') })
+  const menu = page.locator("details[data-menu='actions']").filter({ has: page.locator('summary#action') })
   await menu.locator('summary').click()
   await menu.getByRole('menuitem', { name: 'Sample custom plugin' }).click()
 

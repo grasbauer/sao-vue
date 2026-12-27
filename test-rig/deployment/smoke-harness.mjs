@@ -97,10 +97,10 @@ export async function runBrowserSmoke(config, check) {
 }
 
 export async function assertAuthenticatedUser(page, name, timeout, message) {
-  const summary = page.locator('.sao-user-menu__summary')
+  const summary = page.locator("details[data-kind='account'] > summary")
   await summary.waitFor({ state: 'visible' })
   await page.waitForFunction(
-    user => document.querySelector('.sao-user-menu__summary')?.getAttribute('title')?.includes(user),
+    user => document.querySelector("details[data-kind='account'] > summary")?.getAttribute('title')?.includes(user),
     name,
     { timeout },
   ).catch(() => {})

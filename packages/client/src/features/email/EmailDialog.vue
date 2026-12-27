@@ -271,7 +271,8 @@ onBeforeUnmount(() => {
             <button
               v-if="row.fileIndex !== undefined"
               type="button"
-              class="sao-button sao-button--link"
+              class="sao-button"
+              data-variant="link"
               :aria-label="locale.gettext('Remove File')"
               @click="removeFile(row)"
             >
@@ -283,7 +284,8 @@ onBeforeUnmount(() => {
 
       <div class="sao-dialog-actions">
         <button
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           :disabled="controller.busy"
           @click="close"
@@ -292,7 +294,8 @@ onBeforeUnmount(() => {
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
           :disabled="controller.busy || loading"
         >

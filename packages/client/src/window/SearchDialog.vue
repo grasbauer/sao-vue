@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
         </p>
         <p
           v-else-if="errorText"
-          class="sao-alert sao-alert--danger"
+          data-tone="danger"
           role="alert"
         >
           {{ errorText }}
@@ -238,7 +238,6 @@ onBeforeUnmount(() => {
               v-for="record in records"
               :key="record.id"
               :aria-selected="selected.includes(record.id)"
-              :class="{ 'sao-record-table--selected': selected.includes(record.id) }"
               tabindex="0"
               @click="choose(record)"
               @dblclick="props.controller.activate(selectedRecords)"
@@ -270,7 +269,8 @@ onBeforeUnmount(() => {
       >
         <span role="status">{{ range }}</span>
         <button
-          class="sao-button sao-button--icon"
+          class="sao-button"
+          data-variant="icon"
           type="button"
           :disabled="loading || !page.hasPrevious"
           :title="locale.gettext('Previous')"
@@ -280,7 +280,8 @@ onBeforeUnmount(() => {
           <SaoIcon name="tryton-back" />
         </button>
         <button
-          class="sao-button sao-button--icon"
+          class="sao-button"
+          data-variant="icon"
           type="button"
           :disabled="loading || !page.hasNext"
           :title="locale.gettext('Next')"
@@ -301,14 +302,16 @@ onBeforeUnmount(() => {
           {{ locale.gettext('New') }}
         </button>
         <button
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           @click="cancel"
         >
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
           :disabled="loading"
         >

@@ -15,7 +15,7 @@ const {
 <template>
   <SaoShell
     v-if="!identity"
-    class="sao-shell--login"
+    data-login
     title="Sao Vue"
     :locale="locale"
   >
@@ -87,7 +87,7 @@ const {
               >
             </label>
             <button
-              class="sao-button sao-auth__submit"
+              class="sao-button"
               type="submit"
             >
               {{ locale.gettext('Login') }}
@@ -123,7 +123,8 @@ const {
   </SaoShell>
   <section
     v-else
-    class="sao-auth sao-auth--authenticated"
+    class="sao-auth"
+    data-authenticated
   >
     <p
       v-if="error"
@@ -225,7 +226,7 @@ const {
   max-inline-size: 28rem;
 }
 
-.sao-auth:not(.sao-auth--authenticated) {
+.sao-auth:not([data-authenticated]) {
   inline-size: 100%;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid rgb(226 229 239 / 85%);
@@ -261,7 +262,7 @@ const {
   font-weight: 400;
 }
 
-.sao-auth__submit {
+.sao-auth button[type='submit'] {
   min-block-size: 2.75rem;
   margin-block-start: 0.5rem;
   border-color: transparent;
@@ -269,12 +270,12 @@ const {
   color: #fff;
 }
 
-.sao-auth__submit:hover:not(:disabled) {
+.sao-auth button[type='submit']:hover:not(:disabled) {
   background: color-mix(in srgb, var(--sao-primary) 85%, #000);
   color: #fff;
 }
 
-.sao-auth--authenticated {
+.sao-auth[data-authenticated] {
   max-inline-size: none;
 }
 

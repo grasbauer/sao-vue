@@ -23,20 +23,18 @@ onBeforeUnmount(unsubscribe)
     <div
       v-for="entry in messages"
       :key="entry.key"
-      class="sao-alert"
-      :class="`sao-alert--${entry.type}`"
+      :data-tone="entry.type"
       role="alert"
     >
       <button
         type="button"
-        class="sao-alert__close"
         :aria-label="locale.gettext('Close')"
         :title="locale.gettext('Close')"
         @click="infoBar.dismiss(entry)"
       >
         <span aria-hidden="true">&times;</span>
       </button>
-      <span class="sao-alert__message">{{ entry.message }}</span>
+      <span>{{ entry.message }}</span>
     </div>
   </div>
 </template>

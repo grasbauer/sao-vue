@@ -403,7 +403,8 @@ onBeforeUnmount(() => {
       <div class="sao-dialog-actions">
         <button
           v-if="controller.viewType === 'form' && !readonly"
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           @click="cancel"
         >
@@ -419,7 +420,8 @@ onBeforeUnmount(() => {
           {{ controller.acceptManyLabel }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
           :disabled="loading"
         >

@@ -133,8 +133,7 @@ function toolbarTab(): WorkspaceTab & ToolbarActionTab {
 
 async function prepareToolbarMenu(item: WorkspaceToolbarItem, event: Event) {
   const details = event.target as HTMLDetailsElement
-  details.closest('.sao-record-toolbar__buttons')?.classList.toggle(
-    'sao-record-toolbar__buttons--open-dropdown', details.open)
+  details.closest('[data-buttons]')?.toggleAttribute('data-open-dropdown', details.open)
   refreshPluginEntries()
   if (!details.open || !isToolbarMenuId(item.id) || !enabled(item.id)) return
   const id = item.id
@@ -174,7 +173,7 @@ function preventDisabled(item: WorkspaceToolbarItem, event: Event) {
 function closeDropdown(event: Event) {
   const details = (event.target as HTMLElement).closest('details')
   details?.removeAttribute('open')
-  details?.closest('.sao-record-toolbar__buttons')?.classList.remove('sao-record-toolbar__buttons--open-dropdown')
+  details?.closest('[data-buttons]')?.removeAttribute('data-open-dropdown')
 }
 
 async function activateToolbarAction(action: ActionValue, event: Event) {
@@ -385,7 +384,7 @@ async function copyLink() {
   >
     <button
       v-if="listReturn"
-      class="sao-record-toolbar__button sao-record-toolbar__mobile-back"
+      data-mobile="back"
       type="button"
       :title="locale.gettext('List')"
       :aria-label="locale.gettext('List')"
@@ -394,19 +393,20 @@ async function copyLink() {
       <SaoIcon name="tryton-back" />
     </button>
     <span
-      class="sao-record-toolbar__mobile-title"
+      data-mobile="title"
       aria-hidden="true"
     >
-      <span class="sao-record-toolbar__title">{{ nameShort }}</span>
+      <span data-title>{{ nameShort }}</span>
       <span
         v-if="modified"
-        class="sao-workspace-tabs__modified"
+        data-modified
         :title="locale.gettext('Unsaved changes')"
       >*</span>
     </span>
     <button
       v-if="modified && enabled('save')"
-      class="sao-record-toolbar__button sao-record-toolbar__button--primary sao-record-toolbar__mobile-save"
+      data-mobile="save"
+      data-primary
       type="button"
       @click="emit('command', 'save', tab)"
     >
@@ -414,19 +414,14 @@ async function copyLink() {
     </button>
     <details
       ref="titleMenu"
-      class="sao-record-toolbar__title-menu"
       data-sao-dropdown="true"
       @toggle="positionTitleMenu"
     >
       <summary>
-        <span class="sao-record-toolbar__title sao-record-toolbar__title--long">{{ nameLong }}</span>
-        <span class="sao-record-toolbar__title sao-record-toolbar__title--short">{{ nameShort }}</span>
+        <span data-title="long">{{ nameLong }}</span>
+        <span data-title="short">{{ nameShort }}</span>
         <span
-          class="sao-chevron-down"
-          aria-hidden="true"
-        />
-        <span
-          class="sao-record-toolbar__more"
+          data-mobile="more"
           aria-hidden="true"
         >⋯</span>
       </summary>
@@ -437,7 +432,6 @@ async function copyLink() {
         >
           <li
             v-if="!item"
-            class="sao-record-toolbar__separator"
             role="separator"
           />
           <li v-else-if="item.id">
@@ -468,14 +462,14 @@ async function copyLink() {
       </ul>
     </details>
     <button
-      class="sao-record-toolbar__mobile-close"
+      data-mobile="close"
       type="button"
       :aria-label="locale.gettext('Close')"
       @click="emit('close', tab)"
     >
       ×
     </button>
-    <div class="sao-record-toolbar__buttons">
+    <div data-buttons>
       <template
         v-for="group in quickGroups"
         :key="group.name"
@@ -485,13 +479,12 @@ async function copyLink() {
           :disabled="!rail || group.name !== 'resources'"
         >
           <div
-            class="sao-record-toolbar__group"
-            :class="`sao-record-toolbar__group--${group.name}`"
             role="group"
+            :data-group="group.name"
           >
             <span
               v-if="group.name === 'navigation' && state.status"
-              class="sao-record-toolbar__status"
+              data-record-status
               :title="state.status"
             >{{ state.status }}</span>
             <template
@@ -500,34 +493,30 @@ async function copyLink() {
             >
               <details
                 v-if="item.id === 'attach'"
-                class="sao-record-toolbar__attachments"
+                data-menu="attachments"
                 data-sao-dropdown="true"
                 @toggle="prepareAttachments"
                 @dragover.prevent
                 @drop="void dropAttachments($event)"
               >
                 <summary
-                  class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
+                  :id="item.id"
                   :title="tooltip(item)"
                   :aria-label="tooltip(item)"
                   :aria-keyshortcuts="shortcuts.get(item.id)"
+                  aria-haspopup="menu"
                   :aria-disabled="!enabled(item.id)"
                 >
                   <SaoIcon
                     v-if="item.icon"
                     :name="item.icon as IconName"
                   />
-                  <span
+                  <output
                     v-if="state.badges?.attach?.text"
-                    class="sao-record-toolbar__badge"
-                  >{{ state.badges.attach.text }}</span>
-                  <span
-                    class="sao-chevron-down"
-                    aria-hidden="true"
-                  />
+                    :data-attention="state.badges.attach.attention"
+                  >{{ state.badges.attach.text }}</output>
                 </summary>
                 <ul
-                  class="sao-record-toolbar__dropdown-menu sao-record-toolbar__attachment-menu"
                   role="menu"
                 >
                   <li
@@ -554,16 +543,15 @@ async function copyLink() {
                   </li>
                   <li
                     v-if="!attachmentEntries.length"
-                    class="sao-record-toolbar__attachment-empty"
+                    data-empty
                   >
                     {{ locale.gettext('No attachments') }}
                   </li>
                   <li
-                    class="sao-record-toolbar__separator"
                     role="separator"
                   />
                   <li role="presentation">
-                    <label class="sao-record-toolbar__attachment-add">
+                    <label>
                       {{ locale.gettext('Add...') }}
                       <input
                         type="file"
@@ -587,13 +575,12 @@ async function copyLink() {
               </details>
               <details
                 v-else-if="item.id && item.dropdown && isToolbarMenuId(item.id)"
-                class="sao-record-toolbar__action-menu"
+                data-menu="actions"
                 data-sao-dropdown="true"
                 @toggle="void prepareToolbarMenu(item, $event)"
               >
                 <summary
                   :id="item.id"
-                  class="sao-record-toolbar__button sao-record-toolbar__button--dropdown"
                   :title="tooltip(item)"
                   :aria-label="tooltip(item)"
                   :aria-keyshortcuts="shortcuts.get(item.id)"
@@ -605,24 +592,18 @@ async function copyLink() {
                     v-if="item.icon"
                     :name="item.icon as IconName"
                   />
-                  <span
+                  <output
                     v-if="state.badges?.[item.id]?.text"
-                    class="sao-record-toolbar__badge"
-                    :class="{ 'sao-record-toolbar__badge--attention': state.badges[item.id]?.attention }"
-                  >{{ state.badges[item.id]?.text }}</span>
-                  <span
-                    class="sao-chevron-down"
-                    aria-hidden="true"
-                  />
+                    :data-attention="state.badges[item.id]?.attention"
+                  >{{ state.badges[item.id]?.text }}</output>
                 </summary>
                 <ul
-                  class="sao-record-toolbar__dropdown-menu"
                   role="menu"
                   :aria-labelledby="item.id"
                 >
                   <li
                     v-if="enabled(item.id) && toolbarMenusLoading[item.id]"
-                    class="sao-record-toolbar__dropdown-empty"
+                    data-empty
                   >
                     {{ locale.gettext('Loading...') }}
                   </li>
@@ -642,7 +623,6 @@ async function copyLink() {
                     </li>
                     <li
                       v-if="toolbarMenuEntries(item.id).length && toolbarExportEntries(item.id).length"
-                      class="sao-record-toolbar__separator"
                       role="separator"
                     />
                     <li
@@ -660,13 +640,12 @@ async function copyLink() {
                     </li>
                     <li
                       v-if="!toolbarMenuEntries(item.id).length && !toolbarExportEntries(item.id).length && !toolbarPluginEntries(item.id).length"
-                      class="sao-record-toolbar__dropdown-empty"
+                      data-empty
                     >
                       {{ locale.gettext('No actions') }}
                     </li>
                     <li
                       v-if="toolbarPluginEntries(item.id).length && (toolbarMenuEntries(item.id).length || toolbarExportEntries(item.id).length)"
-                      class="sao-record-toolbar__separator"
                       role="separator"
                     />
                   </template>
@@ -689,11 +668,7 @@ async function copyLink() {
               <button
                 v-else-if="item.id"
                 :id="item.id"
-                class="sao-record-toolbar__button"
-                :class="{
-                  'sao-record-toolbar__button--dropdown': item.dropdown,
-                  'sao-record-toolbar__button--primary': item.id === 'save',
-                }"
+                :data-primary="item.id === 'save' || undefined"
                 type="button"
                 :title="tooltip(item)"
                 :aria-label="tooltip(item)"
@@ -708,25 +683,17 @@ async function copyLink() {
                 />
                 <span
                   v-if="visibleLabel(item.id)"
-                  class="sao-record-toolbar__label"
                 >{{ visibleLabel(item.id) }}</span>
-                <span
+                <output
                   v-if="item.id && state.badges?.[item.id]?.text"
-                  class="sao-record-toolbar__badge"
-                  :class="{ 'sao-record-toolbar__badge--attention': state.badges[item.id]?.attention }"
-                >{{ state.badges[item.id]?.text }}</span>
-                <span
-                  v-if="item.dropdown"
-                  class="sao-chevron-down"
-                  aria-hidden="true"
-                />
+                  :data-attention="state.badges[item.id]?.attention"
+                >{{ state.badges[item.id]?.text }}</output>
               </button>
             </template>
           </div>
         </Teleport>
       </template>
       <span
-        class="sao-record-toolbar__announcement"
         role="status"
       >{{ linkCopied ? locale.gettext('Link copied') : '' }}</span>
     </div>

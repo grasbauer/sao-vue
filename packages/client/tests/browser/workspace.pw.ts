@@ -32,7 +32,7 @@ test('tabs can be reordered by dragging and shortcuts run commands and close tab
 
   const party = page.getByRole('tab', { name: 'party.party' })
   await party.dragTo(page.getByRole('tab', { name: 'sale.sale' }))
-  await expect(page.locator('.sao-workspace-tabs__name')).toHaveText(['product.product', 'sale.sale', 'party.party'])
+  await expect(page.locator(".sao-workspace-tabs [role='tab'] > span:first-child")).toHaveText(['product.product', 'sale.sale', 'party.party'])
 
   await party.click()
   await page.keyboard.press('Control+s')
@@ -43,9 +43,9 @@ test('tabs can be reordered by dragging and shortcuts run commands and close tab
 
 test('resource badges and the attachment menu list, link and download attachments', async ({ page }) => {
   await page.goto('/tests/browser/workspace.html?dirty=1')
-  const attachments = page.locator('.sao-record-toolbar__attachments')
-  await expect(attachments.locator('.sao-record-toolbar__badge')).toHaveText('4')
-  await expect(page.locator('.sao-record-toolbar__button', { hasText: '1/+' })).toBeVisible()
+  const attachments = page.locator("details[data-menu='attachments']")
+  await expect(attachments.locator('output')).toHaveText('4')
+  await expect(page.locator('button#note', { hasText: '1/+' })).toBeVisible()
 
   await attachments.locator('summary').click()
   await expect(attachments.getByRole('menuitem', { name: 'contract.pdf' })).toBeVisible()
@@ -61,12 +61,12 @@ test('resource badges and the attachment menu list, link and download attachment
 test('the title menu remains actionable outside a short scrolling panel', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 500 })
   await page.goto('/tests/browser/workspace.html?dirty=1')
-  await page.locator('.sao-record-toolbar__title-menu > summary').click()
+  await page.locator('.sao-record-toolbar > details > summary').click()
   const action = page.getByRole('menuitem', { name: 'Search', exact: true })
   await expect(action).toBeVisible()
   const hit = await action.evaluate(element => {
     const menu = element.closest('ul')!.getBoundingClientRect()
-    const panel = document.querySelector('.sao-workspace-tabs__panel')!.getBoundingClientRect()
+    const panel = document.querySelector(".sao-workspace-tabs section[role='tabpanel']")!.getBoundingClientRect()
     const rect = element.getBoundingClientRect()
     const x = rect.left + rect.width / 2
     const y = rect.top + rect.height / 2
@@ -85,13 +85,13 @@ test('unsaved close offers cancel and discard through the modal dialog', async (
   await page.goto('/tests/browser/workspace.html?dirty=1')
   const tab = page.getByRole('tab', { name: 'Dirty' })
   await expect(tab).toHaveAttribute('aria-selected', 'true')
-  await page.locator('.sao-workspace-tabs__close').click()
+  await page.locator(".sao-workspace-tabs [role='tab'] + button").click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('This record has been modified')
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(tab).toHaveCount(1)
 
-  await page.locator('.sao-workspace-tabs__close').click()
+  await page.locator(".sao-workspace-tabs [role='tab'] + button").click()
   await dialog.getByRole('button', { name: 'No' }).click()
   await expect(tab).toHaveCount(0)
   await expect(page.getByText('No workspace tab')).toBeVisible()
@@ -103,7 +103,7 @@ test('the tab context menu closes groups of tabs and dismisses with Escape or an
     await openDeepLink(page, `model/${model}`)
     await expect(page.getByRole('tab', { name: model })).toHaveCount(1)
   }
-  const names = page.locator('.sao-workspace-tabs__name')
+  const names = page.locator(".sao-workspace-tabs [role='tab'] > span:first-child")
   const menu = page.getByRole('menu', { name: 'product.product' })
   const product = page.getByRole('tab', { name: 'product.product' })
 
@@ -155,13 +155,13 @@ test('the unsaved marker stays visible when a long tab title is truncated', asyn
     }).workspaceFixture
     workspace.tabs[0].setName(`Dirty ${'very long record title '.repeat(8)}`)
   })
-  const marker = tab.locator('.sao-workspace-tabs__modified > [aria-hidden]')
+  const marker = tab.locator('[data-modified] > [aria-hidden]')
   const visible = () => marker.evaluate(element => {
     const rect = element.getBoundingClientRect()
     const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
     return rect.width > 0 && element.parentElement!.contains(hit)
   })
-  const truncated = () => tab.locator('.sao-workspace-tabs__name:visible')
+  const truncated = () => tab.locator('span').first()
     .evaluate(element => element.scrollWidth > element.clientWidth)
 
   await expect.poll(truncated).toBe(true)
@@ -178,7 +178,7 @@ test('the unsaved marker stays visible when a long tab title is truncated', asyn
 
   await tab.click()
   await page.setViewportSize({ width: 390, height: 720 })
-  await expect(page.locator('.sao-record-toolbar__mobile-title .sao-workspace-tabs__modified:visible')).toBeVisible()
+  await expect(page.locator("[data-mobile='title'] [data-modified]:visible")).toBeVisible()
 })
 
 test('the toolbar copies the tab link and the tab picker switches tabs', async ({ page }) => {
@@ -194,12 +194,12 @@ test('the toolbar copies the tab link and the tab picker switches tabs', async (
   await openDeepLink(page, 'model/product.product')
   await expect(page.getByRole('tab', { name: 'product.product' })).toHaveCount(1)
 
-  await page.locator('.sao-workspace-tabs__picker > summary').click()
-  await page.locator('.sao-workspace-tabs__picker').getByRole('button', { name: /party\.party/ }).click()
+  await page.locator(".sao-workspace-tabs > header > details > summary").click()
+  await page.locator(".sao-workspace-tabs > header > details").getByRole('button', { name: /party\.party/ }).click()
   await expect(page.getByRole('tab', { name: 'party.party' })).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveURL(/#demo\/model\/party\.party$/)
 
-  await page.locator('.sao-record-toolbar:visible .sao-record-toolbar__title-menu > summary').click()
+  await page.locator('.sao-record-toolbar:visible > details > summary').click()
   await page.getByRole('menuitem', { name: 'Copy link', exact: true }).click()
   await expect(page.locator('body')).toHaveAttribute('data-copied', page.url())
 })
@@ -210,12 +210,11 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
 
   const root = page.locator('.sao-workspace-tabs')
   const rootBox = (await root.boundingBox())!
-  const firstTabText = (await page.locator('.sao-workspace-tabs__tab .sao-workspace-tabs__name').first().boundingBox())!
-  const headingText = (await page.locator('.sao-record-toolbar__title--long').first().boundingBox())!
+  const firstTabText = (await page.locator(".sao-workspace-tabs [role='tab'] > span:first-child").first().boundingBox())!
+  const headingText = (await page.locator("[data-title='long']").first().boundingBox())!
   const fieldLabel = (await page.locator('.sao-form label.form-label').first().boundingBox())!
   const notebookTabText = (await page.locator('.sao-form .form-notebook > .nav-tabs > li:not([hidden]) > button > span').first().boundingBox())!
-  const pickerButton = (await page.locator('.sao-workspace-tabs__picker > summary').boundingBox())!
-  const pickerChevron = (await page.locator('.sao-workspace-tabs__picker .sao-chevron-down').boundingBox())!
+  const pickerButton = (await page.locator(".sao-workspace-tabs > header > details > summary").boundingBox())!
   const viewSwitch = page.locator('.sao-record-toolbar:visible button#switch_')
   const viewSwitchButton = (await viewSwitch.boundingBox())!
   const viewSwitchIcon = (await viewSwitch.locator('.sao-icon').boundingBox())!
@@ -229,20 +228,19 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
 
   const rightEdge = ({ x, width }: { x: number; width: number }) => x + width
   const center = ({ x, width }: { x: number; width: number }) => x + width / 2
-  const rail = page.locator('.sao-workspace-tabs__rail:visible')
+  const rail = page.locator("[role='toolbar'][aria-orientation='vertical']:visible")
   const railBox = (await rail.boundingBox())!
-  const panelRightEdge = await page.locator('.sao-workspace-tabs__panel:visible').evaluate(panel =>
+  const panelRightEdge = await page.locator(".sao-workspace-tabs section[role='tabpanel']:visible").evaluate(panel =>
     panel.getBoundingClientRect().left + panel.clientLeft + panel.clientWidth)
   expect(Math.abs(panelRightEdge - rightEdge(railBox))).toBeLessThanOrEqual(1)
   expect(Math.abs((railBox.x - (totalBox.x + totalBox.width)) - expectedGutter)).toBeLessThanOrEqual(1)
-  const switchDivider = (await page.locator('.sao-record-toolbar__group--view:visible').boundingBox())!
+  const switchDivider = (await page.locator("[data-group='view']:visible").boundingBox())!
   expect(switchDivider.x).toBeCloseTo(railBox.x, 1)
 
   expect(Math.abs(rightEdge(pickerButton) - rightEdge(viewSwitchButton))).toBeLessThanOrEqual(1)
-  expect(Math.abs(center(pickerChevron) - center(viewSwitchIcon))).toBeLessThanOrEqual(1)
-  for (const button of await rail.locator('.sao-record-toolbar__button').all()) {
+  for (const button of await rail.locator("[role='group'] > button").all()) {
     expect(Math.abs(rightEdge(pickerButton) - rightEdge((await button.boundingBox())!))).toBeLessThanOrEqual(1)
-    expect(Math.abs(center(pickerChevron) - center((await button.locator('.sao-icon').boundingBox())!))).toBeLessThanOrEqual(1)
+    expect(Math.abs(center(viewSwitchIcon) - center((await button.locator('.sao-icon').boundingBox())!))).toBeLessThanOrEqual(1)
   }
 
   await page.getByRole('tab', { name: 'Parteien' }).click()
@@ -253,10 +251,10 @@ test('workspace tabs, heading, form fields, and notebook tabs share aligned left
 test('desktop command row stays above scrolling forms and lists', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 })
   await page.goto('/tests/browser/workspace.html?form=1&long=1')
-  const panel = page.locator('.sao-workspace-tabs__panel:visible')
-  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
-  const rail = panel.locator('.sao-workspace-tabs__rail:visible')
-  const titleMenu = toolbar.locator('.sao-record-toolbar__title-menu > summary')
+  const panel = page.locator(".sao-workspace-tabs section[role='tabpanel']:visible")
+  const toolbar = panel.locator('.sao-record-toolbar')
+  const rail = panel.locator("[role='toolbar'][aria-orientation='vertical']:visible")
+  const titleMenu = toolbar.locator(':scope > details > summary')
   const top = (await panel.boundingBox())!.y
   await expect(rail).toBeVisible()
 
@@ -264,7 +262,8 @@ test('desktop command row stays above scrolling forms and lists', async ({ page 
   expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
   const formToolbar = (await toolbar.boundingBox())!
   expect(formToolbar.y).toBe(top)
-  expect((await rail.locator('.sao-record-toolbar__group').boundingBox())!.y).toBe(formToolbar.y + formToolbar.height)
+  const commandRow = (await panel.locator(':scope > header').boundingBox())!
+  expect((await rail.locator("[role='group']").boundingBox())!.y).toBe(commandRow.y + commandRow.height)
   await titleMenu.click()
   await expect(toolbar.getByRole('menuitem', { name: 'Search', exact: true })).toBeVisible()
   await titleMenu.click()
@@ -281,10 +280,9 @@ test('desktop command row stays above scrolling forms and lists', async ({ page 
 test('desktop record chat scrolls independently below the command row', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 })
   await page.goto('/tests/browser/workspace.html?form=1&long=1')
-  const panel = page.locator('.sao-workspace-tabs__panel:visible')
-  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
-  const sidebar = panel.locator('.sao-workspace-tabs__sidebar')
-  const chatButton = panel.locator('.sao-workspace-tabs__rail button#chat')
+  const panel = page.locator(".sao-workspace-tabs section[role='tabpanel']:visible")
+  const sidebar = panel.locator('aside')
+  const chatButton = panel.locator("[role='toolbar'][aria-orientation='vertical'] button#chat")
   const messages = sidebar.locator('.chat-messages')
   const composer = sidebar.getByPlaceholder('Enter a message')
 
@@ -297,8 +295,8 @@ test('desktop record chat scrolls independently below the command row', async ({
 
   await panel.evaluate(element => { element.scrollTop = 400 })
   expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
-  const { y, height } = (await toolbar.boundingBox())!
-  expect((await sidebar.boundingBox())!.y).toBe(y + height)
+  const commandRow = (await panel.locator(':scope > header').boundingBox())!
+  expect((await sidebar.boundingBox())!.y).toBe(commandRow.y + commandRow.height)
   await expect(composer).toBeInViewport()
   await messages.evaluate(element => { element.scrollTop = 0 })
   await expect(messages.getByText('Chat message 1', { exact: true })).toBeInViewport()
@@ -311,8 +309,8 @@ test('desktop record chat scrolls independently below the command row', async ({
 test('the mobile command row scrolls away with the form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 })
   await page.goto('/tests/browser/workspace.html?form=1&long=1')
-  const panel = page.locator('.sao-workspace-tabs__panel:visible')
-  const toolbar = panel.locator('.sao-workspace-tabs__command-row')
+  const panel = page.locator(".sao-workspace-tabs section[role='tabpanel']:visible")
+  const toolbar = panel.locator('.sao-record-toolbar')
   await expect(toolbar).toBeInViewport()
 
   const top = (await toolbar.boundingBox())!.y
@@ -320,42 +318,42 @@ test('the mobile command row scrolls away with the form', async ({ page }) => {
   expect(await panel.evaluate(element => element.scrollTop)).toBe(400)
   expect((await toolbar.boundingBox())!.y).toBe(top - 400)
   await expect(toolbar).not.toBeInViewport()
-  await expect(panel.locator('.sao-workspace-tabs__rail')).toBeHidden()
+  await expect(panel.locator("[role='toolbar'][aria-orientation='vertical']")).toBeHidden()
 })
 
 test('phones merge the tab strip and record heading into one bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/tests/browser/workspace.html?form=1')
   const toolbar = page.locator('.sao-record-toolbar:visible')
-  const picker = page.locator('.sao-workspace-tabs__picker > summary')
+  const picker = page.locator(".sao-workspace-tabs > header > details > summary")
 
-  await expect(page.locator('.sao-workspace-tabs__list')).toBeHidden()
-  await expect(toolbar.locator('.sao-record-toolbar__mobile-close')).toBeHidden()
+  await expect(page.locator(".sao-workspace-tabs > header > ul[role='tablist']")).toBeHidden()
+  await expect(toolbar.locator("[data-mobile='close']")).toBeHidden()
   await expect(toolbar.getByRole('button', { name: 'List' })).toBeVisible()
-  await expect(toolbar.locator('.sao-record-toolbar__title-menu > summary')).toBeVisible()
+  await expect(toolbar.locator(':scope > details > summary')).toBeVisible()
   const bar = (await toolbar.boundingBox())!
   const count = (await picker.boundingBox())!
-  const more = (await toolbar.locator('.sao-record-toolbar__title-menu > summary').boundingBox())!
+  const more = (await toolbar.locator(':scope > details > summary').boundingBox())!
   expect(bar.height).toBeLessThanOrEqual(53)
   expect(count.y).toBeGreaterThanOrEqual(bar.y)
   expect(count.y + count.height).toBeLessThanOrEqual(bar.y + bar.height)
   expect(more.x + more.width).toBeLessThanOrEqual(count.x)
 
   await picker.click()
-  await page.locator('.sao-workspace-tabs__picker').getByRole('button', { name: 'Parteien' }).click()
-  await expect(toolbar.locator('.sao-record-toolbar__mobile-title')).toContainText('Parteien')
+  await page.locator(".sao-workspace-tabs > header > details").getByRole('button', { name: 'Parteien' }).click()
+  await expect(toolbar.locator("[data-mobile='title']")).toContainText('Parteien')
 
   await page.setViewportSize({ width: 1280, height: 800 })
   for (const control of ['back', 'title', 'save']) {
-    await expect(page.locator(`.sao-record-toolbar__mobile-${control}:visible`)).toHaveCount(0)
+    await expect(page.locator(`[data-mobile='${control}']:visible`)).toHaveCount(0)
   }
 })
 
 test('phones offer Save next to the heading only while the record is modified', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/tests/browser/workspace.html?dirty=1')
-  await expect(page.locator('.sao-workspace-tabs__picker')).toBeHidden()
-  await expect(page.locator('.sao-record-toolbar__mobile-save')).toBeVisible()
+  await expect(page.locator(".sao-workspace-tabs > header > details")).toBeHidden()
+  await expect(page.locator("[data-mobile='save']")).toBeVisible()
   await openDeepLink(page, 'model/party.party')
-  await expect(page.locator('.sao-record-toolbar:visible .sao-record-toolbar__mobile-save')).toHaveCount(0)
+  await expect(page.locator(".sao-record-toolbar:visible [data-mobile='save']")).toHaveCount(0)
 })

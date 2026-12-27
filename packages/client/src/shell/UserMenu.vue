@@ -75,12 +75,11 @@ function activateAll() {
 <template>
   <details
     ref="details"
-    :class="kind === 'notifications' ? 'sao-notifications-menu' : 'sao-user-menu'"
+    :data-kind="kind"
     data-sao-dropdown="true"
     @toggle="opened"
   >
     <summary
-      :class="kind === 'notifications' ? 'sao-button sao-navbar__button sao-notifications-menu__summary' : 'sao-user-menu__summary'"
       :title="status"
       :aria-label="kind === 'account' && !avatarOnly && company ? `${company} — ${status}` : status"
     >
@@ -93,49 +92,40 @@ function activateAll() {
         v-if="kind === 'notifications'"
         name="tryton-notification"
       />
-      <span
-        v-else
-        class="sao-user-menu__avatars"
-      >
+      <span v-else>
         <img
           v-if="avatarUrl"
-          class="sao-user-menu__avatar"
           :src="sizedAvatarUrl(avatarUrl, 30)"
           alt=""
         >
         <span
           v-else
-          class="sao-user-menu__avatar sao-user-menu__avatar--placeholder"
           aria-hidden="true"
         >{{ status.trim().charAt(0).toUpperCase() }}</span>
         <img
           v-if="avatarBadgeUrl"
-          class="sao-user-menu__badge"
+          data-badge
           :src="sizedAvatarUrl(avatarBadgeUrl, 15)"
           alt=""
         >
       </span>
       <span
         v-if="kind === 'account' && !avatarOnly && company"
-        class="sao-user-menu__company"
         :title="company"
         dir="auto"
       >{{ company }}</span>
     </summary>
-    <ul
-      class="sao-user-menu__items notification-menu"
-      role="menu"
-    >
+    <ul role="menu">
       <li
         v-if="kind !== 'account' && notificationsLoading"
-        class="notification-menu__empty"
+        data-empty
         role="presentation"
       >
         {{ locale.gettext('Loading...') }}
       </li>
       <li
         v-else-if="kind !== 'account' && notifications && !notifications.length"
-        class="notification-menu__empty"
+        data-empty
         role="presentation"
       >
         {{ locale.gettext('No notifications at this time') }}
@@ -144,8 +134,7 @@ function activateAll() {
         <li
           v-for="notification in notifications ?? []"
           :key="notification.id"
-          class="notification-item"
-          :class="{ 'notification-unread': notification.unread }"
+          :data-unread="notification.unread"
           role="presentation"
         >
           <button
@@ -157,15 +146,13 @@ function activateAll() {
               :factory="icons"
               :name="notification.icon ?? 'tryton-notification'"
             />
-            <span class="notification-item__body">
-              <span
-                class="notification-label"
+            <span>
+              <strong
                 :title="notification.label"
-              >{{ notification.label }}</span>
-              <span
-                class="notification-description"
+              >{{ notification.label }}</strong>
+              <small
                 :title="notification.description"
-              >{{ notification.description }}</span>
+              >{{ notification.description }}</small>
             </span>
           </button>
         </li>
@@ -236,22 +223,48 @@ function activateAll() {
 </template>
 
 <style scoped>
-.sao-notifications-menu__summary {
+details[data-kind='notifications'] > summary {
   position: relative;
   list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--sao-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
-.sao-notifications-menu__summary::-webkit-details-marker {
+details[data-kind='notifications'] > summary:hover {
+  background: var(--sao-primary-soft);
+  border-color: transparent;
+  color: var(--sao-primary-strong);
+}
+
+details[data-kind='notifications'] > summary:active {
+  transform: translateY(1px);
+}
+
+details[data-kind='notifications'] > summary::-webkit-details-marker {
   display: none;
 }
 
-.sao-notifications-menu__summary :deep(.notification-badge) {
+details[data-kind='notifications'] > summary :deep(.notification-badge) {
   inset-block-start: -0.25rem;
   inset-inline-start: auto;
   inset-inline-end: -0.35rem;
 }
 
-.sao-user-menu__summary {
+details[data-kind='account'] > summary {
   align-items: center;
   cursor: pointer;
   display: flex;
@@ -268,29 +281,29 @@ function activateAll() {
   transition: background 120ms ease, color 120ms ease;
 }
 
-.sao-user-menu__summary:hover,
-.sao-user-menu[open] > .sao-user-menu__summary {
+details[data-kind='account'] > summary:hover,
+details[data-kind='account'][open] > summary {
   background: var(--sao-primary-soft);
   color: var(--sao-text);
 }
 
-.sao-user-menu__summary::-webkit-details-marker {
+details[data-kind='account'] > summary::-webkit-details-marker {
   display: none;
 }
 
-.sao-user-menu__company {
+details[data-kind='account'] > summary > span + span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sao-user-menu__avatars {
+details[data-kind='account'] > summary > span:first-child {
   display: inline-flex;
   min-inline-size: 1.75rem;
   position: relative;
 }
 
-.sao-user-menu__avatar {
+details[data-kind='account'] > summary > span:first-child > :is(img:not([data-badge]), span) {
   block-size: 1.75rem;
   border: 1px solid var(--sao-border);
   border-radius: 50%;
@@ -298,7 +311,7 @@ function activateAll() {
   object-fit: cover;
 }
 
-.sao-user-menu__avatar--placeholder {
+details[data-kind='account'] > summary > span:first-child > span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -308,7 +321,7 @@ function activateAll() {
   font-weight: 700;
 }
 
-.sao-user-menu__badge {
+details[data-kind='account'] > summary img[data-badge] {
   block-size: 0.8rem;
   border: 1px solid var(--sao-surface);
   border-radius: 50%;
@@ -318,7 +331,7 @@ function activateAll() {
   position: absolute;
 }
 
-.sao-user-menu__items {
+details > ul[role='menu'] {
   background: var(--sao-surface, #f8f8f8);
   border: 1px solid var(--sao-border, #ddd);
   border-radius: 0.65rem;
@@ -335,7 +348,7 @@ function activateAll() {
   z-index: 20;
 }
 
-.sao-user-menu__items button {
+details > ul[role='menu'] button {
   align-items: center;
   background: transparent;
   border: 0;
@@ -348,35 +361,35 @@ function activateAll() {
   text-align: start;
 }
 
-.sao-user-menu__items button:hover,
-.sao-user-menu__items button:focus-visible {
+details > ul[role='menu'] button:hover,
+details > ul[role='menu'] button:focus-visible {
   background: var(--sao-menu-hover, #e9ecef);
 }
 
-.notification-menu__empty {
+details > ul[role='menu'] [data-empty] {
   color: var(--sao-muted, #666);
   padding: 0.45rem 0.75rem;
 }
 
-.notification-item__body {
+details > ul[role='menu'] button > span {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   overflow: hidden;
 }
 
-.notification-label,
-.notification-description {
+details > ul[role='menu'] strong,
+details > ul[role='menu'] small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.notification-label {
+details > ul[role='menu'] strong {
   font-weight: bold;
 }
 
-.notification-unread {
+details > ul[role='menu'] [data-unread='true'] {
   background: var(--sao-selection, #eaf2ff);
 }
 </style>

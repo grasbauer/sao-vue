@@ -91,14 +91,16 @@ onMounted(async () => {
       </select>
       <div class="sao-dialog-actions">
         <button
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           @click="cancel"
         >
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
         >
           {{ locale.gettext('OK') }}

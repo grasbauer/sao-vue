@@ -99,19 +99,18 @@ defineExpose({ clearSearch, openHelp, closeMenu })
 <template>
   <div
     class="sao-shell"
-    :class="{ 'sao-shell--accesskeys': showAccessKeys }"
+    :data-accesskeys="showAccessKeys"
     :lang="locale.language"
     :dir="locale.direction"
   >
     <header
       v-if="compact || !slots.menu"
-      class="sao-navbar"
       :inert="drawerOpen"
     >
       <button
         v-if="slots.menu"
         ref="menuToggle"
-        class="sao-button sao-navbar__button sao-navbar__menu"
+        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Menu')"
         :aria-controls="`${id}-menu`"
@@ -124,9 +123,8 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         />
         <SaoIcon name="tryton-menu" />
       </button>
-      <span class="sao-navbar__brand">
+      <span>
         <img
-          class="sao-navbar__brand-icon"
           :src="brandIconUrl"
           alt="Tryton"
         >
@@ -135,7 +133,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <button
         v-if="searchable && phone"
         ref="searchToggle"
-        class="sao-button sao-navbar__button sao-navbar__search-toggle"
+        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Global search')"
         aria-keyshortcuts="Control+K"
@@ -149,11 +147,10 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         v-if="searchable"
         v-show="!phone || searchOpen"
         ref="navbarSearch"
-        class="sao-navbar__search-host"
       />
       <button
         v-if="!slots.menu"
-        class="sao-button sao-navbar__button sao-navbar__help"
+        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Show this help')"
         aria-keyshortcuts="F1"
@@ -174,7 +171,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         :aria-label="locale.gettext('Menu')"
         @keydown.esc="compact && closeDrawer()"
       >
-        <div class="sao-menu__header">
+        <header>
           <template v-if="compact">
             <span>{{ locale.gettext('Menu') }}</span>
             <button
@@ -189,7 +186,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           </template>
           <template v-else>
             <button
-              class="sao-button sao-navbar__button"
+              class="sao-button"
               type="button"
               :aria-label="locale.gettext('Menu')"
               :aria-controls="`${id}-menu`"
@@ -201,14 +198,13 @@ defineExpose({ clearSearch, openHelp, closeMenu })
             <div
               v-if="!menuCollapsed && searchable"
               ref="sidebarSearch"
-              class="sao-menu__search-host"
             />
           </template>
-        </div>
+        </header>
         <button
           v-if="menuCollapsed && searchable"
           ref="searchToggle"
-          class="sao-button sao-navbar__button sao-menu__rail-search"
+          class="sao-button"
           type="button"
           :aria-label="locale.gettext('Global search')"
           :title="locale.gettext('Global search')"
@@ -217,33 +213,28 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         >
           <SaoIcon name="tryton-search" />
         </button>
-        <div class="sao-menu__content">
+        <div>
           <slot
             name="menu"
             :collapsed="menuCollapsed"
             :expand="openMenu"
           />
         </div>
-        <div
+        <footer
           v-if="!compact || drawerOpen"
-          class="sao-menu__footer"
         >
           <slot
             name="menu-footer"
             :collapsed="menuCollapsed"
           />
-        </div>
+        </footer>
       </nav>
       <div
         v-if="drawerOpen"
-        class="sao-menu-scrim"
         aria-hidden="true"
         @click="closeDrawer"
       />
-      <main
-        class="sao-workspace"
-        :inert="drawerOpen"
-      >
+      <main :inert="drawerOpen">
         <slot />
       </main>
     </div>
@@ -254,12 +245,11 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <form
         :id="`${id}-search`"
         ref="searchForm"
-        class="sao-navbar__search"
         role="search"
         @submit.prevent="submitSearch"
         @keydown.esc.stop.prevent="dismissSearch"
       >
-        <div class="sao-input-icon">
+        <label>
           <SaoIcon name="tryton-search" />
           <input
             ref="searchEntry"
@@ -275,11 +265,10 @@ defineExpose({ clearSearch, openHelp, closeMenu })
             @keydown.up.prevent="emit('searchNavigate', -1)"
           >
           <kbd
-            class="sao-navbar__search-hint"
             dir="ltr"
             aria-hidden="true"
           >Ctrl+K</kbd>
-        </div>
+        </label>
         <slot
           name="search-results"
           :query="query"
@@ -295,9 +284,9 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         {{ locale.gettext('Help') }}
         <small v-if="version">{{ version }}</small>
       </h2>
-      <div class="sao-help__body">
+      <div>
         <h3>{{ locale.gettext('Keyboard shortcuts') }}</h3>
-        <div class="sao-help__columns">
+        <div>
           <section>
             <h4>{{ locale.gettext('Global shortcuts') }}</h4>
             <dl>
@@ -327,7 +316,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <form method="dialog">
         <a
           v-if="docUrl"
-          class="sao-button sao-help__documentation"
+          class="sao-button"
           :href="docUrl"
           target="_blank"
           rel="noreferrer noopener"
@@ -345,8 +334,4 @@ defineExpose({ clearSearch, openHelp, closeMenu })
   </div>
 </template>
 
-<style scoped>
-.sao-navbar__menu {
-  position: relative;
-}
-</style>
+

@@ -110,10 +110,7 @@ function submit(): void {
         v-show="!state.invisible"
         :key="`${state.button.forState}:${state.button.state}`"
         class="sao-button"
-        :class="{
-          'sao-button--primary': state.primary,
-          'sao-button--link': state.link,
-        }"
+        :data-variant="state.primary ? 'primary' : state.link ? 'link' : undefined"
         :type="state.primary ? 'submit' : 'button'"
         :disabled="state.disabled"
         @click="clickButton(state)"

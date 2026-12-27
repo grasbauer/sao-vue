@@ -113,7 +113,7 @@ watch(active, async current => {
   element.showModal()
   await nextTick()
   const input = element.querySelector<HTMLElement>('input, select, textarea')
-  const primary = element.querySelector<HTMLElement>('.sao-button--primary')
+  const primary = element.querySelector<HTMLElement>('[data-variant="primary"]')
   ;(input ?? primary)?.focus()
 }, { flush: 'post' })
 
@@ -219,15 +219,17 @@ function restore() {
       <div class="sao-dialog-actions sao-dialog-sheet__footer">
         <a
           v-if="request.kind === 'error'"
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           :href="bugUrl"
           target="_blank"
           rel="noreferrer noopener"
         >{{ locale.gettext('Report Bug') }}</a>
         <button
           v-if="request.kind !== 'error'"
-          class="sao-button sao-button--link"
-          :class="{ 'sao-dialog-sheet__mobile': request.kind === 'message' || request.kind === 'warning' }"
+          class="sao-button"
+          data-variant="link"
+          :data-sheet-mobile="request.kind === 'message' || request.kind === 'warning' ? '' : undefined"
           type="button"
           @click="cancel"
         >
@@ -250,7 +252,8 @@ function restore() {
           {{ locale.gettext('Compare') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
         >
           <template v-if="request.kind === 'concurrency'">

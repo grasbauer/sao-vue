@@ -96,12 +96,11 @@ function activateFavorite(entry: FavoriteEntry) {
   <template v-if="favorites.length">
     <ul
       v-if="collapsed"
-      class="sao-menu-tree sao-menu-tree__pinned sao-menu-tree--rail"
+      class="sao-menu-tree"
+      data-pinned
+      data-layout="rail"
     >
-      <li
-        class="sao-menu-tree__row"
-        :class="{ 'sao-menu-tree__row--active': pinnedActive }"
-      >
+      <li :data-active="pinnedActive">
         <details
           ref="flyout"
           data-sao-dropdown="true"
@@ -109,7 +108,6 @@ function activateFavorite(entry: FavoriteEntry) {
           @keydown.esc="dismissFlyout"
         >
           <summary
-            class="sao-menu-tree__label"
             :aria-label="locale.gettext('Pinned')"
             :title="locale.gettext('Pinned')"
             @click="placeFlyout"
@@ -128,7 +126,6 @@ function activateFavorite(entry: FavoriteEntry) {
             </svg>
           </summary>
           <ul
-            class="sao-menu-tree__flyout"
             :style="flyoutPosition"
             :aria-label="locale.gettext('Pinned')"
           >
@@ -153,22 +150,21 @@ function activateFavorite(entry: FavoriteEntry) {
       </li>
     </ul>
     <template v-else>
-      <h2 class="sao-menu-tree__heading">
+      <h2>
         {{ locale.gettext('Pinned') }}
       </h2>
       <ul
         ref="pinnedList"
-        class="sao-menu-tree sao-menu-tree__pinned"
+        class="sao-menu-tree"
+        data-pinned
       >
         <li
           v-for="favorite in favorites"
           :key="favorite.id"
-          class="sao-menu-tree__row"
-          :class="{ 'sao-menu-tree__row--active': favorite.id === activeId }"
+          :data-active="favorite.id === activeId"
         >
           <button
             type="button"
-            class="sao-menu-tree__label"
             :data-menu-id="favorite.id"
             :aria-current="favorite.id === activeId ? 'page' : undefined"
             @click="activateFavorite(favorite)"
@@ -185,7 +181,7 @@ function activateFavorite(entry: FavoriteEntry) {
   </template>
   <ul
     class="sao-menu-tree"
-    :class="{ 'sao-menu-tree--rail': collapsed }"
+    :data-layout="collapsed ? 'rail' : undefined"
     :role="collapsed ? undefined : 'tree'"
     :aria-label="locale.gettext('Menu')"
   >
@@ -196,16 +192,13 @@ function activateFavorite(entry: FavoriteEntry) {
       :aria-level="collapsed ? undefined : depth + 1"
       :aria-expanded="!collapsed && entry.children.length ? expanded.has(entry.id) : undefined"
       :aria-current="!collapsed && entry.id === activeId ? 'page' : undefined"
-      class="sao-menu-tree__item"
     >
       <div
-        class="sao-menu-tree__row"
-        :class="{ 'sao-menu-tree__row--active': isActive(entry) }"
+        :data-active="isActive(entry)"
         :style="collapsed || !depth ? undefined : { paddingInlineStart: `${depth * 1.1}rem` }"
       >
         <button
           type="button"
-          class="sao-menu-tree__label"
           :aria-label="collapsed ? entry.name : undefined"
           :title="collapsed ? entry.name : undefined"
           :aria-current="collapsed && entry.id === activeId ? 'page' : undefined"
@@ -225,7 +218,7 @@ function activateFavorite(entry: FavoriteEntry) {
         <button
           v-if="!collapsed && entry.favorite !== null"
           type="button"
-          class="sao-menu-tree__favorite"
+          :aria-pressed="entry.favorite"
           :aria-label="entry.favorite ? locale.gettext('Remove from favorites') : locale.gettext('Add to favorites')"
           :title="entry.favorite ? locale.gettext('Remove from favorites') : locale.gettext('Add to favorites')"
           @click.stop="emit('favorite', entry)"
@@ -238,34 +231,25 @@ function activateFavorite(entry: FavoriteEntry) {
         <button
           v-if="!collapsed && entry.children.length"
           type="button"
-          class="sao-menu-tree__expander"
+          :aria-expanded="expanded.has(entry.id)"
           :aria-label="expanded.has(entry.id)
             ? locale.gettext('Collapse %1', entry.name)
             : locale.gettext('Expand %1', entry.name)"
           @click.stop="emit('toggle', entry)"
-        >
-          <span
-            class="sao-menu-tree__chevron"
-            :class="{
-              'sao-menu-tree__chevron--open': expanded.has(entry.id),
-              'sao-menu-tree__chevron--rtl': locale.direction === 'rtl',
-            }"
-            aria-hidden="true"
-          />
-        </button>
+        />
       </div>
     </li>
   </ul>
 </template>
 
 <style scoped>
-.sao-menu-tree__heading {
+h2 {
   color: var(--sao-muted);
   font-size: 0.75rem;
   margin: 0 var(--sao-menu-icon-inset, 0.375rem) 0.25rem;
 }
 
-.sao-menu-tree__pinned {
+.sao-menu-tree[data-pinned] {
   border-block-end: 1px solid var(--sao-border);
   padding-block-end: 0.35rem;
   margin-block-end: 0.5rem;
@@ -277,7 +261,8 @@ function activateFavorite(entry: FavoriteEntry) {
   padding: 0;
 }
 
-.sao-menu-tree__row {
+.sao-menu-tree li > div,
+.sao-menu-tree[data-layout='rail'][data-pinned] > li {
   align-items: center;
   display: flex;
   gap: 0.1rem;
@@ -289,25 +274,29 @@ function activateFavorite(entry: FavoriteEntry) {
   transition: background 120ms ease, color 120ms ease;
 }
 
-.sao-menu-tree__row--active {
+.sao-menu-tree [data-active='true'] {
   background: var(--sao-primary-soft);
   color: var(--sao-text);
 }
 
-.sao-menu-tree__row--active .sao-menu-tree__label {
+.sao-menu-tree [data-active='true'] > button:first-child,
+.sao-menu-tree [data-active='true'] summary,
+.sao-menu-tree [data-active='true'] > div > button:first-child {
   font-weight: 650;
 }
 
-.sao-menu-tree__row--active .sao-icon {
+.sao-menu-tree [data-active='true'] .sao-icon {
   color: var(--sao-text);
 }
 
-.sao-menu-tree__row--active .sao-menu-tree__label .sao-icon {
+.sao-menu-tree [data-active='true'] > button:first-child .sao-icon,
+.sao-menu-tree [data-active='true'] summary .sao-icon,
+.sao-menu-tree [data-active='true'] > div > button:first-child .sao-icon {
   background: var(--sao-surface);
 }
 
-.sao-menu-tree__row:not(.sao-menu-tree__row--active):hover,
-.sao-menu-tree__row:not(.sao-menu-tree__row--active):focus-within {
+.sao-menu-tree li > div:not([data-active='true']):hover,
+.sao-menu-tree li > div:not([data-active='true']):focus-within {
   background: var(--sao-menu-hover, #e9ecef);
   color: var(--sao-text);
 }
@@ -319,7 +308,7 @@ function activateFavorite(entry: FavoriteEntry) {
   cursor: pointer;
 }
 
-.sao-menu-tree__expander {
+.sao-menu-tree li > div > button[aria-expanded] {
   align-items: center;
   background: transparent;
   display: inline-flex;
@@ -330,7 +319,9 @@ function activateFavorite(entry: FavoriteEntry) {
   color: color-mix(in srgb, currentColor 72%, transparent);
 }
 
-.sao-menu-tree__chevron {
+.sao-menu-tree li > div > button[aria-expanded]::before {
+  content: '';
+  box-sizing: border-box;
   inline-size: 0.43rem;
   block-size: 0.43rem;
   border-inline-end: 1.5px solid currentColor;
@@ -339,15 +330,17 @@ function activateFavorite(entry: FavoriteEntry) {
   transition: transform 120ms ease;
 }
 
-.sao-menu-tree__chevron--rtl {
+.sao-menu-tree li > div > button[aria-expanded]:dir(rtl)::before {
   transform: rotate(135deg);
 }
 
-.sao-menu-tree__chevron--open {
+.sao-menu-tree li > div > button[aria-expanded='true']::before {
   transform: rotate(45deg);
 }
 
-.sao-menu-tree__label {
+.sao-menu-tree li > div > button:first-child,
+.sao-menu-tree[data-pinned] > li > button,
+.sao-menu-tree summary {
   align-items: center;
   background: transparent;
   display: flex;
@@ -356,11 +349,11 @@ function activateFavorite(entry: FavoriteEntry) {
   min-inline-size: 0;
   padding: 0.4375rem var(--sao-menu-icon-inset, 0.375rem);
   text-align: start;
-  font-size: 0.875rem;
-  font-weight: 550;
 }
 
-.sao-menu-tree__label .sao-icon {
+.sao-menu-tree li > div > button:first-child .sao-icon,
+.sao-menu-tree[data-pinned] > li > button .sao-icon,
+.sao-menu-tree summary .sao-icon {
   flex: 0 0 auto;
   inline-size: 1.25rem;
   block-size: 1.25rem;
@@ -370,44 +363,47 @@ function activateFavorite(entry: FavoriteEntry) {
   color: var(--sao-muted);
 }
 
-.sao-menu-tree__label span {
+.sao-menu-tree li > div > button:first-child span,
+.sao-menu-tree[data-pinned] > li > button span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sao-menu-tree__favorite {
+.sao-menu-tree li > div > button[aria-pressed] {
   background: transparent;
   border-radius: 0.5rem;
   padding: 0.25rem;
 }
 
-.sao-menu-tree__favorite:not(:hover, :focus-visible) {
+.sao-menu-tree li > div > button[aria-pressed]:not(:hover, :focus-visible) {
   opacity: 0.6;
 }
 
-.sao-menu-tree--rail {
+.sao-menu-tree[data-layout='rail'] {
   display: grid;
   justify-items: center;
   gap: 0.25rem;
   padding-block: 0.25rem;
 }
 
-.sao-menu-tree--rail.sao-menu-tree__pinned {
+.sao-menu-tree[data-layout='rail'][data-pinned] {
   margin-block-end: 0.25rem;
   padding-block-end: 0.5rem;
 }
 
-.sao-menu-tree--rail .sao-menu-tree__row {
+.sao-menu-tree[data-layout='rail'] li > div,
+.sao-menu-tree[data-layout='rail'][data-pinned] > li {
   margin: 0;
   padding: 0;
 }
 
-.sao-menu-tree--rail .sao-menu-tree__row--active {
+.sao-menu-tree[data-layout='rail'] [data-active='true'] {
   box-shadow: inset 0 0 0 1px var(--sao-border);
 }
 
-.sao-menu-tree--rail .sao-menu-tree__label {
+.sao-menu-tree[data-layout='rail'] li > div > button:first-child,
+.sao-menu-tree[data-layout='rail'] summary {
   justify-content: center;
   inline-size: 2.25rem;
   block-size: 2.25rem;
@@ -415,24 +411,27 @@ function activateFavorite(entry: FavoriteEntry) {
   border-radius: inherit;
 }
 
-.sao-menu-tree--rail .sao-menu-tree__label:focus-visible {
+.sao-menu-tree[data-layout='rail'] li > div > button:first-child:focus-visible,
+.sao-menu-tree[data-layout='rail'] summary:focus-visible {
   outline-offset: -2px;
 }
 
-.sao-menu-tree--rail .sao-menu-tree__row--active .sao-menu-tree__label .sao-icon {
+.sao-menu-tree[data-layout='rail'] [data-active='true'] button:first-child .sao-icon {
   background: transparent;
 }
 
-summary.sao-menu-tree__label {
+.sao-menu-tree summary {
+  font-size: 0.875rem;
+  font-weight: 550;
   cursor: pointer;
   list-style: none;
 }
 
-summary.sao-menu-tree__label::-webkit-details-marker {
+.sao-menu-tree summary::-webkit-details-marker {
   display: none;
 }
 
-.sao-menu-tree__flyout {
+.sao-menu-tree details > ul {
   position: fixed;
   z-index: 20;
   inline-size: max-content;
@@ -450,7 +449,7 @@ summary.sao-menu-tree__label::-webkit-details-marker {
   font-size: 0.875rem;
 }
 
-.sao-menu-tree__flyout button {
+.sao-menu-tree details > ul button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -462,18 +461,18 @@ summary.sao-menu-tree__label::-webkit-details-marker {
   overflow-wrap: anywhere;
 }
 
-.sao-menu-tree__flyout .sao-icon {
+.sao-menu-tree details > ul .sao-icon {
   flex: none;
   inline-size: 1.1rem;
   block-size: 1.1rem;
 }
 
-.sao-menu-tree__flyout button:hover,
-.sao-menu-tree__flyout button:focus-visible {
+.sao-menu-tree details > ul button:hover,
+.sao-menu-tree details > ul button:focus-visible {
   background: var(--sao-menu-hover, #e9ecef);
 }
 
-.sao-menu-tree__flyout button[aria-current='page'] {
+.sao-menu-tree details > ul button[aria-current='page'] {
   background: var(--sao-primary-soft);
   font-weight: 650;
 }

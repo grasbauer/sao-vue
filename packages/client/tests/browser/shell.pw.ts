@@ -5,8 +5,8 @@ test('desktop shows menu and workspace side by side, with Sao assets and keyboar
   await page.goto('/tests/browser/shell.html')
   const menu = page.getByRole('navigation', { name: 'Menu' })
   await expect(menu.getByRole('img', { name: 'Tryton' })).toHaveCount(0)
-  await expect(page.locator('.sao-navbar')).toHaveCount(0)
-  await expect(menu.locator('.sao-user-menu__company')).toHaveCount(0)
+  await expect(page.locator('.sao-shell > header')).toHaveCount(0)
+  await expect(menu.locator("details[data-kind='account'] span[dir='auto']")).toHaveCount(0)
   const workspace = page.getByRole('main')
   const hamburger = menu.getByRole('button', { name: 'Menu', exact: true })
   const search = menu.getByRole('searchbox', { name: 'Global search' })
@@ -137,21 +137,21 @@ test('the phone drawer covers the header and closes from its backdrop', async ({
   await page.goto('/tests/browser/shell.html')
   const menu = page.getByRole('navigation', { includeHidden: true })
   const toggle = page.getByRole('button', { name: 'Menu' })
-  expect((await page.locator('.sao-navbar').boundingBox())!.height).toBeLessThanOrEqual(53)
-  await expect(page.locator('.sao-navbar__search-hint')).toBeHidden()
+  expect((await page.locator('.sao-shell > header').boundingBox())!.height).toBeLessThanOrEqual(53)
+  await expect(page.locator(".sao-shell > header form[role='search'] kbd")).toBeHidden()
 
   await toggle.click()
   await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
   for (let press = 0; press < 12; press++) {
     await page.keyboard.press('Tab')
-    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.sao-navbar, .sao-workspace')))).toBe(false)
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.sao-shell > header, main')))).toBe(false)
   }
 
   const bounds = (await menu.boundingBox())!
   expect(bounds.y).toBe(0)
   expect(bounds.height).toBe(844)
 
-  await page.locator('.sao-menu-scrim').click({ position: { x: 370, y: 20 } })
+  await page.locator(".sao-layout > div[aria-hidden='true']").click({ position: { x: 370, y: 20 } })
   await expect(menu).toBeHidden()
   await expect(toggle).toBeFocused()
 })

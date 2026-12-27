@@ -73,7 +73,6 @@
 
   .sao-header > div {
     display: flex;
-    flex: 0 0 auto;
     align-items: center;
     gap: var(--sao-space-sm);
   }
@@ -103,7 +102,7 @@
     transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease, color 120ms ease;
   }
 
-  .sao-button:hover,
+  .sao-button:hover:not(:disabled),
   .sao-card:hover {
     color: var(--sao-primary-strong);
     background: var(--sao-primary-soft);
@@ -116,9 +115,19 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
+    gap: 0.375rem;
     padding: 0.375rem var(--sao-space-lg);
     font-size: var(--sao-font-size-sm);
     font-weight: var(--sao-font-weight-semibold);
+  }
+
+  .sao-button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .sao-button:disabled {
+    cursor: default;
+    opacity: 0.55;
   }
 
   .sao-button:is([aria-pressed='true'], [aria-current]),
@@ -251,6 +260,12 @@
     border-color: var(--sao-primary);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--sao-primary) 13%, transparent);
     outline: none;
+  }
+
+  .sao-input:read-only:not(select),
+  .sao-input:disabled {
+    color: var(--sao-muted);
+    background: var(--sao-menu-surface);
   }
 
   .sao-input:focus-visible {

@@ -73,7 +73,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
     <SaoForm
       v-else-if="view?.type === 'form'"
       :key="JSON.stringify([view.type, view.id])"
-      class="sao-screen-tab__inset"
+      data-inset
       :view="view as FormDescriptor"
       :screen="screen"
       :controller="controller instanceof Object ? controller as FormViewController : undefined"
@@ -81,7 +81,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
     <SaoGraph
       v-else-if="view?.type === 'graph'"
       :key="JSON.stringify([view.type, view.id])"
-      class="sao-screen-tab__inset"
+      data-inset
       :view="view as GraphView"
       :screen="screen"
       :controller="controller instanceof Object ? controller as GraphController : undefined"
@@ -96,7 +96,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
     <SaoCalendar
       v-else-if="view?.type === 'calendar'"
       :key="JSON.stringify([view.type, view.id])"
-      class="sao-screen-tab__inset"
+      data-inset
       :view="view as CalendarView"
       :screen="screen"
       :controller="controller instanceof Object ? controller as CalendarController : undefined"
@@ -116,7 +116,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
   min-block-size: 100%;
 }
 
-.sao-screen-tab__inset {
+.sao-screen-tab > [data-inset] {
   inline-size: auto;
   margin: 0.875rem var(--sao-workspace-padding-inline, 1.5rem);
 }
@@ -145,17 +145,17 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
 }
 
 @container (min-width: 48rem) {
-  .sao-screen-tab > :deep(.search-panel > .search-panel__row) {
+  .sao-screen-tab > :deep(.search-panel > div:first-child) {
     flex-wrap: nowrap;
   }
 
-  .sao-screen-tab > :deep(.search-panel > .search-panel__row > form) {
+  .sao-screen-tab > :deep(.search-panel > div:first-child > form) {
     flex: 1 0 auto;
     flex-wrap: nowrap;
     white-space: nowrap;
   }
 
-  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs) {
+  .sao-screen-tab > :deep(.search-panel > div:first-child > [role='group']) {
     flex-wrap: nowrap;
     min-inline-size: 0;
     overflow-x: auto;
@@ -163,7 +163,7 @@ watch(() => JSON.stringify([view.value?.type, view.value?.id]), () => {
     white-space: nowrap;
   }
 
-  .sao-screen-tab > :deep(.search-panel > .search-panel__row > .search-panel__tabs > *) {
+  .sao-screen-tab > :deep(.search-panel > div:first-child > [role='group'] > *) {
     flex-shrink: 0;
   }
 }

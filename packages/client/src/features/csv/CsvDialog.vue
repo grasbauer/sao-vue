@@ -451,14 +451,16 @@ onBeforeUnmount(() => {
 
       <div class="sao-dialog-actions">
         <button
-          class="sao-button sao-button--link"
+          class="sao-button"
+          data-variant="link"
           type="button"
           @click="close"
         >
           {{ locale.gettext(isImport ? 'Cancel' : 'Close') }}
         </button>
         <button
-          class="sao-button sao-button--primary"
+          class="sao-button"
+          data-variant="primary"
           type="submit"
           :disabled="busy"
         >
