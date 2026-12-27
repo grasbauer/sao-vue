@@ -112,9 +112,11 @@ function selectRelative(direction: 1 | -1): void {
 function scanSelect(): void {
   const needle = search.value.trim().toLocaleLowerCase('de-DE')
   if (!needle) return
-  const exact = props.inventory.rows.find(row =>
+  const exactMatches = props.inventory.rows.filter(row =>
     row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
-  const match = exact ?? (visibleRows.value.length === 1 ? visibleRows.value[0] : null)
+  const match = exactMatches.length === 1
+    ? exactMatches[0]
+    : exactMatches.length === 0 && visibleRows.value.length === 1 ? visibleRows.value[0] : null
   if (!match) return
   activeFilter.value = 'Alle'
   selectedRowId.value = match.id
