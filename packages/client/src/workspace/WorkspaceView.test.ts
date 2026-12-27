@@ -206,6 +206,53 @@ describe('workspace view', () => {
     expect(wrapper.emitted('close')).toEqual([[tab]])
   })
 
+  it('refreshes cached print exports when the tab toolbar cache is cleared', async () => {
+    let exportName = 'Old export'
+    const toolbarActions = vi.fn(async () => ({
+      action: [],
+      relate: [],
+      print: [],
+      exports: [{ id: 41, type: 'ir.action.report', name: exportName }],
+      emails: [],
+    }))
+    class CachedTab extends VisualTab {
+      version = 0
+      readonly toolbarActions = toolbarActions
+      get toolbarCacheVersion() { return this.version }
+      clearToolbarCache() {
+        this.version += 1
+        this.changed()
+      }
+    }
+    const workspace = new Workspace()
+    const tab = workspace.add(new CachedTab('Parties')) as CachedTab
+    const wrapper = mount(WorkspaceView, { props: { workspace } })
+    const printMenu = wrapper.get('details:has(summary#print)')
+    const togglePrintMenu = async (open: boolean) => {
+      if (open) printMenu.element.setAttribute('open', '')
+      else printMenu.element.removeAttribute('open')
+      printMenu.element.dispatchEvent(new Event('toggle'))
+      await flushPromises()
+    }
+
+    await togglePrintMenu(true)
+    expect(toolbarActions).toHaveBeenCalledOnce()
+    expect(printMenu.text()).toContain('Old export')
+    await togglePrintMenu(false)
+    await togglePrintMenu(true)
+    expect(toolbarActions).toHaveBeenCalledOnce()
+
+    exportName = 'New export'
+    tab.clearToolbarCache()
+    await flushPromises()
+    expect(printMenu.text()).not.toContain('Old export')
+    await togglePrintMenu(false)
+    await togglePrintMenu(true)
+    expect(toolbarActions).toHaveBeenCalledTimes(2)
+    expect(printMenu.text()).toContain('New export')
+    wrapper.unmount()
+  })
+
   it('groups plugins into toolbar menus alongside server entries and enables plugin-only menus', async () => {
     class PluginTab extends VisualTab {
       override get state() { return { commands: { relate: false, print: false } } }

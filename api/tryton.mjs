@@ -16,9 +16,11 @@ export function trytonRoute(pathname, databases = process.env.TRYTON_DATABASE) {
   if (pathname.trim() !== pathname) return null
   if (pathname === '/rpc' || pathname === '/rpc/') return { pathname: '/rpc/', method: 'POST' }
   const scoped = /^\/([^/]+)\/(rpc\/?|session\/login|session\/logout|bus)$/.exec(pathname)
+  const urlExport = /^\/([^/]+)\/r\/base\/data\/([^/]+)$/.exec(pathname)
   const avatar = /^\/avatar\/([A-Za-z0-9_-]+={0,2})\/[0-9a-f]{32}$/i.exec(pathname)
   let database
   if (scoped) database = scoped[1]
+  else if (urlExport) database = urlExport[1]
   else if (avatar) {
     const encoded = avatar[1]
     database = Buffer.from(encoded, 'base64url').toString('utf8')
@@ -29,9 +31,15 @@ export function trytonRoute(pathname, databases = process.env.TRYTON_DATABASE) {
   const allowed = (Array.isArray(databases) ? databases : (databases ?? '').split(','))
     .map(value => value.trim()).filter(Boolean)
   if (allowed.length && !allowed.includes(database)) return null
-  return scoped
-    ? { pathname: scoped[2] === 'rpc' ? pathname + '/' : pathname, method: 'POST', database }
-    : { pathname, method: 'GET', database }
+  if (scoped) {
+    return { pathname: scoped[2] === 'rpc' ? pathname + '/' : pathname, method: 'POST', database }
+  }
+  if (urlExport) {
+    const model = urlExport[2]
+    if (!/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/.test(model)) return null
+    return { pathname, method: 'GET', database }
+  }
+  return { pathname, method: 'GET', database }
 }
 
 export default async function handler(incoming, outgoing) {

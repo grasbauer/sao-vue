@@ -186,7 +186,11 @@ abstract class CsvBaseController<Node extends ImportFieldNode | ExportFieldNode>
 
   protected async notice(message: string): Promise<void> {
     this.infoBar.add(message, 'info')
-    await this.options.message?.(message)
+    try {
+      await this.options.message?.(message)
+    } catch {
+      // The operation already succeeded; dismissing its notice is not a failure.
+    }
   }
 }
 

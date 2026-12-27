@@ -60,6 +60,7 @@ const nameLong = shallowRef(props.tab.nameLong)
 const nameShort = shallowRef(props.tab.nameShort)
 const modified = shallowRef(props.tab.modified)
 const unsubscribe = props.tab.subscribe(() => {
+  invalidateToolbarCache()
   state.value = props.tab.state
   nameLong.value = props.tab.nameLong
   nameShort.value = props.tab.nameShort
@@ -122,6 +123,21 @@ interface ToolbarActionTab {
 const toolbarMenus = shallowRef<Partial<Record<ToolbarMenuId, ModelToolbars>>>({})
 const toolbarMenusLoading = shallowRef<Partial<Record<ToolbarMenuId, boolean>>>({})
 let toolbarActionsRequest: Promise<ModelToolbars> | null = null
+let toolbarActionsRevision = -1
+
+function currentToolbarCacheVersion(): number {
+  return (props.tab as WorkspaceTab & { readonly toolbarCacheVersion?: number }).toolbarCacheVersion ?? 0
+}
+let observedToolbarCacheVersion = currentToolbarCacheVersion()
+
+function invalidateToolbarCache(): void {
+  const version = currentToolbarCacheVersion()
+  if (version === observedToolbarCacheVersion) return
+  observedToolbarCacheVersion = version
+  toolbarActionsRequest = null
+  toolbarActionsRevision = -1
+  toolbarMenus.value = {}
+}
 
 function isToolbarMenuId(id: WorkspaceCommandId | null): id is ToolbarMenuId {
   return id === 'action' || id === 'relate' || id === 'print'
@@ -135,18 +151,29 @@ async function prepareToolbarMenu(item: WorkspaceToolbarItem, event: Event) {
   const details = event.target as HTMLDetailsElement
   details.closest('[data-buttons]')?.toggleAttribute('data-open-dropdown', details.open)
   refreshPluginEntries()
+  invalidateToolbarCache()
   if (!details.open || !isToolbarMenuId(item.id) || !enabled(item.id)) return
   const id = item.id
   const tab = toolbarTab()
   if (!tab.toolbarActions) return
   toolbarMenusLoading.value = { ...toolbarMenusLoading.value, [id]: true }
-  const request = toolbarActionsRequest ?? tab.toolbarActions()
-  toolbarActionsRequest = request
+  const revision = currentToolbarCacheVersion()
+  if (!toolbarActionsRequest || toolbarActionsRevision !== revision) {
+    toolbarActionsRequest = tab.toolbarActions()
+    toolbarActionsRevision = revision
+  }
+  const request = toolbarActionsRequest
+  const requestRevision = toolbarActionsRevision
   try {
     const toolbars = await request
-    toolbarMenus.value = { ...toolbarMenus.value, [id]: toolbars }
+    if (requestRevision === currentToolbarCacheVersion()) {
+      toolbarMenus.value = { ...toolbarMenus.value, [id]: toolbars }
+    }
   } catch {
-    if (toolbarActionsRequest === request) toolbarActionsRequest = null
+    if (toolbarActionsRequest === request) {
+      toolbarActionsRequest = null
+      toolbarActionsRevision = -1
+    }
   } finally {
     toolbarMenusLoading.value = { ...toolbarMenusLoading.value, [id]: false }
   }

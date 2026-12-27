@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { request } from 'node:https'
 import { PassThrough } from 'node:stream'
@@ -127,6 +128,53 @@ test('public demo proxy forwards avatar images with GET', async () => {
   expect(calls).toEqual([{ target: 'https://demo8.2.tryton.org/avatar/ZGVtbzguMg/2488241001c745378801089fab92183e?s=30', method: 'GET',
     headers: { 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest',
       origin: 'https://demo8.2.tryton.org' } }])
+})
+
+test('Vercel routes URL exports to the Tryton proxy with GET', async () => {
+  const vercel = JSON.parse(await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'))
+  expect(vercel.rewrites).toContainEqual({
+    source: '/:db/r/base/data/:model',
+    destination: '/api/tryton?path=:db/r/base/data/:model',
+  })
+
+  vi.stubEnv('TRYTON_DATABASE', 'demo8.2')
+  const calls = []
+  request.mockImplementation((target, options, receive) => {
+    const stream = new PassThrough()
+    stream.setTimeout = vi.fn()
+    stream.on('finish', () => {
+      calls.push({ target: target.href, ...options })
+      const response = new PassThrough()
+      response.statusCode = 200
+      response.headers = { 'content-type': 'text/csv' }
+      receive(response)
+      response.end('Name\r\nAlpha')
+    })
+    return stream
+  })
+  const base = await serve()
+  const path = encodeURIComponent('demo8.2/r/base/data/party.party')
+  const response = await globalThis.fetch(
+    `${base}/api/tryton?path=${path}&d=${encodeURIComponent('[]')}&f=name`)
+  expect(response.status).toBe(200)
+  expect(response.headers.get('content-type')).toBe('text/csv')
+  expect(await response.text()).toBe('Name\r\nAlpha')
+  expect(calls).toEqual([{
+    target: 'https://demo8.2.tryton.org/demo8.2/r/base/data/party.party?d=%5B%5D&f=name',
+    method: 'GET',
+    headers: { 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest',
+      origin: 'https://demo8.2.tryton.org' },
+  }])
+
+  for (const invalid of [
+    'other/r/base/data/party.party',
+    'demo8.2/r/base/data/party..party',
+    'demo8.2/r/base/data/party/party',
+  ]) {
+    expect((await globalThis.fetch(`${base}/api/tryton?path=${encodeURIComponent(invalid)}`)).status).toBe(404)
+  }
+  expect((await globalThis.fetch(`${base}/api/tryton?path=${path}`, { method: 'POST' })).status).toBe(405)
+  expect(request).toHaveBeenCalledTimes(1)
 })
 
 test('an idle bus poll ends normally instead of triggering client error backoff', async () => {

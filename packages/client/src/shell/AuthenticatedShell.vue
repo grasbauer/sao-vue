@@ -110,6 +110,7 @@ const emit = defineEmits<{ logout: []; 'locale-changed': [] }>()
 const shell = ref<{ clearSearch(): void; openHelp(): void; closeMenu(): void }>()
 const dialogs = new CommonDialogs(props.locale)
 const dialogPorts = workspaceDialogPorts(dialogs)
+let workspace!: Workspace
 const emailDialogs = new EmailDialogs({
   locale: props.locale,
   error: async error => { await dialogs.error(error) },
@@ -120,6 +121,11 @@ const csvDialogs = new CsvDialogs({
   message: async message => { await dialogs.message(message) },
   ask: async (question, name) => await dialogs.ask(question, name),
   confirm: async message => await dialogPorts.confirm?.(message) ?? false,
+  clearToolbarCache: model => {
+    for (const tab of workspace.tabs) {
+      if (tab instanceof FormWorkspaceTab && tab.screen.model.name === model) tab.clearToolbarCache()
+    }
+  },
 })
 const csvWorkspaceCommand = workspaceCsvPorts(csvDialogs).command
 const emailWorkspaceCommand = workspaceEmailPorts(emailDialogs, selectEmailTemplate).command
@@ -179,7 +185,6 @@ interface TemplateChoiceState {
 }
 const templateChoice = shallowRef<TemplateChoiceState>()
 
-let workspace!: Workspace
 let dispatcher!: ActionDispatcher
 let formPorts!: FormActionPorts
 let wizardManager!: WizardManager

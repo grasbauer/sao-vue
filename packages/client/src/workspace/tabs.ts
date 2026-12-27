@@ -415,6 +415,7 @@ export class FormWorkspaceTab extends WorkspaceTab {
   #attachmentGeneration = 0
   #attachmentsRequested = false
   #needsListSearch: boolean
+  #toolbarCacheVersion = 0
 
   constructor(
     readonly screen: WorkspaceScreenLike,
@@ -450,6 +451,15 @@ export class FormWorkspaceTab extends WorkspaceTab {
 
   get attachmentEntries(): readonly AttachmentMenuEntry[] {
     return this.#attachmentEntries
+  }
+
+  get toolbarCacheVersion(): number {
+    return this.#toolbarCacheVersion
+  }
+
+  clearToolbarCache(): void {
+    this.#toolbarCacheVersion += 1
+    this.changed()
   }
 
   override get nameLong(): string {
