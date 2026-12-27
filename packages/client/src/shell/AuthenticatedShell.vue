@@ -59,6 +59,9 @@ import RevisionDialog from '../features/resources/RevisionDialog.vue'
 import type { SessionController } from '../auth/session'
 import type { SessionIdentity } from '../auth/repository'
 import MenuTree from './MenuTree.vue'
+import SidebarApps from './SidebarApps.vue'
+import { createSidebarAppAccessLoader, defaultSidebarAppRegistry } from './apps'
+import type { SidebarAppRegistry } from './apps'
 import ResolvedIcon from './ResolvedIcon.vue'
 import SaoIcon from './SaoIcon.vue'
 import SaoShell from './SaoShell.vue'
@@ -94,7 +97,13 @@ const props = withDefaults(defineProps<{
   locale?: Locale
   title?: string
   bus?: BusService
-}>(), { locale: () => english, title: 'Tryton', bus: undefined })
+  appRegistry?: SidebarAppRegistry
+}>(), {
+  locale: () => english,
+  title: 'Tryton',
+  bus: undefined,
+  appRegistry: () => defaultSidebarAppRegistry,
+})
 
 const emit = defineEmits<{ logout: []; 'locale-changed': [] }>()
 
@@ -116,6 +125,7 @@ const csvWorkspaceCommand = workspaceCsvPorts(csvDialogs).command
 const emailWorkspaceCommand = workspaceEmailPorts(emailDialogs, selectEmailTemplate).command
 const icons = new IconFactory(props.session)
 const modelAccess = new ModelAccess(props.session)
+const sidebarAppAccess = createSidebarAppAccessLoader(props.session)
 const modelChat = new ModelChat(props.session)
 const chatModelsReady = modelChat.loadNames().catch(() => [])
 const modelHistory = new ModelHistory(props.session)
@@ -857,6 +867,17 @@ onBeforeUnmount(() => {
         @toggle="toggleExpanded"
         @favorite="void toggleFavorite($event)"
         @activate-favorite="void activateMenu($event)"
+      />
+      <SidebarApps
+        :access="sidebarAppAccess"
+        :collapsed="collapsed"
+        :groups="session.context.groups"
+        :administrator="session.context.administrator"
+        :icons="icons"
+        :locale="locale"
+        :registry="appRegistry"
+        @activate="shell?.closeMenu()"
+        @error="shellError = describe($event)"
       />
     </template>
 

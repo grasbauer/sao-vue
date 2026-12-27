@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Locale } from '@sao-vue/sdk'
 import AuthenticatedShell from '../shell/AuthenticatedShell.vue'
+import type { SidebarAppRegistry } from '../shell/apps'
 import SaoShell from '../shell/SaoShell.vue'
 import { useSessionGate } from './useSessionGate'
 
-const { locale } = defineProps<{ locale: Locale }>()
+const props = withDefaults(defineProps<{ locale: Locale; appRegistry?: SidebarAppRegistry }>(), { appRegistry: undefined })
+const locale = props.locale
 const {
   answer, authenticate, bus, busy, cancelPrompt, database, databaseField, databases, dialog, error,
   identity, initialize, login, loginField, logout, notice, prompt, ready, resetBusy, resetPassword,
@@ -150,6 +152,7 @@ const {
       :identity="identity"
       :locale="locale"
       :bus="bus"
+      :app-registry="props.appRegistry"
       @logout="void logout()"
       @locale-changed="void syncSessionLocale()"
     />
