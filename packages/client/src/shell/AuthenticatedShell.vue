@@ -444,7 +444,6 @@ const hostContext: SaoHostContext = {
     const attributes: WorkspaceTabAttributes = {
       model: target.model,
       mode: target.resId === undefined ? ['tree'] : ['form', 'tree'],
-      context: { ...props.session.context },
     }
     if (target.resId !== undefined) attributes.res_id = target.resId
     if (target.name) attributes.name = target.name
