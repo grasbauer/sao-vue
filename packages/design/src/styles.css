@@ -21,6 +21,10 @@
     line-height: var(--sao-line-height);
   }
 
+  .sao-app[data-embedded] {
+    min-height: 100%;
+  }
+
   .sao-app :focus-visible {
     outline: 2px solid var(--sao-focus);
     outline-offset: 2px;
@@ -33,7 +37,7 @@
     display: flex;
     align-items: center;
     gap: var(--sao-space-md);
-    padding: var(--sao-space-sm) var(--sao-space-xl);
+    padding: var(--sao-space-sm) var(--sao-space-4xl);
     color: var(--sao-text);
     background: rgb(255 255 255 / 94%);
     border-block-end: 1px solid var(--sao-border);
@@ -188,6 +192,63 @@
     gap: var(--sao-space-md);
   }
 
+  .sao-app-launcher > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--sao-space-lg);
+    max-inline-size: 58rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .sao-app-launcher li {
+    min-inline-size: 0;
+  }
+
+  .sao-app-launcher button {
+    inline-size: 100%;
+    min-block-size: 10rem;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    justify-items: start;
+    gap: var(--sao-space-sm);
+    padding: var(--sao-space-xl);
+    text-align: start;
+  }
+
+  .sao-app-launcher button > span:first-child {
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--sao-primary-strong);
+    background: var(--sao-primary-soft);
+    border-radius: 0.9rem;
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-bold);
+  }
+
+  .sao-app-launcher button > span:first-child .sao-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+  }
+
+  .sao-app-launcher button strong {
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-semibold);
+  }
+
+  .sao-app-launcher button small {
+    color: var(--sao-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
   .sao-card {
     --control-radius: 0.65rem;
 
@@ -282,6 +343,26 @@
   .sao-input:focus-visible {
     outline: 2px solid var(--sao-focus);
     outline-offset: 2px;
+  }
+
+  .sao-input[aria-invalid='true'],
+  .sao-input[aria-invalid='true']:focus {
+    border-color: var(--sao-danger);
+  }
+
+  .sao-input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sao-danger) 13%, transparent);
+  }
+
+  .sao-app main [role='alert'] {
+    margin: var(--sao-space-md) var(--sao-space-4xl) 0;
+    padding: var(--sao-space-md) var(--sao-space-lg);
+    color: var(--sao-danger);
+    background: color-mix(in srgb, var(--sao-danger) 7%, var(--sao-surface));
+    border: 1px solid color-mix(in srgb, var(--sao-danger) 32%, var(--sao-border));
+    border-radius: var(--sao-radius);
+    font-size: var(--sao-font-size-sm);
+    font-weight: var(--sao-font-weight-medium);
   }
 
   .sao-input[data-numeric] {

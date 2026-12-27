@@ -279,6 +279,9 @@ importers:
       '@fullcalendar/timegrid':
         specifier: ^6.1.15
         version: 6.1.15(@fullcalendar/core@6.1.15)
+      '@sao-vue/app-inventory':
+        specifier: workspace:*
+        version: link:../app-inventory
       '@sao-vue/design':
         specifier: workspace:*
         version: link:../design

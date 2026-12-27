@@ -19,6 +19,7 @@ export interface SidebarAppPermissions {
 export interface SidebarAppEntry {
   readonly id: string
   readonly name: string
+  readonly description?: string
   readonly icon?: string
   readonly permissions?: SidebarAppPermissions
   open(): unknown | Promise<unknown>

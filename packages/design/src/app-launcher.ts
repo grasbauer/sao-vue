@@ -1,0 +1,5 @@
+export interface SaoAppLauncherItem {
+  readonly id: string
+  readonly name: string
+  readonly description?: string
+}

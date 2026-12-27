@@ -13,7 +13,7 @@ import {
   SaoSummaryBar,
 } from '@sao-vue/design'
 import { formatDate } from '@sao-vue/sdk'
-import type { RpcTransport } from '@sao-vue/sdk'
+import type { RpcTransport, SaoHostContext, SaoHostJump } from '@sao-vue/sdk'
 import Inventur from './Inventur.vue'
 import {
   loadInventories,
@@ -21,17 +21,22 @@ import {
   withRowQuantity,
   writeRowQuantity,
 } from './inventory'
-import type { Inventory } from './inventory'
+import type { Inventory, InventoryRow } from './inventory'
 import { createInventoryTransport, inventoryDatabase, isUnauthorized, loginTryton } from './tryton'
 
-const props = defineProps<{ transport?: RpcTransport }>()
+const props = withDefaults(defineProps<{
+  transport?: RpcTransport
+  host?: SaoHostContext
+  embedded?: boolean
+}>(), { transport: undefined, host: undefined, embedded: false })
 
-const transport = props.transport ?? createInventoryTransport()
+const transport = props.transport ?? props.host?.transport ?? createInventoryTransport()
 const inventories = shallowRef<Inventory[]>([])
 const activeInventory = shallowRef<Inventory | null>(null)
 const loading = shallowRef(true)
 const error = shallowRef('')
 const saveError = shallowRef('')
+const saveErrorRowId = shallowRef<number | null>(null)
 const loginRequired = shallowRef(false)
 const loginError = shallowRef('')
 const loginName = shallowRef('')
@@ -58,7 +63,7 @@ async function reload(): Promise<void> {
   try {
     inventories.value = await loadInventories(transport)
   } catch (cause) {
-    if (isUnauthorized(cause)) loginRequired.value = true
+    if (isUnauthorized(cause) && !props.host) loginRequired.value = true
     else error.value = errorText(cause)
   } finally {
     loading.value = false
@@ -87,13 +92,47 @@ async function login(): Promise<void> {
 
 function openInventory(inventory: Inventory): void {
   saveError.value = ''
+  saveErrorRowId.value = null
   activeInventory.value = inventory
+}
+
+function jump(target: SaoHostJump): void {
+  if (!props.host) return
+  saveError.value = ''
+  saveErrorRowId.value = null
+  void Promise.resolve(props.host.jump(target)).catch(cause => {
+    saveError.value = errorText(cause)
+  })
+}
+
+function jumpInventory(): void {
+  const inventory = activeInventory.value
+  if (!inventory) return
+  jump({
+    model: 'stock.inventory',
+    resId: inventory.id,
+    name: `Inventur ${inventory.id}`,
+  })
+}
+
+function jumpProduct(row: InventoryRow): void {
+  if (row.productId === null) return
+  jump({
+    model: 'product.product',
+    resId: row.productId,
+    name: row.description || row.article,
+  })
+}
+
+function databaseLabel(): string {
+  return props.host?.database ?? inventoryDatabase()
 }
 
 async function saveQuantity(rowId: number, quantityText: string): Promise<void> {
   const inventory = activeInventory.value
   if (!inventory) return
   saveError.value = ''
+  saveErrorRowId.value = null
   try {
     const quantity = parseQuantity(quantityText)
     const row = inventory.rows.find(item => item.id === rowId)
@@ -103,6 +142,7 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
     inventories.value = inventories.value.map(item => item.id === updated.id ? updated : item)
   } catch (cause) {
     saveError.value = errorText(cause)
+    saveErrorRowId.value = rowId
   }
 }
 </script>
@@ -112,12 +152,20 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
     v-if="activeInventory"
     :inventory="activeInventory"
     :save-error="saveError"
+    :invalid-row-id="saveErrorRowId"
+    :jumps="!!host"
+    :embedded="embedded"
     @overview="activeInventory = null"
     @save="saveQuantity"
+    @jump-inventory="jumpInventory"
+    @jump-product="jumpProduct"
   />
-  <SaoApp v-else>
+  <SaoApp
+    v-else
+    :data-embedded="embedded || undefined"
+  >
     <SaoHeader
-      :subtitle="`Offene Inventuren aus ${inventoryDatabase()}`"
+      :subtitle="`Offene Inventuren aus ${databaseLabel()}`"
       title="Inventurzählung"
     >
       <template #actions>
@@ -136,7 +184,7 @@ async function saveQuantity(rowId: number, quantityText: string): Promise<void> 
         @submit.prevent="void login()"
       >
         <p>
-          Bitte bei {{ inventoryDatabase() }} anmelden.
+          Bitte bei {{ databaseLabel() }} anmelden.
         </p>
         <label>
           Benutzer

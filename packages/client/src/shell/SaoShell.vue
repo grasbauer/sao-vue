@@ -75,6 +75,10 @@ async function closeDrawer() {
   menuToggle.value?.focus()
 }
 
+function collapseMenu() {
+  menuOpen.value = false
+}
+
 function closeOutsideDropdowns(event: Event) {
   const target = event.target
   if (!(target instanceof Element)) return
@@ -93,7 +97,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', closeOutsideDropdowns, true)
 })
 
-defineExpose({ clearSearch, openHelp, closeMenu })
+defineExpose({ clearSearch, openHelp, closeMenu, collapseMenu })
 </script>
 
 <template>

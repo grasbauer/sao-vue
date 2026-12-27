@@ -87,6 +87,7 @@ describe('inventory Tryton RPC mapping', () => {
       differences: 1,
     })
     expect(inventories[0]?.rows[1]).toMatchObject({
+      productId: 8,
       article: 'SYN-002',
       description: 'Synthetic beta',
       lot: 'LOT-A',

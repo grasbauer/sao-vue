@@ -3,6 +3,7 @@ import type { RpcTransport, RpcValue } from '@sao-vue/sdk'
 
 export interface InventoryRow {
   id: number
+  productId: number | null
   article: string
   description: string
   lot: string
@@ -98,6 +99,7 @@ function inventoryRow(row: Record<string, unknown>): InventoryRow | null {
   const product = productParts(row)
   return {
     id: row.id as number,
+    productId: typeof row.product === 'number' ? row.product : null,
     article: product.article || String(row.product ?? row.id),
     description: product.description,
     lot: relatedText(row, 'lot'),

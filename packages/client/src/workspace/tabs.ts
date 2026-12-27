@@ -150,6 +150,7 @@ export class WorkspaceTab {
   get currentViewType(): ViewType { return 'form' }
   get state(): WorkspaceTabState { return {} }
   get modified(): boolean { return false }
+  get toolbar(): boolean { return true }
 
   setName(name: string): void {
     this.#name = name
