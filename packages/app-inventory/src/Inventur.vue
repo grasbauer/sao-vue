@@ -36,6 +36,7 @@ const activeFilter = shallowRef('Alle')
 const search = shallowRef('')
 const tableMode = shallowRef(false)
 const selectedRowId = shallowRef<number | null>(null)
+const scanMatchIds = shallowRef<number[] | null>(null)
 const drafts = reactive<Record<number, string>>({})
 
 watch(() => props.inventory.rows, rows => {
@@ -49,22 +50,31 @@ watch(() => props.inventory.rows, rows => {
 
 const visibleRows = computed(() => {
   const needle = search.value.trim().toLocaleLowerCase('de-DE')
-  const filtered = props.inventory.rows.filter(row => {
+  const scanIds = scanMatchIds.value
+  const sourceRows = scanIds
+    ? props.inventory.rows.filter(row => scanIds.includes(row.id))
+    : props.inventory.rows
+  return sourceRows.filter(row => {
     if (activeFilter.value === 'Offen' && row.actual !== null) return false
     if (activeFilter.value === 'Gezählt' && row.actual === null) return false
     if (activeFilter.value === 'Differenzen' && (row.difference === null || row.difference === 0)) return false
-    return true
+    if (!needle) return true
+    return [row.article, row.description, row.lot]
+      .some(value => value.toLocaleLowerCase('de-DE').includes(needle))
   })
-  if (!needle) return filtered
-  const exactMatches = filtered.filter(row =>
-    row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
-  if (exactMatches.length) return exactMatches
-  return filtered.filter(row => [row.article, row.description, row.lot]
-    .some(value => value.toLocaleLowerCase('de-DE').includes(needle)))
+})
+
+const scanChoiceRows = computed(() => {
+  return scanMatchIds.value === null || selectedRowId.value !== null ? [] : visibleRows.value
 })
 
 const selectedRow = computed(() => {
+  if (scanChoiceRows.value.length) return null
   return visibleRows.value.find(row => row.id === selectedRowId.value) ?? visibleRows.value[0] ?? null
+})
+
+watch(search, () => {
+  scanMatchIds.value = null
 })
 
 function dateLabel(): string {
@@ -119,12 +129,25 @@ function scanSelect(): void {
   if (!needle) return
   const exactMatches = props.inventory.rows.filter(row =>
     row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
+  if (exactMatches.length > 1) {
+    activeFilter.value = 'Alle'
+    selectedRowId.value = null
+    scanMatchIds.value = exactMatches.map(row => row.id)
+    return
+  }
   const match = exactMatches.length === 1
     ? exactMatches[0]
     : exactMatches.length === 0 && visibleRows.value.length === 1 ? visibleRows.value[0] : null
   if (!match) return
   activeFilter.value = 'Alle'
   selectedRowId.value = match.id
+  scanMatchIds.value = null
+  search.value = ''
+}
+
+function chooseScannedRow(row: InventoryRow): void {
+  selectedRowId.value = row.id
+  scanMatchIds.value = null
   search.value = ''
 }
 
@@ -198,7 +221,23 @@ function saveRow(row: InventoryRow): void {
         data-counting
         aria-label="Einzelfassung"
       >
-        <p v-if="!selectedRow">
+        <div
+          v-if="scanChoiceRows.length"
+          data-scan-choice
+        >
+          <p>Mehrere Positionen gefunden. Bitte Lot wählen.</p>
+          <button
+            v-for="row in scanChoiceRows"
+            :key="row.id"
+            type="button"
+            @click="chooseScannedRow(row)"
+          >
+            <strong>{{ row.article }}</strong>
+            <span>Lot {{ row.lot || 'ohne Lot' }}</span>
+            <small>Soll {{ formatQuantity(row.expected) }} {{ row.unit }}</small>
+          </button>
+        </div>
+        <p v-else-if="!selectedRow">
           Keine Positionen gefunden.
         </p>
         <template v-else>
@@ -437,6 +476,29 @@ function saveRow(row: InventoryRow): void {
 }
 
 [data-counting] [data-product] small {
+  color: var(--sao-muted);
+}
+
+[data-scan-choice] {
+  display: grid;
+  gap: var(--sao-space-md);
+}
+
+[data-scan-choice] p {
+  margin: 0;
+  color: var(--sao-muted);
+}
+
+[data-scan-choice] button {
+  display: grid;
+  gap: 0.125rem;
+  padding: var(--sao-space-lg);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+[data-scan-choice] button span,
+[data-scan-choice] button small {
   color: var(--sao-muted);
 }
 

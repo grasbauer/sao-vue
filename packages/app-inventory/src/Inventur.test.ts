@@ -61,8 +61,10 @@ describe('scan-first inventory counting', () => {
     const countingToggle = wrapper.findAll('button').find(button => button.text() === 'Zählen')
     await countingToggle!.trigger('click')
 
-    await scan.setValue('LOT-B')
-    await scan.trigger('keydown.enter')
+    expect(wrapper.text()).toContain('Mehrere Positionen gefunden. Bitte Lot wählen.')
+    const lotChoice = wrapper.findAll('button').find(button => button.text().includes('LOT-B'))
+    expect(lotChoice).toBeDefined()
+    await lotChoice!.trigger('click')
 
     expect((scan.element as HTMLInputElement).value).toBe('')
     expect(wrapper.text()).toContain('Lot LOT-B')
