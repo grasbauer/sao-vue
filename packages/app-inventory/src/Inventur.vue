@@ -49,14 +49,18 @@ watch(() => props.inventory.rows, rows => {
 
 const visibleRows = computed(() => {
   const needle = search.value.trim().toLocaleLowerCase('de-DE')
-  return props.inventory.rows.filter(row => {
+  const filtered = props.inventory.rows.filter(row => {
     if (activeFilter.value === 'Offen' && row.actual !== null) return false
     if (activeFilter.value === 'Gezählt' && row.actual === null) return false
     if (activeFilter.value === 'Differenzen' && (row.difference === null || row.difference === 0)) return false
-    if (!needle) return true
-    return [row.article, row.description, row.lot]
-      .some(value => value.toLocaleLowerCase('de-DE').includes(needle))
+    return true
   })
+  if (!needle) return filtered
+  const exactMatches = filtered.filter(row =>
+    row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
+  if (exactMatches.length) return exactMatches
+  return filtered.filter(row => [row.article, row.description, row.lot]
+    .some(value => value.toLocaleLowerCase('de-DE').includes(needle)))
 })
 
 const selectedRow = computed(() => {

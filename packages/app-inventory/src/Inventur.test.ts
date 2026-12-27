@@ -44,6 +44,7 @@ function mountInventur(rows = [inventoryRow(10)]) {
 describe('scan-first inventory counting', () => {
   it('keeps ambiguous article scans filtered instead of picking a lot silently', async () => {
     const wrapper = mountInventur([
+      inventoryRow(9, { article: 'ART-10', description: 'Partial article match' }),
       inventoryRow(10, { lot: 'LOT-A' }),
       inventoryRow(11, { lot: 'LOT-B' }),
     ])
@@ -53,6 +54,12 @@ describe('scan-first inventory counting', () => {
     await scan.trigger('keydown.enter')
 
     expect((scan.element as HTMLInputElement).value).toBe('ART-1')
+    const tableToggle = wrapper.findAll('button').find(button => button.text() === 'Tabelle')
+    await tableToggle!.trigger('click')
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Partial article match')
+    const countingToggle = wrapper.findAll('button').find(button => button.text() === 'Zählen')
+    await countingToggle!.trigger('click')
 
     await scan.setValue('LOT-B')
     await scan.trigger('keydown.enter')
