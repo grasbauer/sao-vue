@@ -146,7 +146,10 @@ test('Vercel routes URL exports to the Tryton proxy with GET', async () => {
       calls.push({ target: target.href, ...options })
       const response = new PassThrough()
       response.statusCode = 200
-      response.headers = { 'content-type': 'text/csv' }
+      response.headers = {
+        'content-type': 'text/csv',
+        'content-disposition': 'attachment; filename="party.party.csv"',
+      }
       receive(response)
       response.end('Name\r\nAlpha')
     })
@@ -158,6 +161,7 @@ test('Vercel routes URL exports to the Tryton proxy with GET', async () => {
     `${base}/api/tryton?path=${path}&d=${encodeURIComponent('[]')}&f=name`)
   expect(response.status).toBe(200)
   expect(response.headers.get('content-type')).toBe('text/csv')
+  expect(response.headers.get('content-disposition')).toBe('attachment; filename="party.party.csv"')
   expect(await response.text()).toBe('Name\r\nAlpha')
   expect(calls).toEqual([{
     target: 'https://demo8.2.tryton.org/demo8.2/r/base/data/party.party?d=%5B%5D&f=name',

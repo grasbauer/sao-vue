@@ -98,7 +98,7 @@ export async function proxy(incoming, outgoing, session, options = {}) {
     }
     const request = backend.protocol === 'https:' ? httpsRequest : httpRequest
     const upstream = request(target, { method, headers, ...(options.agent && { agent: options.agent }) }, response => {
-      for (const name of ['content-type', 'set-cookie', 'retry-after', 'x-tryton-cache']) {
+      for (const name of ['content-type', 'content-disposition', 'set-cookie', 'retry-after', 'x-tryton-cache']) {
         if (name === 'set-cookie' && session) {
           session.update(response.headers[name])
           continue
