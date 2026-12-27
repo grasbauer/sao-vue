@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     gap: var(--sao-space-md);
-    padding: var(--sao-space-sm) var(--sao-space-xl);
+    padding: var(--sao-space-sm) var(--sao-space-4xl);
     color: var(--sao-text);
     background: rgb(255 255 255 / 94%);
     border-block-end: 1px solid var(--sao-border);
