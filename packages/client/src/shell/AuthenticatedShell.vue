@@ -110,7 +110,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ logout: []; 'locale-changed': [] }>()
 
-const shell = ref<{ clearSearch(): void; openHelp(): void; closeMenu(): void }>()
+const shell = ref<{ clearSearch(): void; openHelp(): void; closeMenu(): void; collapseMenu(): void }>()
 const dialogs = new CommonDialogs(props.locale)
 const dialogPorts = workspaceDialogPorts(dialogs)
 const emailDialogs = new EmailDialogs({
@@ -745,6 +745,14 @@ async function requestLogout() {
 const disposePersistence = workspace.subscribe(() => {
   if (initialized && !loggingOut) workspacePersistence.save(workspace)
 })
+let hostedAppSidebarCurrent: WorkspaceTab | null = null
+const disposeHostedAppSidebar = workspace.subscribe(() => {
+  const current = workspace.current
+  if (current === hostedAppSidebarCurrent) return
+  hostedAppSidebarCurrent = current
+  const app = current ? clientAppTab(current) : null
+  if (app && app.appId !== 'apps') shell.value?.collapseMenu()
+})
 let disposeShortcuts: (() => void) | undefined
 onMounted(() => {
   mounted = true
@@ -767,6 +775,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   mounted = false
   disposePersistence()
+  disposeHostedAppSidebar()
   disposeShortcuts?.()
   props.bus?.unregister(notificationChannel, notifyUser)
   clearSearchResults()
