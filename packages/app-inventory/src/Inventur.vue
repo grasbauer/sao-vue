@@ -124,6 +124,11 @@ function scanSelect(): void {
   search.value = ''
 }
 
+function toggleTableMode(): void {
+  tableMode.value = !tableMode.value
+  if (!tableMode.value) activeFilter.value = 'Alle'
+}
+
 function saveRow(row: InventoryRow): void {
   emit('save', row.id, draft(row))
 }
@@ -139,7 +144,7 @@ function saveRow(row: InventoryRow): void {
       <template #actions>
         <SaoButton
           :aria-pressed="tableMode ? 'true' : 'false'"
-          @click="tableMode = !tableMode"
+          @click="toggleTableMode"
         >
           {{ tableMode ? 'Zählen' : 'Tabelle' }}
         </SaoButton>
