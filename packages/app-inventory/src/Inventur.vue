@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
+import { computed, reactive, shallowRef, watch } from 'vue'
 import {
   SaoApp,
   SaoButton,
@@ -13,27 +13,64 @@ import {
   SaoToolbar,
 } from '@sao-vue/design'
 import { formatDate } from '@sao-vue/sdk'
-import { inventoryRows } from './sample-data'
-import type { Inventory, InventoryRow } from './sample-data'
+import { formatDifference, formatQuantity } from './inventory'
+import type { Inventory, InventoryRow } from './inventory'
 
 defineOptions({ name: 'InventurScaffold' })
 
-const props = defineProps<{ inventory: Inventory }>()
-const emit = defineEmits<{ overview: [] }>()
+const props = defineProps<{
+  inventory: Inventory
+  saveError?: string
+}>()
+const emit = defineEmits<{
+  overview: []
+  save: [rowId: number, quantityText: string]
+}>()
 
 const filters = ['Alle', 'Offen', 'Differenzen', 'Gezählt']
 const activeFilter = shallowRef('Alle')
+const search = shallowRef('')
+const drafts = reactive<Record<number, string>>({})
+
+watch(() => props.inventory.rows, rows => {
+  for (const key of Object.keys(drafts)) {
+    if (!rows.some(row => row.id === Number(key))) delete drafts[Number(key)]
+  }
+  for (const row of rows) {
+    drafts[row.id] ??= formatQuantity(row.actual)
+  }
+}, { immediate: true })
+
+const visibleRows = computed(() => {
+  const needle = search.value.trim().toLocaleLowerCase('de-DE')
+  return props.inventory.rows.filter(row => {
+    if (activeFilter.value === 'Offen' && row.actual !== null) return false
+    if (activeFilter.value === 'Gezählt' && row.actual === null) return false
+    if (activeFilter.value === 'Differenzen' && (row.difference === null || row.difference === 0)) return false
+    if (!needle) return true
+    return [row.article, row.description, row.lot]
+      .some(value => value.toLocaleLowerCase('de-DE').includes(needle))
+  })
+})
 
 function dateLabel(): string {
   return formatDate('%d.%m.%Y', props.inventory.date, 'de')
 }
 
 function progressText(): string {
-  return `${props.inventory.counted} / ${props.inventory.total} gezählt · ${props.inventory.differences} Differenzen · ${inventoryRows.length} sichtbar`
+  return `${props.inventory.counted} / ${props.inventory.total} gezählt · ${props.inventory.differences} Differenzen · ${visibleRows.value.length} sichtbar`
 }
 
 function statusTone(status: InventoryRow['status']): 'neutral' | 'success' {
   return status === 'gespeichert' ? 'success' : 'neutral'
+}
+
+function draft(row: InventoryRow): string {
+  return drafts[row.id] ?? formatQuantity(row.actual)
+}
+
+function saveRow(row: InventoryRow): void {
+  emit('save', row.id, draft(row))
 }
 </script>
 
@@ -41,7 +78,7 @@ function statusTone(status: InventoryRow['status']): 'neutral' | 'success' {
   <SaoApp>
     <SaoHeader
       compact
-      :subtitle="`${inventory.warehouse} · ${inventory.zone} · Inventur ${inventory.id} · ${dateLabel()}`"
+      :subtitle="`${inventory.location} · Inventur ${inventory.id} · ${dateLabel()}`"
       :title="`Inventur ${inventory.id}`"
     >
       <template #actions>
@@ -54,6 +91,7 @@ function statusTone(status: InventoryRow['status']): 'neutral' | 'success' {
     <main>
       <SaoToolbar aria-label="Inventurfilter">
         <SaoSearchInput
+          v-model="search"
           label="Artikel suchen oder scannen"
           placeholder="Artikelnummer, Name, Hersteller oder Lot suchen / scannen …"
         />
@@ -69,6 +107,13 @@ function statusTone(status: InventoryRow['status']): 'neutral' | 'success' {
           :value="inventory.counted"
         />
       </SaoToolbar>
+
+      <p
+        v-if="saveError"
+        role="alert"
+      >
+        {{ saveError }}
+      </p>
 
       <SaoDataTable aria-label="Inventurpositionen">
         <thead>
@@ -109,27 +154,34 @@ function statusTone(status: InventoryRow['status']): 'neutral' | 'success' {
           </tr>
         </thead>
         <tbody>
+          <tr v-if="visibleRows.length === 0">
+            <td colspan="8">
+              Keine Positionen gefunden.
+            </td>
+          </tr>
           <tr
-            v-for="row in inventoryRows"
-            :key="row.article + row.description"
+            v-for="row in visibleRows"
+            :key="row.id"
           >
             <td>
               <strong>{{ row.article }}</strong> {{ row.description }}
             </td>
             <td>{{ row.lot }}</td>
             <td data-align="numeric">
-              {{ row.expected }}
+              {{ formatQuantity(row.expected) }}
             </td>
             <td data-align="numeric">
               <SaoInput
                 :aria-label="`Ist-Menge für ${row.article}`"
-                :model-value="row.actual"
+                :model-value="draft(row)"
                 numeric
+                @update:model-value="drafts[row.id] = $event"
+                @change="saveRow(row)"
               />
             </td>
             <td>{{ row.unit }}</td>
             <td data-align="numeric">
-              {{ row.difference }}
+              {{ formatDifference(row.difference) }}
             </td>
             <td>
               <SaoStatusBadge :tone="statusTone(row.status)">
