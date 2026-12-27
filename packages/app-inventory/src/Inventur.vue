@@ -269,7 +269,6 @@ function saveRow(row: InventoryRow): void {
               :model-value="draft(selectedRow)"
               numeric
               @update:model-value="drafts[selectedRow.id] = $event"
-              @change="saveRow(selectedRow)"
             />
             <button
               type="button"
