@@ -110,6 +110,7 @@ function selectRelative(direction: 1 | -1): void {
 }
 
 function scanSelect(): void {
+  if (tableMode.value) return
   const needle = search.value.trim().toLocaleLowerCase('de-DE')
   if (!needle) return
   const exactMatches = props.inventory.rows.filter(row =>
