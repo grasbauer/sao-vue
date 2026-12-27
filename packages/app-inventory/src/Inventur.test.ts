@@ -51,6 +51,7 @@ describe('scan-first inventory counting', () => {
     const scan = wrapper.find('input[type="search"]')
 
     await scan.setValue('ART-1')
+    expect(wrapper.text()).not.toContain('Partial article match')
     await scan.trigger('keydown.enter')
 
     expect((scan.element as HTMLInputElement).value).toBe('ART-1')
@@ -72,7 +73,10 @@ describe('scan-first inventory counting', () => {
   })
 
   it('does not clear table searches on enter', async () => {
-    const wrapper = mountInventur()
+    const wrapper = mountInventur([
+      inventoryRow(9, { article: 'ART-10', description: 'Partial article match' }),
+      inventoryRow(10),
+    ])
     const toggle = wrapper.findAll('button').find(button => button.text() === 'Tabelle')
     await toggle!.trigger('click')
     const scan = wrapper.find('input[type="search"]')
@@ -82,6 +86,8 @@ describe('scan-first inventory counting', () => {
 
     expect((scan.element as HTMLInputElement).value).toBe('ART-1')
     expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Partial article match')
+    expect(wrapper.text()).toContain('Synthetic alpha')
     wrapper.unmount()
   })
 

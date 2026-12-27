@@ -55,14 +55,20 @@ const visibleRows = computed(() => {
   const sourceRows = scanIds
     ? props.inventory.rows.filter(row => scanIds.includes(row.id))
     : props.inventory.rows
-  return sourceRows.filter(row => {
+  const filtered = sourceRows.filter(row => {
     if (activeFilter.value === 'Offen' && row.actual !== null) return false
     if (activeFilter.value === 'Gezählt' && row.actual === null) return false
     if (activeFilter.value === 'Differenzen' && (row.difference === null || row.difference === 0)) return false
-    if (!needle) return true
-    return [row.article, row.description, row.lot]
-      .some(value => value.toLocaleLowerCase('de-DE').includes(needle))
+    return true
   })
+  if (!needle) return filtered
+  const matches = filtered.filter(row => [row.article, row.description, row.lot]
+    .some(value => value.toLocaleLowerCase('de-DE').includes(needle)))
+  const exactMatches = matches.filter(row =>
+    row.article.toLocaleLowerCase('de-DE') === needle || row.lot.toLocaleLowerCase('de-DE') === needle)
+  if (!exactMatches.length) return matches
+  const exactIds = new Set(exactMatches.map(row => row.id))
+  return [...exactMatches, ...matches.filter(row => !exactIds.has(row.id))]
 })
 
 const scanChoiceRows = computed(() => {
