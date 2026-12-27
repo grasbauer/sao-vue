@@ -469,7 +469,7 @@ describe('calendar feedback', () => {
     await vi.waitFor(() => expect(wrapper.find('[role="alert"]').exists()).toBe(true))
     expect(wrapper.get('[role="alert"]').text()).toContain('Events could not be loaded')
 
-    await wrapper.get('.sao-calendar-view__retry').trigger('click')
+    await wrapper.get("[data-action='retry']").trigger('click')
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
     await vi.waitFor(() => expect(wrapper.find('[role="alert"]').exists()).toBe(false))
     wrapper.unmount()
@@ -489,7 +489,7 @@ describe('calendar feedback', () => {
     await vi.waitFor(() => expect(wrapper.find('[role="alert"]').exists()).toBe(true))
     expect(revert).toHaveBeenCalledOnce()
     expect(wrapper.get('[role="alert"]').text()).toContain('Move reverted:')
-    await wrapper.get('.sao-calendar-view__dismiss').trigger('click')
+    await wrapper.get("[data-action='dismiss']").trigger('click')
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     wrapper.unmount()
   })

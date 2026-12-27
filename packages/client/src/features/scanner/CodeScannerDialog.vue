@@ -90,8 +90,6 @@ onBeforeUnmount(() => {
         <h2>{{ locale.gettext('Code Scanner') }}</h2>
         <button
           type="button"
-          class="sao-button sao-scanner-sound"
-          :class="{ 'sao-scanner-sound--active': controller.soundEnabled }"
           :title="locale.gettext('Toggle Sound')"
           :aria-label="locale.gettext('Toggle Sound')"
           :aria-pressed="controller.soundEnabled"
@@ -112,7 +110,6 @@ onBeforeUnmount(() => {
       >
       <div class="sao-dialog-actions">
         <button
-          class="sao-button"
           data-variant="link"
           type="button"
           @click="close"
@@ -121,7 +118,6 @@ onBeforeUnmount(() => {
           {{ locale.gettext('Close') }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
           :disabled="controller.submitting"

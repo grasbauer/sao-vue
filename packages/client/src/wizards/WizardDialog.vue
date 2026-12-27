@@ -85,7 +85,7 @@ function closed(): void {
   <dialog
     ref="modal"
     class="sao-dialog sao-window-dialog sao-wizard-dialog"
-    :class="{ 'sao-wizard-dialog--large': large }"
+    :data-size="large ? 'large' : undefined"
     :aria-label="controller.name"
     @cancel.prevent="cancel"
     @close="closed"

@@ -302,9 +302,14 @@ h2 {
 }
 
 .sao-menu-tree button {
+  min-block-size: 0;
   border: 0;
+  background: transparent;
+  box-shadow: none;
   font: inherit;
   color: inherit;
+  justify-content: start;
+  transform: none;
   cursor: pointer;
 }
 

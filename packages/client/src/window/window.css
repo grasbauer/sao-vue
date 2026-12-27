@@ -10,9 +10,8 @@ dialog.sao-window-form {
   max-inline-size: calc(100% - 2rem);
 }
 
-.sao-window-form > .sao-window-form__content,
-.sao-window-dialog form,
-.sao-common-dialog form {
+dialog.sao-window-dialog > form,
+dialog.sao-common-dialog > form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -22,7 +21,7 @@ dialog.sao-window-form {
 }
 
 .sao-dialog > form > header:has(> kbd),
-.sao-wizard-dialog .sao-wizard__header {
+.sao-wizard-dialog .sao-wizard > header {
   flex: none;
   padding: 0.7rem 1rem;
   border-block-end: 1px solid var(--sao-border);
@@ -37,7 +36,7 @@ dialog.sao-window-form {
 }
 
 .sao-dialog header h2,
-.sao-wizard-dialog .sao-wizard__header h2 {
+.sao-wizard-dialog .sao-wizard > header h2 {
   margin: 0;
   padding: 0;
   border: 0;
@@ -73,26 +72,26 @@ dialog.sao-window-form {
   text-align: start;
 }
 
-.sao-window-search__content > :not(.sao-window-search__results) {
+.sao-window-search form > :not(section) {
   flex: none;
 }
 
-.sao-window-search__results {
+.sao-window-search form > section {
   min-block-size: 0;
   max-block-size: min(58vh, 36rem);
   overflow: auto;
 }
 
-.sao-window-search__results > p {
+.sao-window-search form > section > p {
   margin-inline: 1rem;
 }
 
-.sao-window-search__results th:first-child,
-.sao-window-search__results td:first-child {
+.sao-window-search form > section th:first-child,
+.sao-window-search form > section td:first-child {
   padding-inline-start: 1rem;
 }
 
-.sao-window-search__pager {
+.sao-window-search form > nav {
   display: flex;
   justify-content: end;
   align-items: center;
@@ -103,17 +102,17 @@ dialog.sao-window-form {
   font-variant-numeric: tabular-nums;
 }
 
-.sao-window-search__pager .sao-button {
+.sao-window-search form > nav button {
   min-block-size: 1.75rem;
   padding: 0.15rem 0.3rem;
 }
 
-.sao-window-search__pager .sao-icon {
+.sao-window-search form > nav .sao-icon {
   inline-size: 1rem;
   block-size: 1rem;
 }
 
-.sao-window-form__body {
+.sao-window-form form > main {
   min-block-size: 12rem;
   max-block-size: min(58vh, 36rem);
   overflow: auto;
@@ -121,7 +120,7 @@ dialog.sao-window-form {
 }
 
 .sao-window-toolbar,
-.sao-window-search__toolbar,
+.sao-window-search form > [role='toolbar'],
 .sao-dialog-actions {
   display: flex;
   flex-wrap: wrap;
@@ -134,18 +133,18 @@ dialog.sao-window-form {
   justify-content: end;
 }
 
-.sao-window-toolbar .sao-button {
+.sao-window-toolbar button {
   min-block-size: 1.875rem;
   padding-inline: 0.45rem;
 }
 
-.sao-window-toolbar__icon {
+.sao-window-toolbar button img {
   display: block;
   inline-size: 1rem;
   block-size: 1rem;
 }
 
-.sao-window-search__toolbar .sao-input {
+.sao-window-search form > [role='toolbar'] .sao-input {
   flex: 1;
   min-inline-size: min(12rem, 100%);
 }
@@ -161,30 +160,33 @@ dialog.sao-window-form {
   border-block-start: 1px solid var(--sao-border);
 }
 
-.sao-window-search__new {
+.sao-window-search [data-action='new'] {
   margin-inline-end: auto;
 }
 
-.sao-window-search__new::before {
+.sao-window-search [data-action='new']::before {
   content: '+ ' / '';
 }
 
-.sao-button[data-variant='primary'] {
+button[data-variant='primary'],
+a[data-variant='primary'] {
   background: var(--sao-primary);
   border-color: transparent;
   color: #fff;
 }
 
-.sao-button[data-variant='primary']:hover:not(:disabled) {
+button[data-variant='primary']:hover:not(:disabled),
+a[data-variant='primary']:hover {
   background: color-mix(in srgb, var(--sao-primary) 85%, #000);
   color: #fff;
 }
 
-.sao-button[data-variant='primary'] .sao-icon {
+button[data-variant='primary'] .sao-icon {
   filter: brightness(0) invert(1);
 }
 
-.sao-button[data-variant='link'] {
+button[data-variant='link'],
+a[data-variant='link'] {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -192,7 +194,8 @@ dialog.sao-window-form {
   text-decoration: none;
 }
 
-.sao-button[data-variant='link']:hover:not(:disabled) {
+button[data-variant='link']:hover:not(:disabled),
+a[data-variant='link']:hover {
   background: var(--sao-primary-soft);
   border-color: transparent;
   color: var(--sao-text);
@@ -271,10 +274,16 @@ dialog.sao-window-form {
   position: absolute;
   inset-block-start: 0.35rem;
   inset-inline-end: 0.5rem;
+  display: block;
+  min-block-size: 0;
+  padding: revert;
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
+  font: revert;
   font-size: 1.25rem;
+  transform: none;
   cursor: pointer;
 }
 
@@ -306,7 +315,7 @@ dialog.sao-window-form {
   padding: 1rem 1.5rem;
 }
 
-.sao-message > .sao-message__icon {
+.sao-message > .sao-icon {
   flex: none;
   inline-size: 2.25rem;
   block-size: 2.25rem;
@@ -315,15 +324,15 @@ dialog.sao-window-form {
   background: var(--sao-primary-soft);
 }
 
-.sao-message--warning > .sao-message__icon {
+.sao-message[data-tone='warning'] > .sao-icon {
   background: color-mix(in srgb, var(--sao-warning) 18%, var(--sao-surface));
 }
 
-.sao-message--danger > .sao-message__icon {
+.sao-message[data-tone='danger'] > .sao-icon {
   background: color-mix(in srgb, var(--sao-danger) 18%, var(--sao-surface));
 }
 
-.sao-message__body {
+.sao-message > div {
   display: grid;
   flex: 1;
   gap: 0.5rem;
@@ -331,24 +340,24 @@ dialog.sao-window-form {
   padding-block-start: 0.4rem;
 }
 
-.sao-message__body > * {
+.sao-message > div > * {
   margin: 0;
 }
 
-.sao-message__body h3 {
+.sao-message > div h3 {
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
 
-.sao-message__body p {
+.sao-message > div p {
   overflow-wrap: anywhere;
 }
 
-.sao-message__body ul {
+.sao-message > div ul {
   padding-inline-start: 1.25rem;
 }
 
-.sao-message__body pre {
+.sao-message > div pre {
   max-block-size: 16rem;
   overflow: auto;
   font-size: 0.75rem;
@@ -436,10 +445,12 @@ dialog.sao-window-form {
     place-items: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
+    min-block-size: 0;
     padding: 0;
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
+    box-shadow: none;
     color: var(--sao-text);
     font: inherit;
     font-size: 1.5rem;
@@ -450,7 +461,7 @@ dialog.sao-window-form {
     background: var(--sao-primary-soft);
   }
 
-  .sao-dialog-sheet__body {
+  .sao-dialog.sao-dialog-sheet form > main {
     min-inline-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -460,7 +471,7 @@ dialog.sao-window-form {
     align-content: start;
   }
 
-  .sao-dialog-sheet .sao-dialog-sheet__footer {
+  .sao-dialog.sao-dialog-sheet form > footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
@@ -470,7 +481,7 @@ dialog.sao-window-form {
     background: var(--sao-surface);
   }
 
-  .sao-dialog-sheet__footer .sao-button {
+  .sao-dialog.sao-dialog-sheet form > footer button {
     min-block-size: 2.75rem;
   }
 }

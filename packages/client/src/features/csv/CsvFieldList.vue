@@ -42,13 +42,9 @@ function ordered(nodes: Record<string, CsvNode>): CsvNode[] {
       v-for="node in ordered(nodes)"
       :key="keyOf(node)"
     >
-      <div
-        class="sao-csv-field"
-        :class="{ 'sao-csv-field--selected': selected.includes(keyOf(node)) }"
-      >
+      <div :data-selected="selected.includes(keyOf(node)) ? 'true' : undefined">
         <button
           v-if="node.children"
-          class="sao-csv-field__expander"
           type="button"
           :aria-label="locale.gettext(expanded.includes(keyOf(node)) ? 'Collapse' : 'Expand')"
           :aria-expanded="expanded.includes(keyOf(node))"
@@ -58,10 +54,9 @@ function ordered(nodes: Record<string, CsvNode>): CsvNode[] {
         </button>
         <span
           v-else
-          class="sao-csv-field__spacer"
+          aria-hidden="true"
         />
         <button
-          class="sao-csv-field__label"
           type="button"
           @click="emit('select', node, $event)"
         >

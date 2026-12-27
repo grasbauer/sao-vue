@@ -272,18 +272,18 @@ defineExpose({
 
 <template>
   <div class="sao-calendar-view">
-    <div class="sao-calendar-view__status">
+    <header>
       <span role="status">{{ status }}</span>
-    </div>
+    </header>
     <div
       v-if="loadError !== null"
-      class="sao-calendar-view__alert"
+      data-error="load"
       role="alert"
     >
       <span>{{ messages.gettext('Events could not be loaded: %1', loadError) }}</span>
       <button
         type="button"
-        class="sao-calendar-view__retry"
+        data-action="retry"
         @click="retry"
       >
         {{ messages.gettext('Retry') }}
@@ -291,13 +291,13 @@ defineExpose({
     </div>
     <div
       v-if="changeError !== null"
-      class="sao-calendar-view__alert sao-calendar-view__alert--change"
+      data-error="change"
       role="alert"
     >
       <span>{{ changeError }}</span>
       <button
         type="button"
-        class="sao-calendar-view__dismiss"
+        data-action="dismiss"
         @click="dismissChangeError"
       >
         {{ messages.gettext('Dismiss') }}

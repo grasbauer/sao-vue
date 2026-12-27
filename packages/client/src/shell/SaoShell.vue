@@ -110,7 +110,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <button
         v-if="slots.menu"
         ref="menuToggle"
-        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Menu')"
         :aria-controls="`${id}-menu`"
@@ -133,7 +132,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <button
         v-if="searchable && phone"
         ref="searchToggle"
-        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Global search')"
         aria-keyshortcuts="Control+K"
@@ -150,7 +148,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       />
       <button
         v-if="!slots.menu"
-        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Show this help')"
         aria-keyshortcuts="F1"
@@ -176,7 +173,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
             <span>{{ locale.gettext('Menu') }}</span>
             <button
               ref="menuClose"
-              class="sao-button"
               type="button"
               :aria-label="locale.gettext('Close menu')"
               @click="closeDrawer"
@@ -186,7 +182,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
           </template>
           <template v-else>
             <button
-              class="sao-button"
               type="button"
               :aria-label="locale.gettext('Menu')"
               :aria-controls="`${id}-menu`"
@@ -204,7 +199,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         <button
           v-if="menuCollapsed && searchable"
           ref="searchToggle"
-          class="sao-button"
           type="button"
           :aria-label="locale.gettext('Global search')"
           :title="locale.gettext('Global search')"
@@ -316,7 +310,7 @@ defineExpose({ clearSearch, openHelp, closeMenu })
       <form method="dialog">
         <a
           v-if="docUrl"
-          class="sao-button"
+          data-variant="default"
           :href="docUrl"
           target="_blank"
           rel="noreferrer noopener"
@@ -325,7 +319,6 @@ defineExpose({ clearSearch, openHelp, closeMenu })
         </a>
         <button
           type="submit"
-          class="sao-button"
         >
           {{ locale.gettext('Close') }}
         </button>

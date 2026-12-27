@@ -56,7 +56,7 @@ const error = computed(() => {
       >
         <tbody>
           <tr>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-model`">{{ locale.gettext('Model:') }}</label>
             </td>
             <td>
@@ -67,12 +67,13 @@ const error = computed(() => {
                 :aria-labelledby="`${idPrefix}-model`"
               >
             </td>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-id`">{{ locale.gettext('ID:') }}</label>
             </td>
             <td>
               <input
-                class="form-control input-sm sao-log-metadata__id"
+                class="form-control input-sm"
+                data-align="end"
                 readonly
                 :value="info.id"
                 :aria-labelledby="`${idPrefix}-id`"
@@ -80,7 +81,7 @@ const error = computed(() => {
             </td>
           </tr>
           <tr v-if="info.module">
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-module`">{{ locale.gettext('Module:') }}</label>
             </td>
             <td>
@@ -91,7 +92,7 @@ const error = computed(() => {
                 :aria-labelledby="`${idPrefix}-module`"
               >
             </td>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-xml-id`">{{ locale.gettext('XML ID:') }}</label>
             </td>
             <td>
@@ -104,23 +105,23 @@ const error = computed(() => {
             </td>
           </tr>
           <tr>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-created-by`">{{ locale.gettext('Created by:') }}</label>
             </td>
             <td>
               <input
-                class="form-control input-sm sao-log-metadata__user"
+                class="form-control input-sm"
                 readonly
                 :value="info.createdBy"
                 :aria-labelledby="`${idPrefix}-created-by`"
               >
             </td>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-created-at`">{{ locale.gettext('Created at:') }}</label>
             </td>
             <td>
               <input
-                class="form-control input-sm sao-log-metadata__date"
+                class="form-control input-sm"
                 readonly
                 :value="info.createdAt"
                 :aria-labelledby="`${idPrefix}-created-at`"
@@ -128,23 +129,23 @@ const error = computed(() => {
             </td>
           </tr>
           <tr>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-modified-by`">{{ locale.gettext('Last Modified by:') }}</label>
             </td>
             <td>
               <input
-                class="form-control input-sm sao-log-metadata__user"
+                class="form-control input-sm"
                 readonly
                 :value="info.modifiedBy"
                 :aria-labelledby="`${idPrefix}-modified-by`"
               >
             </td>
-            <td class="sao-log-metadata__label">
+            <td>
               <label :id="`${idPrefix}-modified-at`">{{ locale.gettext('Last Modified at:') }}</label>
             </td>
             <td>
               <input
-                class="form-control input-sm sao-log-metadata__date"
+                class="form-control input-sm"
                 readonly
                 :value="info.modifiedAt"
                 :aria-labelledby="`${idPrefix}-modified-at`"
@@ -163,7 +164,7 @@ const error = computed(() => {
   max-inline-size: calc(100vw - 2rem);
 }
 
-.sao-log-dialog :deep(.sao-window-form__body) {
+.sao-log-dialog :deep(main) {
   min-block-size: 0;
 }
 
@@ -186,7 +187,7 @@ const error = computed(() => {
   vertical-align: middle;
 }
 
-.sao-log-metadata__label {
+.sao-log-metadata td:has(> label) {
   justify-self: end;
   inline-size: max-content;
   text-align: end;
@@ -198,7 +199,7 @@ const error = computed(() => {
   max-inline-size: 100%;
 }
 
-.sao-log-metadata__id {
+.sao-log-metadata input[data-align='end'] {
   text-align: end;
 }
 </style>

@@ -147,6 +147,7 @@ test('closing all tabs from the context menu keeps a modified tab when cancelled
 
 test('the unsaved marker stays visible when a long tab title is truncated', async ({ page }) => {
   await page.goto('/tests/browser/workspace.html?dirty=1')
+  await page.addScriptTag({ type: 'module', content: "import '/src/shell/theme.css'" })
   const tab = page.getByRole('tab', { name: 'Dirty' })
   await expect(tab).toContainText('Unsaved changes')
   await page.evaluate(() => {
@@ -163,6 +164,12 @@ test('the unsaved marker stays visible when a long tab title is truncated', asyn
   })
   const truncated = () => tab.locator('span').first()
     .evaluate(element => element.scrollWidth > element.clientWidth)
+  const close = page.locator(".sao-workspace-tabs [role='tab'] + button").first()
+  const closeActionable = () => close.evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    return rect.width > 0 && hit === element
+  })
 
   await expect.poll(truncated).toBe(true)
   expect(await visible()).toBe(true)
@@ -174,6 +181,7 @@ test('the unsaved marker stays visible when a long tab title is truncated', asyn
     await page.setViewportSize({ width, height: 720 })
     await marker.scrollIntoViewIfNeeded()
     expect(await visible(), `${width}px`).toBe(true)
+    expect(await closeActionable(), `${width}px close`).toBe(true)
   }
 
   await tab.click()

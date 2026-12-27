@@ -66,7 +66,7 @@ async function expectOnlyBodyScrolls(dialog: Locator) {
   const header = dialog.getByRole('heading', { level: 2 })
   const footer = dialog.getByRole('button', { name: 'Cancel' })
   const before = await Promise.all([header.boundingBox(), footer.boundingBox()])
-  const body = dialog.locator('.sao-dialog-sheet__body')
+  const body = dialog.locator('main')
   expect(await body.evaluate(element => {
     element.scrollTop = element.scrollHeight
     return element.scrollTop
@@ -224,7 +224,7 @@ test('dense form dialog keeps controls and required captions inside the grid', a
   await page.goto('/tests/browser/dialogs.html?denseForm=1')
   await page.locator('[data-action="open-save"]').click()
   const dialog = page.getByRole('dialog', { name: 'Order' })
-  const body = dialog.locator('.sao-window-form__body')
+  const body = dialog.locator('main')
   const translate = body.getByRole('button', { name: 'Translate' })
   const refund = body.locator('.tab-pane [data-field-name="reference"] button')
   const percentage = body.locator('input[name="percentage"]:visible')
@@ -349,7 +349,7 @@ test('search dialog aligns its headline with the content and pages below the res
   expect(await textStart('th')).toBeCloseTo(left, 0)
   expect(await textStart('td')).toBeCloseTo(left, 0)
 
-  const toolbar = dialog.locator('.sao-window-search__toolbar')
+  const toolbar = dialog.locator("[role='toolbar']")
   await expect(toolbar.getByRole('button')).toHaveText(['Find'])
   const table = (await dialog.getByRole('table').boundingBox())!
   const next = (await dialog.getByRole('button', { name: 'Next' }).boundingBox())!

@@ -82,12 +82,9 @@ defineExpose({
     class="graph sao-graph"
     :style="dimensions"
   >
-    <div
-      v-if="table"
-      class="sao-graph__bar"
-    >
-      <span class="sao-graph__hint">{{ table.rows.length ? hint : locale.gettext('No data to display.') }}</span>
-      <label class="sao-graph__toggle">
+    <header v-if="table">
+      <span>{{ table.rows.length ? hint : locale.gettext('No data to display.') }}</span>
+      <label>
         <input
           v-model="showTable"
           type="checkbox"
@@ -95,24 +92,20 @@ defineExpose({
         >
         {{ locale.gettext('Data table') }}
       </label>
-    </div>
+    </header>
     <div
       v-if="error"
-      class="sao-graph__error"
       role="alert"
     >
       {{ error.message }}
     </div>
     <div
       ref="chartRef"
-      class="sao-graph__chart"
+      data-chart
     />
-    <div
-      v-if="showTable && table"
-      class="sao-graph__data"
-    >
-      <table class="sao-graph__table">
-        <caption class="sao-graph__caption">
+    <section v-if="showTable && table">
+      <table>
+        <caption>
           {{ locale.gettext('Data table') }}
         </caption>
         <thead>
@@ -124,7 +117,7 @@ defineExpose({
               v-for="(name, index) in table.series"
               :key="index"
               scope="col"
-              class="sao-graph__number"
+              data-align="numeric"
             >
               {{ name }}
             </th>
@@ -138,7 +131,6 @@ defineExpose({
             <th scope="row">
               <button
                 type="button"
-                class="sao-graph__open"
                 @click="activeController.open(row.key)"
               >
                 {{ row.label || locale.gettext('(empty)') }}
@@ -147,13 +139,13 @@ defineExpose({
             <td
               v-for="(value, index) in row.values"
               :key="index"
-              class="sao-graph__number"
+              data-align="numeric"
             >
               {{ value }}
             </td>
           </tr>
         </tbody>
       </table>
-    </div>
+    </section>
   </div>
 </template>

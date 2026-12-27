@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
         :close-label="locale.gettext('Close dialog')"
         @close="cancel"
       />
-      <div class="preferences-body sao-dialog-sheet__body">
+      <main class="preferences-body">
         <p
           v-if="loading"
           role="status"
@@ -141,10 +141,9 @@ onBeforeUnmount(() => {
             :controller="formDescriptor.controller"
           />
         </template>
-      </div>
-      <div class="sao-dialog-actions sao-dialog-sheet__footer">
+      </main>
+      <footer class="sao-dialog-actions">
         <button
-          class="sao-button"
           data-variant="link"
           type="button"
           @click="cancel"
@@ -152,14 +151,13 @@ onBeforeUnmount(() => {
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
           :disabled="loading"
         >
           {{ locale.gettext('OK') }}
         </button>
-      </div>
+      </footer>
     </form>
   </dialog>
 </template>

@@ -24,13 +24,13 @@
   min-inline-size: 0;
 }
 
-.sao-calendar-view__status {
+.sao-calendar-view > header {
   min-block-size: 1.5rem;
   color: var(--sao-muted, #71717a);
   font-size: 0.875rem;
 }
 
-.sao-calendar-view__alert {
+.sao-calendar-view > [role='alert'] {
   display: flex;
   align-items: center;
   justify-content: space-between;

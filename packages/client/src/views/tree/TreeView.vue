@@ -806,10 +806,16 @@ tr.selected {
   --tree-row-surface: var(--sao-selection, #eaf2ff);
 }
 .expander {
+  color: revert;
+  display: inline-block;
+  min-block-size: 0;
   background: none;
   border: 0;
+  box-shadow: none;
   cursor: pointer;
+  font: revert;
   padding: 0;
+  transform: none;
 }
 .expander,
 .expander-placeholder {
@@ -855,12 +861,18 @@ tr.selected {
   vertical-align: middle;
 }
 .tree-menu-toggle {
+  color: revert;
+  display: inline-block;
+  min-block-size: 0;
   background: none;
   border: 0;
   block-size: 1.5rem;
+  box-shadow: none;
   cursor: pointer;
+  font: revert;
   inline-size: 1.5rem;
   padding: 0;
+  transform: none;
 }
 .tree-menu-dropdown {
   background: var(--sao-surface, white);

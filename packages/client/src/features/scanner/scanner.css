@@ -20,6 +20,6 @@
   margin-block: 1rem;
 }
 
-.sao-scanner-sound--active {
+.sao-scanner-heading button[aria-pressed='true'] {
   border-color: var(--sao-primary, #356fbc);
 }

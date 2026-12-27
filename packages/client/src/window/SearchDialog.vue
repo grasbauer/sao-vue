@@ -175,16 +175,16 @@ onBeforeUnmount(() => {
     @cancel.prevent="cancel"
     @close="restore"
   >
-    <form
-      class="sao-window-search__content"
-      @submit.prevent.stop="submit"
-    >
+    <form @submit.prevent.stop="submit">
       <DialogHeader
         :title="controller.dialogTitle"
         :breadcrumb="controller.breadcrumbText"
         :escape-label="locale.gettext('Esc')"
       />
-      <div class="sao-window-search__toolbar">
+      <div
+        role="toolbar"
+        :aria-label="locale.gettext('Search')"
+      >
         <input
           ref="entry"
           v-model="text"
@@ -197,7 +197,6 @@ onBeforeUnmount(() => {
           :readonly="loading"
         >
         <button
-          class="sao-button"
           type="button"
           :disabled="loading"
           @click="void refresh()"
@@ -206,7 +205,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div class="sao-window-search__results">
+      <section>
         <p v-if="loading">
           {{ locale.gettext('Loading') }}
         </p>
@@ -261,15 +260,14 @@ onBeforeUnmount(() => {
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
 
-      <div
+      <nav
         v-if="page.hasPrevious || page.hasNext"
-        class="sao-window-search__pager"
+        :aria-label="locale.gettext('Pages')"
       >
         <span role="status">{{ range }}</span>
         <button
-          class="sao-button"
           data-variant="icon"
           type="button"
           :disabled="loading || !page.hasPrevious"
@@ -280,7 +278,6 @@ onBeforeUnmount(() => {
           <SaoIcon name="tryton-back" />
         </button>
         <button
-          class="sao-button"
           data-variant="icon"
           type="button"
           :disabled="loading || !page.hasNext"
@@ -290,19 +287,18 @@ onBeforeUnmount(() => {
         >
           <SaoIcon name="tryton-forward" />
         </button>
-      </div>
+      </nav>
 
       <div class="sao-dialog-actions">
         <button
           v-if="controller.allowNew && canCreate"
-          class="sao-button sao-window-search__new"
+          data-action="new"
           type="button"
           @click="create"
         >
           {{ locale.gettext('New') }}
         </button>
         <button
-          class="sao-button"
           data-variant="link"
           type="button"
           @click="cancel"
@@ -310,7 +306,6 @@ onBeforeUnmount(() => {
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
           :disabled="loading"

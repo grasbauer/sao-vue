@@ -219,7 +219,6 @@ onMounted(() => {
         <button
           v-for="(tab, index) in controller.tabs"
           :key="index"
-          class="sao-button"
           type="button"
           :disabled="pending"
           :aria-pressed="index === page.tab"
@@ -239,7 +238,6 @@ onMounted(() => {
         @submit.prevent="submit()"
       >
         <button
-          class="sao-button"
           type="button"
           :disabled="pending"
           @click="filters?.open(lastFilters?.trim() !== text.trim())"
@@ -268,7 +266,6 @@ onMounted(() => {
         </datalist>
         <button
           v-if="text"
-          class="sao-button"
           type="button"
           :disabled="pending"
           :title="locale.gettext('Clear Search')"
@@ -278,7 +275,6 @@ onMounted(() => {
           <SaoIcon name="tryton-clear" />
         </button>
         <button
-          class="sao-button"
           type="submit"
           :disabled="pending"
           :title="locale.gettext('Search')"
@@ -288,7 +284,6 @@ onMounted(() => {
         </button>
         <button
           v-if="controller.canShowInactive"
-          class="sao-button"
           type="button"
           :disabled="pending"
           :aria-pressed="page.inactive"
@@ -305,7 +300,7 @@ onMounted(() => {
           data-sao-dropdown="true"
           @keydown.esc="closeSavedViews(true)"
         >
-          <summary class="sao-button">
+          <summary data-variant="default">
             {{ locale.gettext('Saved views') }}
           </summary>
           <div>
@@ -313,7 +308,6 @@ onMounted(() => {
             <button
               v-for="bookmark in entries"
               :key="bookmark[0]"
-              class="sao-button"
               type="button"
               :aria-current="bookmark[0] === match?.[0] ? 'true' : undefined"
               :disabled="pending || saving"
@@ -322,7 +316,6 @@ onMounted(() => {
               {{ bookmark[1] }}
             </button>
             <button
-              class="sao-button"
               data-save-view
               type="button"
               :disabled="pending || saving || !text.trim() || !!match"
@@ -332,7 +325,6 @@ onMounted(() => {
             </button>
             <button
               v-if="match?.[3]"
-              class="sao-button"
               type="button"
               :disabled="pending || saving"
               @click="removeBookmark"
@@ -346,7 +338,6 @@ onMounted(() => {
             role="status"
           >{{ range }}</span>
           <button
-            class="sao-button"
             type="button"
             :disabled="pending || !page.hasPrevious"
             :title="locale.gettext('Previous')"
@@ -356,7 +347,6 @@ onMounted(() => {
             <SaoIcon name="tryton-back" />
           </button>
           <button
-            class="sao-button"
             type="button"
             :disabled="pending || !page.hasNext"
             :title="locale.gettext('Next')"
@@ -377,7 +367,6 @@ onMounted(() => {
       <button
         v-for="chip in chips"
         :key="chip.index"
-        class="sao-button"
         type="button"
         :aria-label="locale.gettext('Remove filter %1', chip.label)"
         :disabled="pending"
@@ -394,7 +383,6 @@ onMounted(() => {
     >
       <span role="alert">{{ errorText }}</span>
       <button
-        class="sao-button"
         type="button"
         @click="revert"
       >
@@ -407,7 +395,6 @@ onMounted(() => {
     >
       <span role="status">{{ locale.gettext('No records match the current filters.') }}</span>
       <button
-        class="sao-button"
         type="button"
         @click="clear"
       >
@@ -448,14 +435,12 @@ onMounted(() => {
           required
         >
         <button
-          class="sao-button"
           type="button"
           @click="bookmarkDialog?.close()"
         >
           {{ locale.gettext('Cancel') }}
         </button>
         <button
-          class="sao-button"
           type="submit"
         >
           {{ locale.gettext('OK') }}
@@ -597,19 +582,6 @@ onMounted(() => {
   justify-content: center;
   padding: 0.25rem;
   line-height: 0;
-}
-
-.sao-button:disabled {
-  cursor: default;
-  opacity: .55;
-}
-
-.sao-button[aria-pressed='true'] {
-  border-color: transparent;
-  outline: none;
-  background: var(--sao-primary-soft);
-  color: var(--sao-primary-strong, var(--sao-primary));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sao-primary) 28%, transparent);
 }
 
 @media (max-width: 767px) {

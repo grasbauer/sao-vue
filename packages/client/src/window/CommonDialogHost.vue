@@ -135,7 +135,7 @@ function restore() {
     v-if="active && request"
     ref="modal"
     class="sao-dialog sao-dialog-sheet sao-common-dialog"
-    :class="`sao-common-dialog--${request.kind}`"
+    :data-kind="request.kind"
     :aria-labelledby="titleId"
     @cancel.prevent="cancel"
     @close="restore"
@@ -150,33 +150,28 @@ function restore() {
         @close="cancel"
       />
 
-      <label
-        v-if="request.kind === 'ask'"
-        class="sao-dialog-field sao-dialog-sheet__body"
-      >
-        <span>{{ request.question }}</span>
-        <input
-          v-model="answer"
-          :name="request.name"
-          :type="request.visibility ? 'text' : 'password'"
-          class="sao-input"
-          dir="auto"
-        >
-      </label>
-      <div
+      <main v-if="request.kind === 'ask'">
+        <label class="sao-dialog-field">
+          <span>{{ request.question }}</span>
+          <input
+            v-model="answer"
+            :name="request.name"
+            :type="request.visibility ? 'text' : 'password'"
+            class="sao-input"
+            dir="auto"
+          >
+        </label>
+      </main>
+      <main
         v-else
-        class="sao-message sao-dialog-sheet__body"
-        :class="{
-          'sao-message--warning': ['warning', 'user-warning', 'concurrency'].includes(request.kind),
-          'sao-message--danger': request.kind === 'error',
-        }"
+        class="sao-message"
+        :data-tone="['warning', 'user-warning', 'concurrency'].includes(request.kind)
+          ? 'warning'
+          : request.kind === 'error' ? 'danger' : undefined"
         role="alert"
       >
-        <SaoIcon
-          class="sao-message__icon"
-          :name="alertIcon(request.kind)"
-        />
-        <div class="sao-message__body">
+        <SaoIcon :name="alertIcon(request.kind)" />
+        <div>
           <h3 v-if="request.kind === 'error'">
             {{ request.title }}
           </h3>
@@ -214,12 +209,11 @@ function restore() {
             <p>{{ locale.gettext('Do you want to proceed?') }}</p>
           </template>
         </div>
-      </div>
+      </main>
 
-      <div class="sao-dialog-actions sao-dialog-sheet__footer">
+      <footer class="sao-dialog-actions">
         <a
           v-if="request.kind === 'error'"
-          class="sao-button"
           data-variant="link"
           :href="bugUrl"
           target="_blank"
@@ -227,7 +221,6 @@ function restore() {
         >{{ locale.gettext('Report Bug') }}</a>
         <button
           v-if="request.kind !== 'error'"
-          class="sao-button"
           data-variant="link"
           :data-sheet-mobile="request.kind === 'message' || request.kind === 'warning' ? '' : undefined"
           type="button"
@@ -237,7 +230,6 @@ function restore() {
         </button>
         <button
           v-if="request.kind === 'sur-3b'"
-          class="sao-button"
           type="button"
           @click="close('ko')"
         >
@@ -245,14 +237,12 @@ function restore() {
         </button>
         <button
           v-if="request.kind === 'concurrency' && active"
-          class="sao-button"
           type="button"
           @click="void compare(active)"
         >
           {{ locale.gettext('Compare') }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
         >
@@ -269,7 +259,7 @@ function restore() {
             {{ locale.gettext('OK') }}
           </template>
         </button>
-      </div>
+      </footer>
     </form>
   </dialog>
 </template>

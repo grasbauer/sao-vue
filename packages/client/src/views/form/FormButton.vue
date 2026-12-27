@@ -111,7 +111,7 @@ async function onClick() {
   <button
     v-show="!state.invisible"
     type="button"
-    class="sao-button btn btn-horizontal btn-default form-button"
+    class="btn btn-horizontal btn-default form-button"
     :class="[widgetClasses, { 'form-button--destructive': destructive }]"
     :name="name"
     :title="help || label"

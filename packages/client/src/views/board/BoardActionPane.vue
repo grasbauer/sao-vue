@@ -90,19 +90,16 @@ async function open(): Promise<void> {
 </script>
 
 <template>
-  <div class="sao-board-action__header panel-heading">
-    <h3 class="sao-board-action__title">
+  <header class="panel-heading">
+    <h3>
       {{ title }}
-      <span
-        v-if="count !== null"
-        class="sao-board-action__count"
-      >({{ count }})</span>
+      <span v-if="count !== null">({{ count }})</span>
     </h3>
-    <div class="sao-board-action__tools">
+    <div role="group">
       <button
         v-if="searchable && error === null"
         type="button"
-        class="sao-board-action__search"
+        data-action="search"
         :aria-expanded="searchOpen"
         @click="searchOpen = !searchOpen"
       >
@@ -111,31 +108,30 @@ async function open(): Promise<void> {
       <button
         v-if="openable"
         type="button"
-        class="sao-board-action__open"
+        data-action="open"
         @click="open"
       >
         {{ view?.type === 'tree' ? locale.gettext('Open list') : locale.gettext('Open') }}
       </button>
     </div>
-  </div>
-  <div class="sao-board-action__body panel-body">
+  </header>
+  <div class="panel-body">
     <div class="sao-board-action-pane">
       <div
         v-if="openError !== null"
-        class="sao-board-action-pane__open-error"
+        data-error="open"
         role="alert"
       >
         {{ openError }}
       </div>
       <div
         v-if="error !== null"
-        class="sao-board-action-pane__error"
         role="alert"
       >
         <span>{{ locale.gettext('This panel failed to load: %1', error) }}</span>
         <button
           type="button"
-          class="sao-board-action-pane__retry"
+          data-action="retry"
           @click="action.refresh()"
         >
           {{ locale.gettext('Retry') }}
@@ -143,7 +139,6 @@ async function open(): Promise<void> {
       </div>
       <div
         v-else-if="!screen"
-        class="sao-board-action-pane__loading"
         role="status"
       >
         {{ locale.gettext('Loading...') }}
@@ -152,7 +147,7 @@ async function open(): Promise<void> {
         <div
           v-if="searchable"
           v-show="searchOpen"
-          class="sao-board-action-pane__search"
+          data-collapsible="search"
         >
           <SearchPanel
             :controller="screen"
@@ -164,7 +159,7 @@ async function open(): Promise<void> {
         </div>
         <div
           v-if="searchable && !searchOpen && filter"
-          class="sao-board-action-pane__filter"
+          data-filter
         >
           {{ locale.gettext('Filter: %1', filter) }}
         </div>
@@ -223,13 +218,13 @@ async function open(): Promise<void> {
   min-block-size: 100%;
 }
 
-.sao-board-action-pane__loading,
-.sao-board-action-pane__error {
+.sao-board-action-pane > [role='status'],
+.sao-board-action-pane > [role='alert']:not([data-error]) {
   padding: 1rem;
   border: 1px dashed var(--sao-border, #ddd);
 }
 
-.sao-board-action-pane__error {
+.sao-board-action-pane > [role='alert']:not([data-error]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -238,11 +233,11 @@ async function open(): Promise<void> {
   color: var(--sao-danger, #a94442);
 }
 
-.sao-board-action-pane__open-error {
+.sao-board-action-pane > [role='alert'][data-error='open'] {
   color: var(--sao-danger, #a94442);
 }
 
-.sao-board-action-pane__filter {
+.sao-board-action-pane > [data-filter] {
   color: var(--sao-muted, #71717a);
   font-size: 0.875rem;
 }

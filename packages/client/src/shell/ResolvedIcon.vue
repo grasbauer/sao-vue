@@ -33,7 +33,8 @@ onBeforeUnmount(() => { generation += 1 })
   >
   <span
     v-else
-    class="sao-icon sao-icon--empty"
+    class="sao-icon"
+    data-empty
     aria-hidden="true"
   />
 </template>
@@ -46,7 +47,7 @@ onBeforeUnmount(() => { generation += 1 })
   vertical-align: text-bottom;
 }
 
-.sao-icon--empty {
+.sao-icon[data-empty] {
   display: inline-block;
 }
 </style>

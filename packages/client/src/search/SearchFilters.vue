@@ -78,7 +78,7 @@ defineExpose({ open })
         :close-label="locale.gettext('Close dialog')"
         @close="modal?.close()"
       />
-      <div class="filters sao-dialog-sheet__body">
+      <main class="filters">
         <template
           v-for="field in fields"
           :key="field.name"
@@ -177,10 +177,9 @@ defineExpose({ open })
             >
           </template>
         </template>
-      </div>
-      <div class="actions sao-dialog-sheet__footer">
+      </main>
+      <footer class="actions">
         <button
-          class="sao-button"
           type="button"
           @click="modal?.close()"
         >
@@ -188,12 +187,12 @@ defineExpose({ open })
           <span data-sheet-mobile>{{ locale.gettext('Cancel') }}</span>
         </button>
         <button
-          class="sao-button filter-submit"
+          class="filter-submit"
           type="submit"
         >
           {{ locale.gettext('Find') }}
         </button>
-      </div>
+      </footer>
     </form>
   </dialog>
 </template>

@@ -391,11 +391,11 @@ describe('board recovery and shared scope', () => {
     await board.ready
     const wrapper = mount(BoardView, { props: { board } })
 
-    expect(wrapper.findAll('.sao-board-action-pane__error')).toHaveLength(1)
-    expect(wrapper.findAll('.sao-board-action__open')).toHaveLength(0)
+    expect(wrapper.findAll(".sao-board-action-pane > [role='alert']:not([data-error])")).toHaveLength(1)
+    expect(wrapper.findAll("[data-action='open']")).toHaveLength(0)
     state.fail = false
-    await wrapper.get('.sao-board-action-pane__retry').trigger('click')
-    await vi.waitFor(() => expect(wrapper.find('.sao-board-action-pane__error').exists()).toBe(false))
+    await wrapper.get("[data-action='retry']").trigger('click')
+    await vi.waitFor(() => expect(wrapper.find(".sao-board-action-pane > [role='alert']:not([data-error])").exists()).toBe(false))
     wrapper.unmount()
     board.dispose()
   })
@@ -412,8 +412,8 @@ describe('board recovery and shared scope', () => {
     const before = searches.length
     const wrapper = mount(BoardView, { props: { board } })
 
-    await wrapper.get('.sao-board-view__refresh').trigger('click')
-    await vi.waitFor(() => expect(wrapper.find('.sao-board-view__skipped').exists()).toBe(true))
+    await wrapper.get("[data-action='refresh-all']").trigger('click')
+    await vi.waitFor(() => expect(wrapper.find(".sao-board-view > header > [role='alert']").exists()).toBe(true))
 
     expect(searches).toHaveLength(before)
     expect(screen.group.records[0]).toBe(record)
@@ -518,8 +518,8 @@ describe('board recovery and shared scope', () => {
     await board.ready
     const wrapper = mount(BoardView, { props: { board } })
 
-    expect(wrapper.get('.sao-board-view__scope').text()).toBe('Scope: Orders (no selection)')
-    await wrapper.findAll('.sao-board-action__open')[1].trigger('click')
+    expect(wrapper.get(".sao-board-view > header > [role='status']").text()).toBe('Scope: Orders (no selection)')
+    await wrapper.findAll("[data-action='open']")[1].trigger('click')
     expect(executeAction).toHaveBeenCalledOnce()
     expect(executeAction.mock.calls[0][0]).toMatchObject({
       res_model: 'target.model',

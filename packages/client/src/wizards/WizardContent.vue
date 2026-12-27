@@ -72,16 +72,13 @@ function submit(): void {
     novalidate
     @submit.prevent="submit"
   >
-    <div class="sao-wizard__header">
-      <h2
-        class="sao-wizard__title"
-        :title="controller.name"
-      >
+    <header>
+      <h2 :title="controller.name">
         {{ title }}
       </h2>
-    </div>
+    </header>
 
-    <div class="sao-wizard__body">
+    <main>
       <SaoForm
         v-if="descriptor && (descriptor.type === 'form' || descriptor.type === 'list-form') && screen"
         :key="`${controller.screenState}:${descriptor.type}:${descriptor.id}`"
@@ -93,23 +90,21 @@ function submit(): void {
       />
       <p
         v-else
-        class="sao-wizard__loading"
       >
         {{ locale.gettext('Loading') }}
       </p>
-    </div>
+    </main>
 
     <SaoInfoBar
       :info-bar="controller.infoBar"
       :locale="locale"
     />
 
-    <div class="sao-dialog-actions sao-wizard__actions">
+    <footer class="sao-dialog-actions">
       <button
         v-for="state in states"
         v-show="!state.invisible"
         :key="`${state.button.forState}:${state.button.state}`"
-        class="sao-button"
         :data-variant="state.primary ? 'primary' : state.link ? 'link' : undefined"
         :type="state.primary ? 'submit' : 'button'"
         :disabled="state.disabled"
@@ -121,6 +116,6 @@ function submit(): void {
         />
         {{ state.label }}
       </button>
-    </div>
+    </footer>
   </form>
 </template>

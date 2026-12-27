@@ -158,7 +158,6 @@ defineExpose({
     >
       <button
         type="button"
-        class="sao-button"
         data-variant="primary"
         :disabled="scanState.disabled"
         :title="scanLabel"

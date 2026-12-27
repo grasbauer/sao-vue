@@ -219,7 +219,6 @@ onBeforeUnmount(() => {
     @close="restore"
   >
     <form
-      class="sao-window-form__content"
       novalidate
       @submit.prevent="save"
     >
@@ -238,7 +237,6 @@ onBeforeUnmount(() => {
         :aria-label="locale.gettext('Records')"
       >
         <button
-          class="sao-button"
           type="button"
           :disabled="positionLabel.startsWith('_') || screen.numberOfViews < 2"
           :title="locale.gettext('Switch')"
@@ -246,14 +244,12 @@ onBeforeUnmount(() => {
           @click="void controller.switchView()"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-switch')"
             alt=""
             aria-hidden="true"
           >
         </button>
         <button
-          class="sao-button"
           type="button"
           :disabled="!hasPrevious"
           :title="locale.gettext('Previous')"
@@ -261,7 +257,6 @@ onBeforeUnmount(() => {
           @click="void controller.previous()"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-back')"
             alt=""
             aria-hidden="true"
@@ -272,7 +267,6 @@ onBeforeUnmount(() => {
           :title="positionLabel"
         >{{ positionLabel }}</span>
         <button
-          class="sao-button"
           type="button"
           :disabled="!hasNext"
           :title="locale.gettext('Next')"
@@ -280,7 +274,6 @@ onBeforeUnmount(() => {
           @click="void controller.next()"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-forward')"
             alt=""
             aria-hidden="true"
@@ -296,7 +289,6 @@ onBeforeUnmount(() => {
             @keydown.enter.prevent="void addRecords()"
           >
           <button
-            class="sao-button"
             type="button"
             :disabled="readonly || !access.read"
             :title="locale.gettext('Add')"
@@ -304,14 +296,12 @@ onBeforeUnmount(() => {
             @click="void addRecords()"
           >
             <img
-              class="sao-window-toolbar__icon"
               :src="iconUrl('tryton-add')"
               alt=""
               aria-hidden="true"
             >
           </button>
           <button
-            class="sao-button"
             type="button"
             :disabled="readonly || !currentRecord || !access.write || !access.read"
             :title="locale.gettext('Remove')"
@@ -319,7 +309,6 @@ onBeforeUnmount(() => {
             @click="void controller.remove(true)"
           >
             <img
-              class="sao-window-toolbar__icon"
               :src="iconUrl('tryton-remove')"
               alt=""
               aria-hidden="true"
@@ -327,7 +316,6 @@ onBeforeUnmount(() => {
           </button>
         </template>
         <button
-          class="sao-button"
           type="button"
           :disabled="readonly || !access.create"
           :title="locale.gettext('New')"
@@ -335,14 +323,12 @@ onBeforeUnmount(() => {
           @click="void controller.newRecord()"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-create')"
             alt=""
             aria-hidden="true"
           >
         </button>
         <button
-          class="sao-button"
           type="button"
           :disabled="readonly || !access.delete || !hasDeletableSelection"
           :title="locale.gettext('Delete')"
@@ -350,14 +336,12 @@ onBeforeUnmount(() => {
           @click="void controller.remove(false)"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-delete')"
             alt=""
             aria-hidden="true"
           >
         </button>
         <button
-          class="sao-button"
           type="button"
           :disabled="readonly || !hasRestorableSelection"
           :title="locale.gettext('Undelete')"
@@ -365,7 +349,6 @@ onBeforeUnmount(() => {
           @click="controller.unremove()"
         >
           <img
-            class="sao-window-toolbar__icon"
             :src="iconUrl('tryton-undo')"
             alt=""
             aria-hidden="true"
@@ -373,7 +356,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div class="sao-window-form__body">
+      <main>
         <p v-if="loading">
           {{ locale.gettext('Loading') }}
         </p>
@@ -393,7 +376,7 @@ onBeforeUnmount(() => {
           :screen="screen"
           :controller="treeController"
         />
-      </div>
+      </main>
 
       <SaoInfoBar
         :info-bar="controller.infoBar"
@@ -403,7 +386,6 @@ onBeforeUnmount(() => {
       <div class="sao-dialog-actions">
         <button
           v-if="controller.viewType === 'form' && !readonly"
-          class="sao-button"
           data-variant="link"
           type="button"
           @click="cancel"
@@ -412,7 +394,6 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="canAddAndNew"
-          class="sao-button"
           type="button"
           :disabled="loading"
           @click="saveAndNew"
@@ -420,7 +401,6 @@ onBeforeUnmount(() => {
           {{ controller.acceptManyLabel }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
           :disabled="loading"

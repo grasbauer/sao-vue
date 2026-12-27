@@ -168,7 +168,7 @@ async function open(): Promise<void> {
     if (!modal.value?.open) modal.value?.showModal()
     const selector = importController.value
       ? 'input[type=file]'
-      : '.sao-csv-template-list button'
+      : '[data-panel=\'templates\'] button'
     modal.value?.querySelector<HTMLElement>(selector)?.focus()
   } catch (error) {
     props.controller.infoBar.add(error instanceof Error ? error.message : String(error), 'danger')
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
           :aria-label="locale.gettext('All Fields')"
         >
           <h3>{{ locale.gettext('All Fields') }}</h3>
-          <div class="sao-csv-panel__body">
+          <div>
             <CsvFieldList
               :key="revision"
               :nodes="rootFields"
@@ -230,7 +230,6 @@ onBeforeUnmount(() => {
 
         <div class="sao-csv-actions">
           <button
-            class="sao-button"
             type="button"
             :disabled="!availableSelection.length"
             @click="addSelected"
@@ -238,7 +237,6 @@ onBeforeUnmount(() => {
             {{ locale.gettext('Add') }}
           </button>
           <button
-            class="sao-button"
             type="button"
             :disabled="!chosenSelection.length"
             @click="removeSelected"
@@ -246,7 +244,6 @@ onBeforeUnmount(() => {
             {{ locale.gettext('Remove') }}
           </button>
           <button
-            class="sao-button"
             type="button"
             :disabled="!selectedFields.length"
             @click="clearSelected"
@@ -255,7 +252,6 @@ onBeforeUnmount(() => {
           </button>
           <button
             v-if="importController"
-            class="sao-button"
             type="button"
             @click="autodetect"
           >
@@ -263,7 +259,6 @@ onBeforeUnmount(() => {
           </button>
           <template v-if="exportController">
             <button
-              class="sao-button"
               type="button"
               :disabled="!selectedFields.length"
               @click="void exportController.saveTemplate()"
@@ -272,13 +267,12 @@ onBeforeUnmount(() => {
             </button>
             <a
               v-if="exportUrl"
-              class="sao-button"
+              data-variant="default"
               target="_blank"
               rel="noreferrer noopener"
               :href="exportUrl"
             >{{ locale.gettext('URL Export') }}</a>
             <button
-              class="sao-button"
               type="button"
               :disabled="exportController.selectedTemplate === null"
               @click="void exportController.deleteTemplate()"
@@ -286,18 +280,19 @@ onBeforeUnmount(() => {
               {{ locale.gettext('Delete Export') }}
             </button>
             <section
-              class="sao-csv-panel sao-csv-panel--templates"
+              class="sao-csv-panel"
+              data-panel="templates"
               :aria-label="locale.gettext('Predefined Exports')"
             >
               <h3>{{ locale.gettext('Predefined Exports') }}</h3>
-              <ul class="sao-csv-template-list">
+              <ul>
                 <li
                   v-for="template in exportController.predefinedExports"
                   :key="template.id"
                 >
                   <button
                     type="button"
-                    :class="{ 'sao-csv-field--selected': exportController.selectedTemplate === template.id }"
+                    :data-selected="exportController.selectedTemplate === template.id ? 'true' : undefined"
                     @click="void exportController.selectTemplate(
                       exportController.selectedTemplate === template.id ? null : template.id)"
                   >
@@ -314,12 +309,11 @@ onBeforeUnmount(() => {
           :aria-label="locale.gettext('Fields Selected')"
         >
           <h3>{{ locale.gettext('Fields Selected') }}</h3>
-          <ul class="sao-csv-panel__body sao-csv-selected-list">
+          <ul class="sao-csv-selected-list">
             <li
               v-for="(field, index) in selectedFields"
               :key="field.path"
-              class="sao-csv-field"
-              :class="{ 'sao-csv-field--selected': chosenSelection.includes(field.path) }"
+              :data-selected="chosenSelection.includes(field.path) ? 'true' : undefined"
               draggable="true"
               tabindex="0"
               @click="selectChosen(field.path, $event)"
@@ -330,7 +324,7 @@ onBeforeUnmount(() => {
               @dragover.prevent
               @drop.prevent="moveSelected(index)"
             >
-              <span class="sao-csv-field__drag">⋮⋮</span>
+              <span aria-hidden="true">⋮⋮</span>
               <span>{{ field.label }}</span>
             </li>
           </ul>
@@ -451,7 +445,6 @@ onBeforeUnmount(() => {
 
       <div class="sao-dialog-actions">
         <button
-          class="sao-button"
           data-variant="link"
           type="button"
           @click="close"
@@ -459,7 +452,6 @@ onBeforeUnmount(() => {
           {{ locale.gettext(isImport ? 'Cancel' : 'Close') }}
         </button>
         <button
-          class="sao-button"
           data-variant="primary"
           type="submit"
           :disabled="busy"

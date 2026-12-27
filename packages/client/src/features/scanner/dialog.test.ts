@@ -94,12 +94,12 @@ describe('code scanner dialog', () => {
     const wrapper = mountScanner(controller)
     await settle()
 
-    await wrapper.find('button.sao-scanner-sound').trigger('click')
+    await wrapper.find("button[aria-label='Toggle Sound']").trigger('click')
     await settle()
 
     expect(store.values.get(scannerSoundStorageKey)).toBe('false')
-    expect(wrapper.find('button.sao-scanner-sound').attributes('aria-pressed')).toBe('false')
-    expect(wrapper.find('button.sao-scanner-sound img').attributes('src')).toContain('tryton-sound-off.svg')
+    expect(wrapper.find("button[aria-label='Toggle Sound']").attributes('aria-pressed')).toBe('false')
+    expect(wrapper.find("button[aria-label='Toggle Sound'] img").attributes('src')).toContain('tryton-sound-off.svg')
 
     await scan(wrapper, 'ABC-1')
     expect(play).not.toHaveBeenCalled()

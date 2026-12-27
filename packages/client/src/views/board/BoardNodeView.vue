@@ -44,7 +44,7 @@ function label(node: BoardNode): string {
   <div
     v-else-if="node.type === 'group' || node.type === 'page' || node.type === 'child'"
     class="sao-board-container"
-    :class="`sao-board-container--${node.type}`"
+    :data-layout="node.type"
     :style="{ gridColumn: span(node), gridTemplateColumns: `repeat(${node.columns}, minmax(0, 1fr))` }"
   >
     <BoardNodeView
@@ -60,7 +60,7 @@ function label(node: BoardNode): string {
   <div
     v-else-if="node.type === 'notebook' || node.type === 'hpaned' || node.type === 'vpaned'"
     class="sao-board-container"
-    :class="`sao-board-container--${node.type}`"
+    :data-layout="node.type"
     :style="{ gridColumn: span(node) }"
   >
     <BoardNodeView
@@ -75,21 +75,18 @@ function label(node: BoardNode): string {
   </div>
   <h4
     v-else-if="node.type === 'separator' && label(node)"
-    class="sao-board-separator"
     :style="{ gridColumn: span(node) }"
   >
     {{ label(node) }}
   </h4>
   <span
     v-else-if="node.type === 'label'"
-    class="sao-board-label"
     :style="{ gridColumn: span(node) }"
   >
     {{ label(node) }}
   </span>
   <span
     v-else-if="node.type === 'newline'"
-    class="sao-board-newline"
     :style="{ gridColumn: span(node) }"
   />
 </template>

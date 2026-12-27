@@ -106,11 +106,14 @@
   display: block;
   inline-size: 100%;
   padding: 0.375rem 0.5rem;
+  min-block-size: 0;
   border: 0;
   border-radius: 0.25rem;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
+  justify-content: start;
   text-align: start;
   cursor: pointer;
 }
@@ -149,18 +152,23 @@
 .sao-workspace-tabs > header [role='tab'] + button {
   align-self: stretch;
   padding-block: 0;
+  min-block-size: 0;
   border: 0;
   border-radius: inherit;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
+  justify-content: start;
   cursor: pointer;
 }
 
 .sao-workspace-tabs > header [role='tab'] {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   max-inline-size: 18rem;
+  min-inline-size: 0;
   padding-inline: 0.625rem 0.25rem;
   overflow: hidden;
   white-space: nowrap;
@@ -173,6 +181,7 @@
 }
 
 .sao-workspace-tabs > header [role='tab'] + button {
+  display: inline-block;
   min-inline-size: 1.625rem;
   padding-inline: 0.375rem;
   color: var(--sao-muted);
@@ -359,11 +368,14 @@
   gap: 0.5rem;
   inline-size: 100%;
   padding: 0.375rem 0.5rem;
+  min-block-size: 0;
   border: 0;
   border-radius: 0.25rem;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
+  justify-content: start;
   text-align: start;
   cursor: pointer;
 }
@@ -398,11 +410,14 @@
 
 .sao-workspace-tabs [data-mobile='close'] {
   display: none;
+  min-block-size: 0;
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
   font-size: 1.25rem;
+  justify-content: start;
   cursor: pointer;
 }
 
@@ -433,6 +448,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0;
   min-inline-size: var(--sao-workspace-toolbar-button-size, 2.375rem);
   min-block-size: 2.375rem;
   padding-inline: 0.4375rem;
@@ -552,12 +568,15 @@
 .sao-workspace-tabs details[data-menu='attachments'] label {
   display: block;
   inline-size: 100%;
+  min-block-size: 0;
   padding: 0.375rem 0.5rem;
   border: 0;
   border-radius: 0.25rem;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
+  justify-content: start;
   text-align: start;
   text-decoration: none;
   cursor: pointer;

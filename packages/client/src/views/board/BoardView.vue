@@ -57,25 +57,21 @@ async function refreshAll(): Promise<void> {
 
 <template>
   <div class="sao-board-view">
-    <div class="sao-board-view__bar">
-      <span
-        class="sao-board-view__scope"
-        role="status"
-      >{{ scope }}</span>
+    <header>
+      <span role="status">{{ scope }}</span>
       <span
         v-if="skipped"
-        class="sao-board-view__skipped"
         role="alert"
       >{{ locale.gettext('Panels with unsaved changes were not refreshed.') }}</span>
       <button
         type="button"
-        class="sao-board-view__refresh"
+        data-action="refresh-all"
         :disabled="refreshing"
         @click="refreshAll"
       >
         {{ locale.gettext('Refresh all') }}
       </button>
-    </div>
+    </header>
     <div
       class="sao-board"
       :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }"

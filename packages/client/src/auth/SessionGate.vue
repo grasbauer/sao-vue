@@ -36,7 +36,6 @@ const {
         </p>
         <button
           v-else
-          class="sao-button"
           type="button"
           @click="initialize"
         >
@@ -87,7 +86,6 @@ const {
               >
             </label>
             <button
-              class="sao-button"
               type="submit"
             >
               {{ locale.gettext('Login') }}
@@ -102,7 +100,6 @@ const {
           <button
             v-for="service in services"
             :key="service.url"
-            class="sao-button"
             type="button"
             @click="authenticate(service)"
           >
@@ -141,7 +138,6 @@ const {
       </p>
       <button
         v-else
-        class="sao-button"
         type="button"
         @click="initialize"
       >
@@ -195,14 +191,12 @@ const {
         </p>
       </template>
       <button
-        class="sao-button"
         type="submit"
         :disabled="resetBusy"
       >
         {{ locale.gettext('OK') }}
       </button>
       <button
-        class="sao-button"
         type="button"
         @click="cancelPrompt"
       >
@@ -210,7 +204,6 @@ const {
       </button>
       <button
         v-if="'challenge' in prompt && prompt.challenge.type === 'password' && prompt.challenge.name === 'password'"
-        class="sao-button"
         type="button"
         :disabled="resetBusy"
         @click="resetPassword"

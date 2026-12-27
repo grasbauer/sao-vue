@@ -740,7 +740,7 @@ test('a board menu action opens its linked pane in the authenticated shell', asy
   await page.getByRole('treeitem').nth(1).getByRole('button', { name: 'Dashboard', exact: true }).click()
   await expect(page.getByRole('tab', { name: /Dashboard/ })).toBeVisible()
   await expect(page.locator('.sao-board')).toBeVisible()
-  await expect(page.locator('.sao-board-action__title')).toContainText('Parties')
+  await expect(page.locator('.sao-board-action > header h3')).toContainText('Parties')
   await expect(page.locator('.sao-board')).toContainText('Example Party')
   expect(requests.map(({ body }) => body.method)).toContain('model.ir.ui.view.view_get')
   expect(requests.map(({ body }) => body.method)).toContain('model.ir.action.act_window.get')

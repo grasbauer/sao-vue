@@ -30,9 +30,9 @@ const classes = computed(() => props.variant === 'form' ? {
 } : {
   toolbar: 'sao-email-toolbar',
   group: 'sao-email-toolbar-group',
-  button: 'sao-button',
+  button: '',
   dropdown: 'sao-email-toolbar-dropdown',
-  summary: 'sao-button',
+  summary: '',
   menu: 'sao-email-toolbar-menu',
   color: 'sao-email-color',
 })
@@ -106,6 +106,7 @@ function applyColor(event: Event): void {
         >
           <summary
             :class="classes.summary"
+            :data-variant="variant === 'email' ? 'default' : undefined"
             :aria-disabled="readonly || undefined"
             @mousedown.prevent
             @click="toggleDropdown"

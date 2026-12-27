@@ -250,7 +250,7 @@ body {
   vertical-align: middle;
 }
 
-[dir='rtl'] .sao-icon--mirror {
+[dir='rtl'] .sao-icon[data-mirror] {
   transform: scaleX(-1);
 }
 

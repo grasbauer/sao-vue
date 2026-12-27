@@ -53,7 +53,7 @@ test('search dialog keeps its controls in view while long results scroll', async
   await page.getByRole('button', { name: 'Clear the field' }).click()
   await page.getByRole('button', { name: 'Search a record' }).click()
   const dialog = page.getByRole('dialog', { name: 'Search Party' })
-  const results = dialog.locator('.sao-window-search__results')
+  const results = dialog.locator('section')
   const lastRow = dialog.getByRole('row', { name: 'Party 35' })
   const ok = dialog.getByRole('button', { name: 'OK' })
   const controls = [

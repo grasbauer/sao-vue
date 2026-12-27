@@ -747,7 +747,6 @@ onBeforeUnmount(() => {
         >
           <span>{{ locale.gettext('Search request failed. Your current tab is unaffected.') }}</span>
           <button
-            class="sao-button"
             type="button"
             @click="searchInput(searchQuery, 0)"
           >
@@ -970,14 +969,12 @@ onBeforeUnmount(() => {
           v-for="(template, name) in templateChoice.values"
           :key="name"
           type="button"
-          class="sao-button"
           @click="chooseTemplate(template)"
         >
           {{ name }}
         </button>
         <button
           type="button"
-          class="sao-button"
           @click="chooseTemplate()"
         >
           {{ locale.gettext('Cancel') }}
@@ -998,14 +995,12 @@ onBeforeUnmount(() => {
           v-for="(action, name) in actionChoice.values"
           :key="name"
           type="button"
-          class="sao-button"
           @click="chooseAction(action)"
         >
           {{ name }}
         </button>
         <button
           type="button"
-          class="sao-button"
           @click="chooseAction()"
         >
           {{ locale.gettext('Cancel') }}

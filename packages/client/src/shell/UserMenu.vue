@@ -350,8 +350,11 @@ details > ul[role='menu'] {
 
 details > ul[role='menu'] button {
   align-items: center;
+  min-block-size: 0;
   background: transparent;
   border: 0;
+  box-shadow: none;
+  justify-content: start;
   border-radius: 0.55rem;
   display: flex;
   font: inherit;
@@ -359,6 +362,7 @@ details > ul[role='menu'] button {
   inline-size: 100%;
   padding: 0.45rem 0.65rem;
   text-align: start;
+  transform: none;
 }
 
 details > ul[role='menu'] button:hover,

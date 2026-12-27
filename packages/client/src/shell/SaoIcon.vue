@@ -16,7 +16,7 @@ const url = computed(() => iconUrl(props.name))
   <img
     v-if="url"
     class="sao-icon"
-    :class="{ 'sao-icon--mirror': mirror }"
+    :data-mirror="mirror ? '' : undefined"
     :src="url"
     :alt="label"
     width="24"

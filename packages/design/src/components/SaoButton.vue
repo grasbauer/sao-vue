@@ -7,10 +7,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <button
-    class="sao-button"
-    :type="type"
-  >
+  <button :type="type">
     <slot />
   </button>
 </template>

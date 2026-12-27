@@ -43,19 +43,19 @@
   min-inline-size: 0;
 }
 
-.sao-window-form__body .sao-form {
+.sao-window-form form > main .sao-form {
   --form-column-min: auto;
 }
 
-.sao-window-form__body .sao-form .form-item {
+.sao-window-form form > main .sao-form .form-item {
   max-inline-size: 100%;
 }
 
-.sao-window-form__body .sao-form .form-item:has(> .form-label:only-child) {
+.sao-window-form form > main .sao-form .form-item:has(> .form-label:only-child) {
   min-inline-size: min-content;
 }
 
-.sao-window-form__body .sao-form :is(.form-integer, .form-float) > .input-group {
+.sao-window-form form > main .sao-form :is(.form-integer, .form-float) > .input-group {
   max-inline-size: 100%;
 }
 
@@ -231,6 +231,8 @@
 }
 
 .sao-form .form-validation-chip {
+  display: block;
+  min-block-size: 0;
   padding: 0.15rem 0.5rem;
   border-width: 1px;
   border-style: solid;
@@ -238,6 +240,8 @@
   background: var(--sao-surface);
   color: inherit;
   font: inherit;
+  box-shadow: none;
+  transform: none;
   cursor: pointer;
 }
 
@@ -353,12 +357,16 @@
   align-items: center;
   gap: 0.375rem;
   width: 100%;
+  min-block-size: 0;
   padding: 0.25rem 0.375rem;
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   font: inherit;
+  justify-content: start;
   text-align: start;
+  transform: none;
   cursor: pointer;
 }
 
@@ -410,14 +418,19 @@
 .sao-form .form-notebook > .nav-tabs > li > button {
   display: inline-flex;
   align-items: center;
+  min-block-size: 0;
   gap: 0.35rem;
   padding: 0.55rem 0;
   border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  justify-content: start;
   border-block-end: 2px solid transparent;
   margin-block-end: -1px;
   background: transparent;
   color: var(--sao-muted, inherit);
   font: inherit;
+  transform: none;
   font-size: 0.875rem;
   font-weight: 550;
   cursor: pointer;
@@ -1180,8 +1193,11 @@
 }
 
 .sao-form .form-richtext__menu button {
+  min-block-size: 0;
   padding: 0.25rem 0.5rem;
   border: 0;
+  box-shadow: none;
+  justify-content: start;
   text-align: start;
 }
 
