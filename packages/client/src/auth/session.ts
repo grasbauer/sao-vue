@@ -46,6 +46,10 @@ export class SessionController implements RpcTransport {
   get locale(): RpcObject | undefined { return this.active?.locale }
   get database(): string | undefined { return this.active?.identity.database }
 
+  clearCache(method?: string): void {
+    this.active?.cache.clear(method)
+  }
+
   async notificationFields(model: string): Promise<readonly string[]> {
     const active = this.active
     if (!active) return []

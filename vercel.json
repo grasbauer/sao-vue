@@ -14,6 +14,7 @@
     { "source": "/:db/rpc/", "destination": "/api/tryton?path=:db/rpc/" },
     { "source": "/:db/session/login", "destination": "/api/tryton?path=:db/session/login" },
     { "source": "/:db/session/logout", "destination": "/api/tryton?path=:db/session/logout" },
+    { "source": "/:db/r/base/data/:model", "destination": "/api/tryton?path=:db/r/base/data/:model" },
     { "source": "/:db/bus", "destination": "/api/tryton?path=:db/bus" },
     { "source": "/rpc/:path*", "destination": "/api/tryton?path=rpc/:path*" }
   ]

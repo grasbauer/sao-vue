@@ -118,6 +118,11 @@ abstract class CsvBaseController<Node extends ImportFieldNode | ExportFieldNode>
     this.options.onClose?.()
   }
 
+  protected clearToolbarCache(): void {
+    this.session.clearCache?.(`model.${this.screen.model.name}.view_toolbar_get`)
+    this.options.clearToolbarCache?.(this.screen.model.name)
+  }
+
   async open(): Promise<void> {
     if (this.opened) return
     this.opened = true
@@ -186,7 +191,11 @@ abstract class CsvBaseController<Node extends ImportFieldNode | ExportFieldNode>
 
   protected async notice(message: string): Promise<void> {
     this.infoBar.add(message, 'info')
-    await this.options.message?.(message)
+    try {
+      await this.options.message?.(message)
+    } catch {
+      // The operation already succeeded; dismissing its notice is not a failure.
+    }
   }
 }
 
@@ -536,7 +545,7 @@ export class CsvExportController extends CsvBaseController<ExportFieldNode> {
     if (index >= 0) this.predefinedExports.splice(index, 1, template)
     else this.predefinedExports.push(template)
     this.selectedTemplate = id
-    this.options.clearToolbarCache?.(this.screen.model.name)
+    this.clearToolbarCache()
     this.changed()
     return id
   }
@@ -551,7 +560,7 @@ export class CsvExportController extends CsvBaseController<ExportFieldNode> {
     })
     this.predefinedExports = this.predefinedExports.filter(entry => entry.id !== id)
     this.selectedTemplate = null
-    this.options.clearToolbarCache?.(this.screen.model.name)
+    this.clearToolbarCache()
     this.changed()
   }
 
