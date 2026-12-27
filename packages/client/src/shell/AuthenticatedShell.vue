@@ -746,12 +746,20 @@ const disposePersistence = workspace.subscribe(() => {
   if (initialized && !loggingOut) workspacePersistence.save(workspace)
 })
 let hostedAppSidebarCurrent: WorkspaceTab | null = null
+let hostedAppSidebarGeneration = 0
+let hostedAppSidebarTimer: ReturnType<typeof setTimeout> | undefined
 const disposeHostedAppSidebar = workspace.subscribe(() => {
   const current = workspace.current
   if (current === hostedAppSidebarCurrent) return
   hostedAppSidebarCurrent = current
+  const generation = ++hostedAppSidebarGeneration
   const app = current ? clientAppTab(current) : null
-  if (app && app.appId !== 'apps') shell.value?.collapseMenu()
+  if (!app || app.appId === 'apps') return
+  hostedAppSidebarTimer = setTimeout(() => {
+    if (generation !== hostedAppSidebarGeneration) return
+    if (!current || workspace.current !== current || !workspace.tabs.includes(current)) return
+    shell.value?.collapseMenu()
+  }, 0)
 })
 let disposeShortcuts: (() => void) | undefined
 onMounted(() => {
@@ -776,6 +784,7 @@ onBeforeUnmount(() => {
   mounted = false
   disposePersistence()
   disposeHostedAppSidebar()
+  if (hostedAppSidebarTimer) clearTimeout(hostedAppSidebarTimer)
   disposeShortcuts?.()
   props.bus?.unregister(notificationChannel, notifyUser)
   clearSearchResults()
