@@ -17,7 +17,7 @@ async function login(page: Page) {
   const prompt = page.getByRole('dialog').locator('input')
   await prompt.fill(password)
   await prompt.press('Enter')
-  await expect(page.locator('.sao-user-menu__summary')).toHaveAttribute('title', /Sao Demo User/)
+  await expect(page.locator('details[data-kind="account"] > summary')).toHaveAttribute('title', /Sao Demo User/)
   await expect(page.getByRole('tree', { name: 'Menu' })).toBeVisible()
 }
 
@@ -33,7 +33,7 @@ async function settle(page: Page) {
 test('visual baseline for sales, invoices, line tables and sidebar states', async ({ page }) => {
   await login(page)
   const layout = page.locator('.sao-layout')
-  const menuToggle = page.locator('.sao-menu__header button[aria-label="Menu"]')
+  const menuToggle = page.locator('.sao-menu > header button[aria-label="Menu"]')
 
   await expect(layout).toHaveAttribute('data-menu-collapsed', 'false')
   await settle(page)
@@ -48,7 +48,7 @@ test('visual baseline for sales, invoices, line tables and sidebar states', asyn
   await expect(layout).toHaveAttribute('data-menu-collapsed', 'false')
 
   await openModel(page, 'sale.sale')
-  const panel = page.locator('.sao-workspace-tabs__panel:visible')
+  const panel = page.locator('[role="tabpanel"]:visible')
   await expect(panel.getByRole('row', { name: /Musterkunde AG/ })).toBeVisible()
   await expect(panel.getByRole('row', { name: /Alpha Kundenservice GmbH/ })).toBeVisible()
   await expect(panel.getByRole('row', { name: /Bäcker & Sohn KG/ })).toBeVisible()

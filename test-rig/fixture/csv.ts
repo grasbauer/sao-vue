@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { AuthApi } from '../../src/auth/api'
-import { Model } from '../../src/data'
-import { createRpcTransport } from '../../src/protocol/transport'
-import type { ScreenController } from '../../src/screens/controller'
-import { CsvExportController, CsvImportController } from '../../src/features/csv/controller'
-import { parseCsv } from '../../src/features/csv/model'
+import { AuthApi } from '../../packages/client/src/auth/api'
+import { Model } from '@sao-vue/sdk'
+import { createRpcTransport } from '@sao-vue/sdk'
+import type { ScreenController } from '../../packages/client/src/screens/controller'
+import { CsvExportController, CsvImportController } from '../../packages/client/src/features/csv/controller'
+import { parseCsv } from '../../packages/client/src/features/csv/model'
 
 const [baseUrl, database, password] = process.argv.slice(2)
 let cookie = ''

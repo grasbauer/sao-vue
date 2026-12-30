@@ -1,0 +1,98 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+
+.sao-graph {
+  inline-size: 100%;
+  min-block-size: 320px;
+}
+
+.sao-graph > [data-chart] {
+  inline-size: 100%;
+  min-block-size: 320px;
+}
+
+.sao-graph > [role='alert'] {
+  padding: 0.5rem;
+  color: var(--sao-error, #a94442);
+}
+
+.sao-graph > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.sao-graph > header > span {
+  color: var(--sao-muted, #71717a);
+}
+
+.sao-graph > header > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.sao-graph > header > label input {
+  margin: 0;
+}
+
+.sao-graph .bb-bar,
+.sao-graph .bb-arc,
+.sao-graph .bb-circle {
+  cursor: pointer;
+}
+
+.sao-graph > section {
+  max-block-size: 20rem;
+  overflow: auto;
+}
+
+.sao-graph > section > table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.sao-graph > section caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sao-graph > section th,
+.sao-graph > section td {
+  padding: 0.25rem 0.5rem;
+  border-block-end: 1px solid var(--sao-border, #ddd);
+  font-weight: normal;
+  text-align: start;
+}
+
+.sao-graph > section thead th {
+  font-weight: 600;
+}
+
+.sao-graph > section [data-align='numeric'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sao-graph > section tbody th button {
+  display: inline-block;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: revert;
+  text-align: start;
+  text-decoration: underline;
+  transform: none;
+  cursor: pointer;
+}

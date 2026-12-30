@@ -1,0 +1,56 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+
+.sao-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-block-size: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.sao-wizard > header {
+  flex: none;
+  padding-inline: 1rem;
+}
+
+.sao-wizard > header h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sao-wizard > main {
+  min-block-size: 8rem;
+  max-block-size: min(62vh, 42rem);
+  min-inline-size: 0;
+  overflow: auto;
+  padding-inline: 1rem;
+}
+
+.sao-wizard-form-host {
+  min-block-size: 100%;
+}
+
+.sao-wizard-form-host .sao-wizard {
+  min-block-size: 100%;
+}
+
+.sao-wizard-form-host .sao-wizard > main {
+  max-block-size: none;
+}
+
+.sao-wizard > main > p:only-child {
+  margin: 0;
+}
+
+.sao-wizard > footer:empty {
+  display: none;
+}
+
+.sao-wizard-dialog {
+  inline-size: min(48rem, calc(100% - 2rem));
+}
+
+.sao-wizard-dialog[data-size='large'] {
+  inline-size: min(64rem, calc(100% - 2rem));
+}

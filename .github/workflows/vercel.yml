@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+      - run: corepack enable
       - name: Install Vercel CLI
         run: npm i -g vercel@69.10.0
       - name: Pull production settings and build
@@ -79,7 +79,7 @@ jobs:
       - name: Check public demo login with Playwright
         if: steps.current.outputs.publish == 'true'
         run: |
-          npx --no-install playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium
           node --input-type=module <<'JS'
           import { chromium, expect } from '@playwright/test'
 

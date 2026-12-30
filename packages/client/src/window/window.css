@@ -1,0 +1,487 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+
+.sao-window-dialog {
+  inline-size: min(58rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+}
+
+dialog.sao-window-form {
+  inline-size: 40rem;
+  max-inline-size: calc(100% - 2rem);
+}
+
+dialog.sao-window-dialog > form,
+dialog.sao-common-dialog > form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-block-size: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.sao-dialog > form > header:has(> kbd),
+.sao-wizard-dialog .sao-wizard > header {
+  flex: none;
+  padding: 0.7rem 1rem;
+  border-block-end: 1px solid var(--sao-border);
+  background: var(--sao-surface-subtle);
+}
+
+.sao-dialog > form > header:has(> kbd) {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.sao-dialog header h2,
+.sao-wizard-dialog .sao-wizard > header h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.sao-dialog header > div > p {
+  margin: 0 0 0.2rem;
+  color: var(--sao-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.sao-dialog header > kbd {
+  flex: none;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.3rem;
+  background: var(--sao-surface);
+  color: var(--sao-muted);
+  font-size: 0.75rem;
+}
+
+.sao-window-search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sao-dialog.sao-window-search form {
+  padding: 0;
+  text-align: start;
+}
+
+.sao-window-search form > :not(section) {
+  flex: none;
+}
+
+.sao-window-search form > section {
+  min-block-size: 0;
+  max-block-size: min(58vh, 36rem);
+  overflow: auto;
+}
+
+.sao-window-search form > section > p {
+  margin-inline: 1rem;
+}
+
+.sao-window-search form > section th:first-child,
+.sao-window-search form > section td:first-child {
+  padding-inline-start: 1rem;
+}
+
+.sao-window-search form > nav {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 1rem;
+  color: var(--sao-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sao-window-search form > nav button {
+  min-block-size: 1.75rem;
+  padding: 0.15rem 0.3rem;
+}
+
+.sao-window-search form > nav .sao-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.sao-window-form form > main {
+  min-block-size: 12rem;
+  max-block-size: min(58vh, 36rem);
+  overflow: auto;
+  padding-inline: 1rem;
+}
+
+.sao-window-toolbar,
+.sao-window-search form > [role='toolbar'],
+.sao-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+}
+
+.sao-window-toolbar {
+  justify-content: end;
+}
+
+.sao-window-toolbar button {
+  min-block-size: 1.875rem;
+  padding-inline: 0.45rem;
+}
+
+.sao-window-toolbar button img {
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.sao-window-search form > [role='toolbar'] .sao-input {
+  flex: 1;
+  min-inline-size: min(12rem, 100%);
+}
+
+.sao-dialog-actions {
+  justify-content: end;
+  padding-block-end: 1rem;
+}
+
+.sao-window-dialog .sao-dialog-actions,
+.sao-common-dialog .sao-dialog-actions {
+  padding-block: 0.65rem;
+  border-block-start: 1px solid var(--sao-border);
+}
+
+.sao-window-search [data-action='new'] {
+  margin-inline-end: auto;
+}
+
+.sao-window-search [data-action='new']::before {
+  content: '+ ' / '';
+}
+
+button[data-variant='primary'],
+a[data-variant='primary'] {
+  background: var(--sao-primary);
+  border-color: transparent;
+  color: #fff;
+}
+
+button[data-variant='primary']:hover:not(:disabled),
+a[data-variant='primary']:hover {
+  background: color-mix(in srgb, var(--sao-primary) 85%, #000);
+  color: #fff;
+}
+
+button[data-variant='primary'] .sao-icon {
+  filter: brightness(0) invert(1);
+}
+
+button[data-variant='link'],
+a[data-variant='link'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--sao-muted);
+  text-decoration: none;
+}
+
+button[data-variant='link']:hover:not(:disabled),
+a[data-variant='link']:hover {
+  background: var(--sao-primary-soft);
+  border-color: transparent;
+  color: var(--sao-text);
+}
+
+.sao-record-position {
+  min-inline-size: 5ch;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: var(--sao-menu-surface);
+  text-align: center;
+}
+
+.sao-record-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.sao-record-table th,
+.sao-record-table td {
+  padding: 0.4rem 0.75rem;
+  border-block-end: 1px solid var(--sao-border);
+  text-align: start;
+}
+
+.sao-record-table tbody tr {
+  cursor: pointer;
+}
+
+.sao-record-table tbody tr:hover,
+.sao-record-table tbody tr[aria-selected='true'] {
+  background: color-mix(in srgb, var(--sao-info) 24%, transparent);
+}
+
+.sao-infobar {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+}
+
+.sao-infobar [role='alert'],
+.sao-window-search [role='alert'] {
+  position: relative;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--sao-radius);
+}
+
+.sao-infobar [role='alert'][data-tone='error'],
+.sao-window-search [role='alert'][data-tone='error'],
+.sao-infobar [role='alert'][data-tone='danger'],
+.sao-window-search [role='alert'][data-tone='danger'] {
+  border-color: color-mix(in srgb, var(--sao-danger) 45%, transparent);
+  background: color-mix(in srgb, var(--sao-danger) 12%, transparent);
+}
+
+.sao-infobar [role='alert'][data-tone='warning'],
+.sao-window-search [role='alert'][data-tone='warning'] {
+  border-color: color-mix(in srgb, var(--sao-warning) 45%, transparent);
+  background: color-mix(in srgb, var(--sao-warning) 14%, transparent);
+}
+
+.sao-infobar [role='alert'][data-tone='info'],
+.sao-window-search [role='alert'][data-tone='info'] {
+  border-color: color-mix(in srgb, var(--sao-info) 45%, transparent);
+  background: color-mix(in srgb, var(--sao-info) 14%, transparent);
+}
+
+.sao-infobar [role='alert'][data-tone='success'],
+.sao-window-search [role='alert'][data-tone='success'] {
+  border-color: color-mix(in srgb, var(--sao-success) 45%, transparent);
+  background: color-mix(in srgb, var(--sao-success) 14%, transparent);
+}
+
+.sao-infobar [role='alert'] > button {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.5rem;
+  display: block;
+  min-block-size: 0;
+  padding: revert;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: revert;
+  font-size: 1.25rem;
+  transform: none;
+  cursor: pointer;
+}
+
+.sao-infobar [role='alert'] > span,
+.sao-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.sao-common-dialog {
+  inline-size: min(30rem, calc(100% - 2rem));
+}
+
+.sao-dialog.sao-common-dialog form {
+  gap: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.sao-common-dialog form > header:has(> kbd) {
+  padding: 1.25rem 1.5rem 0;
+  border: 0;
+  background: transparent;
+}
+
+.sao-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.5rem;
+}
+
+.sao-message > .sao-icon {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: var(--sao-primary-soft);
+}
+
+.sao-message[data-tone='warning'] > .sao-icon {
+  background: color-mix(in srgb, var(--sao-warning) 18%, var(--sao-surface));
+}
+
+.sao-message[data-tone='danger'] > .sao-icon {
+  background: color-mix(in srgb, var(--sao-danger) 18%, var(--sao-surface));
+}
+
+.sao-message > div {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding-block-start: 0.4rem;
+}
+
+.sao-message > div > * {
+  margin: 0;
+}
+
+.sao-message > div h3 {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.sao-message > div p {
+  overflow-wrap: anywhere;
+}
+
+.sao-message > div ul {
+  padding-inline-start: 1.25rem;
+}
+
+.sao-message > div pre {
+  max-block-size: 16rem;
+  overflow: auto;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sao-common-dialog .sao-dialog-field {
+  padding: 1rem 1.5rem;
+}
+
+.sao-common-dialog .sao-dialog-actions {
+  padding: 0.25rem 1.5rem 1.25rem;
+  border: 0;
+}
+
+.sao-dialog-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sao-dialog-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sao-dialog header > button,
+.sao-dialog [data-sheet-mobile] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sao-dialog.sao-dialog-sheet {
+    inset: auto 0 0;
+    margin: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 92dvh;
+    max-block-size: none;
+    overflow: hidden;
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .sao-dialog.sao-dialog-sheet > form {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0;
+    block-size: 100%;
+    max-inline-size: none;
+    padding: 0;
+    text-align: start;
+  }
+
+  .sao-dialog.sao-dialog-sheet form > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 1rem;
+    border-block-end: 1px solid var(--sao-border);
+    background: var(--sao-surface-subtle);
+  }
+
+  .sao-dialog.sao-dialog-sheet form > header h2 {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sao-dialog.sao-dialog-sheet form > header > kbd,
+  .sao-dialog [data-sheet-desktop] {
+    display: none;
+  }
+
+  .sao-dialog [data-sheet-mobile] {
+    display: inline-flex;
+  }
+
+  .sao-dialog.sao-dialog-sheet form > header > button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    box-shadow: none;
+    color: var(--sao-text);
+    font: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .sao-dialog.sao-dialog-sheet form > header > button:hover {
+    background: var(--sao-primary-soft);
+  }
+
+  .sao-dialog.sao-dialog-sheet form > main {
+    min-inline-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sao-dialog-sheet .sao-dialog-field {
+    align-content: start;
+  }
+
+  .sao-dialog.sao-dialog-sheet form > footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--sao-border);
+    background: var(--sao-surface);
+  }
+
+  .sao-dialog.sao-dialog-sheet form > footer button {
+    min-block-size: 2.75rem;
+  }
+}

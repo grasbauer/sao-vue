@@ -78,7 +78,7 @@ For a local equivalent build:
 
 ```sh
 VITE_TRYTON_SERIES=8.2 VITE_TRYTON_DEMO_PROXY_URL=https://tryton-proxy.example.org/ \
-  npm run build -- --base=/sao-vue/
+  pnpm run build --base=/sao-vue/
 ```
 
 ## Session and deployment boundaries

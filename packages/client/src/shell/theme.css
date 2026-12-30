@@ -1,0 +1,679 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+/* The MIT License (MIT)
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+@import '@sao-vue/design/styles.css';
+
+:root {
+  font-family: var(--sao-font-family);
+  line-height: var(--sao-line-height);
+  color: var(--sao-text);
+  background: var(--sao-background);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+}
+
+.sao-shell,
+.sao-shell *,
+.sao-dialog,
+.sao-dialog * {
+  box-sizing: border-box;
+}
+
+.sao-shell {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--sao-text);
+  background: var(--sao-background);
+  font-size: 0.9375rem;
+}
+
+.sao-shell > header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 0.875rem;
+  border-block-end: 1px solid var(--sao-border);
+  background: rgb(255 255 255 / 94%);
+  color: var(--sao-text);
+  backdrop-filter: blur(14px);
+}
+
+.sao-shell > header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-inline-size: max-content;
+  color: var(--sao-text);
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.sao-shell > header > span img {
+  display: block;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 0.3rem;
+}
+
+.sao-shell > header > div {
+  inline-size: min(24rem, 44%);
+  margin-inline: auto;
+}
+
+.sao-shell > header > button[aria-controls$='-search'] {
+  display: none;
+}
+
+.sao-shell > header > button[aria-controls$='-menu'] {
+  position: relative;
+}
+
+.sao-layout {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.sao-menu > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.25rem;
+  margin-block-end: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.sao-menu > header > div {
+  flex: 1;
+  min-inline-size: 0;
+  container-type: inline-size;
+  --sao-search-results-width: 24rem;
+}
+
+.sao-menu {
+  --sao-menu-padding-inline: 0.625rem;
+  --sao-menu-icon-inset: 0.375rem;
+  display: flex;
+  flex-direction: column;
+  inline-size: 17.5rem;
+  flex-shrink: 0;
+  min-inline-size: 20ch;
+  max-inline-size: 50vw;
+  padding: 0.75rem var(--sao-menu-padding-inline);
+  position: relative;
+  z-index: 20;
+  resize: horizontal;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--sao-border);
+  background: var(--sao-surface);
+}
+
+.sao-menu:has(> header > div #search-results, > footer details[open]) {
+  overflow: visible;
+}
+
+.sao-layout[data-menu-collapsed='true'] > .sao-menu {
+  --sao-menu-padding-inline: 0.375rem;
+  --sao-menu-icon-inset: 0.25rem;
+  inline-size: 3.25rem;
+  min-inline-size: 3.25rem;
+  max-inline-size: 3.25rem;
+  padding-block-end: 0.5rem;
+  resize: none;
+}
+
+.sao-menu > div {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.sao-layout[data-menu-collapsed='true'] .sao-menu > div {
+  margin-inline: calc(-1 * var(--sao-menu-padding-inline));
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.sao-menu > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  position: relative;
+  padding-block-start: 0.375rem;
+  border-block-start: 1px solid var(--sao-border);
+}
+
+.sao-menu > footer details[data-kind='account'] {
+  min-inline-size: 0;
+}
+
+.sao-layout[data-menu-collapsed='true'] .sao-menu > header {
+  justify-content: center;
+}
+
+.sao-layout[data-menu-collapsed='true'] .sao-menu > footer {
+  flex-direction: column;
+}
+
+.sao-menu > button {
+  flex-shrink: 0;
+  align-self: center;
+  margin-block-end: 0.5rem;
+}
+
+.sao-layout > main {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.sao-layout > main > * {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.sao-shell > header > button, .sao-menu > header > button, .sao-menu > button {
+  inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sao-shell > header > button:hover:not(:disabled),
+.sao-menu > header > button:hover:not(:disabled),
+.sao-menu > button:hover:not(:disabled) {
+  background: var(--sao-primary-soft);
+  border-color: transparent;
+  color: var(--sao-primary-strong);
+}
+
+.sao-menu > header > span + button {
+  inline-size: auto;
+  padding-inline: 0.75rem;
+  border-color: var(--sao-border);
+  background: var(--sao-surface);
+  box-shadow: 0 1px 2px rgb(9 9 11 / 4%);
+}
+
+.sao-menu > header > span + button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--sao-primary) 38%, var(--sao-border));
+}
+
+
+.sao-shell :focus-visible,
+.sao-dialog :focus-visible,
+.sao-shell form[role='search'] label .sao-input:focus-visible {
+  outline: 2px solid var(--sao-focus);
+  outline-offset: 2px;
+}
+
+.sao-icon {
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  vertical-align: middle;
+}
+
+[dir='rtl'] .sao-icon[data-mirror] {
+  transform: scaleX(-1);
+}
+
+.sao-shell form[role='search'] label {
+  display: block;
+  position: relative;
+}
+
+.sao-shell form[role='search'] label .sao-icon {
+  position: absolute;
+  inset-inline-start: 0.375rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.sao-shell form[role='search'] label .sao-input {
+  min-block-size: 2.25rem;
+  border-color: var(--sao-border);
+  border-radius: 0.5rem;
+  background: var(--sao-surface);
+  box-shadow: 0 1px 2px rgb(9 9 11 / 3%);
+}
+
+.sao-shell form[role='search'] label .sao-input:focus {
+  background: var(--sao-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sao-primary) 13%, transparent);
+}
+
+.sao-shell input[type='checkbox'],
+.sao-shell input[type='radio'],
+.sao-dialog input[type='checkbox'],
+.sao-dialog input[type='radio'] {
+  accent-color: var(--sao-primary);
+}
+
+.sao-shell form[role='search'] label .sao-input {
+  padding-inline: 2.125rem;
+}
+
+.sao-shell form[role='search'] label .sao-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--sao-muted);
+}
+
+.sao-shell form[role='search'] label .sao-input {
+  padding-inline-end: 4.5rem;
+}
+
+.sao-menu > header > div form[role='search'] label .sao-icon {
+  inset-inline-start: 0.625rem;
+}
+
+.sao-menu > header > div form[role='search'] label .sao-input {
+  min-block-size: 2rem;
+  padding-block: 0.3125rem;
+  padding-inline: 2.125rem 3.75rem;
+  font-size: 0.8125rem;
+}
+
+.sao-shell form[role='search'] kbd {
+  position: absolute;
+  inset-inline-end: 0.55rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.3rem;
+  background: var(--sao-surface-subtle);
+  color: var(--sao-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+@container (max-width: 12.5rem) {
+  .sao-menu > header > div form[role='search'] kbd {
+    display: none;
+  }
+
+  .sao-menu > header > div form[role='search'] label .sao-input {
+    padding-inline-end: 0.5rem;
+  }
+}
+
+.sao-dialog {
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid rgb(226 229 239 / 90%);
+  border-radius: 1rem;
+  background: var(--sao-surface);
+  color: var(--sao-text);
+  box-shadow: 0 24px 80px rgb(28 32 70 / 26%);
+  font-size: 0.9375rem;
+}
+
+.sao-dialog::backdrop {
+  background: rgb(22 25 48 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.sao-dialog h2 {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-block-end: 1px solid var(--sao-border);
+  background: var(--sao-menu-surface);
+  color: var(--sao-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.sao-dialog dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  padding-inline: 1rem;
+}
+
+.sao-dialog dd {
+  margin: 0;
+}
+
+.sao-dialog form {
+  padding: 1rem;
+  text-align: end;
+}
+
+.sao-shell[data-accesskeys='true'] [accesskey] {
+  position: relative;
+}
+
+.sao-shell[data-accesskeys='true'] [accesskey]::after {
+  content: attr(accesskey);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 100%;
+  z-index: 1;
+  padding-inline: 0.125rem;
+  background: var(--sao-info);
+  color: #183739;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+@media (width > 991px) {
+  .sao-menu {
+    padding-block-start: 0;
+  }
+
+  .sao-menu > header {
+    flex: 0 0 var(--sao-desktop-header-block-size);
+    gap: 0.625rem;
+    margin-inline: calc(-1 * var(--sao-menu-padding-inline));
+    padding-block: 0.375rem;
+    padding-inline: var(--sao-menu-padding-inline) 0.875rem;
+    border-block-end: 1px solid var(--sao-border);
+  }
+
+  .sao-layout[data-menu-collapsed='true'] .sao-menu > header {
+    padding-inline: var(--sao-menu-padding-inline);
+  }
+
+  .sao-menu > header > button {
+    inline-size: 2rem;
+    min-block-size: 2rem;
+  }
+
+  .sao-menu > header > button .sao-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+}
+
+@media (max-width: 991px) {
+  .sao-layout {
+    position: static;
+  }
+
+  .sao-layout > div[aria-hidden='true'] {
+    position: absolute;
+    inset: 0;
+    z-index: 24;
+    background: rgb(9 9 11 / 24%);
+  }
+
+  .sao-layout[data-menu-open='false'] > .sao-menu {
+    display: none;
+  }
+
+  .sao-menu {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 25;
+    inline-size: min(16rem, 85vw);
+    max-inline-size: none;
+    resize: none;
+    box-shadow: 0 0.5rem 1.5rem rgb(24 28 55 / 14%);
+  }
+
+  .sao-menu > header {
+    justify-content: space-between;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--sao-border);
+    color: var(--sao-muted);
+    font-size: 0.75rem;
+  }
+
+  .sao-menu > header > span + button {
+    min-block-size: 1.75rem;
+    padding: 0.2rem;
+  }
+}
+
+.sao-shell[data-login] .sao-layout > main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: auto;
+  padding: clamp(1.25rem, 6vh, 5rem) 1rem;
+  border-radius: var(--sao-radius-lg);
+  background:
+    radial-gradient(ellipse at 15% 15%, rgb(99 91 255 / 12%), transparent 55%),
+    var(--sao-surface);
+}
+
+.sao-shell[data-login] .sao-layout > main > .sao-auth {
+  flex: 0 0 auto;
+  margin-block: auto;
+}
+
+@media (max-width: 767px) {
+  .sao-shell > header {
+    gap: 0.375rem;
+    min-block-size: 3.25rem;
+    padding: 0.4375rem 0.625rem;
+  }
+
+  .sao-shell > header > span {
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  .sao-shell > header > button[aria-controls$='-search'] {
+    margin-inline-start: auto;
+  }
+
+  .sao-shell > header > button[aria-controls$='-search'] {
+    display: inline-flex;
+  }
+
+  .sao-shell > header > div {
+    inline-size: 100%;
+    order: 1;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .sao-shell form[role='search'] kbd {
+    display: none;
+  }
+
+  .sao-shell form[role='search'] label .sao-input {
+    padding-inline-end: 0.75rem;
+  }
+}
+
+.sao-shell > dialog > div {
+  padding-inline: 1rem;
+}
+
+.sao-shell > dialog > div h3 {
+  margin-block-end: 0.5rem;
+}
+
+.sao-shell > dialog > div > div {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.sao-shell > dialog > div > div h4 {
+  margin-block: 0.25rem;
+}
+
+.sao-shell > dialog > div > div dl {
+  padding-inline: 0;
+}
+
+.sao-shell > dialog form a {
+  margin-inline-end: 0.5rem;
+  text-decoration: none;
+}
+
+.sao-shell form[role='search'] {
+  position: relative;
+}
+
+/* Shared SaaS control treatment for legacy Bootstrap-compatible widget classes. */
+.sao-shell input.form-control:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']),
+.sao-shell select.form-control,
+.sao-shell textarea.form-control,
+.sao-dialog input.form-control:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']),
+.sao-dialog select.form-control,
+.sao-dialog textarea.form-control,
+.sao-dialog input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='button']):not([type='submit']),
+.sao-dialog select,
+.sao-dialog textarea {
+  min-block-size: 2.25rem;
+  padding: 0.375rem 0.65rem;
+  padding-inline-end: var(--sao-input-padding-inline-end, 0.65rem);
+  border: 1px solid var(--sao-border);
+  border-radius: 0.5rem;
+  background: var(--sao-surface);
+  color: var(--sao-text);
+  box-shadow: 0 1px 2px rgb(24 28 55 / 3%);
+  font: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.sao-shell input.form-control:focus:not([type='checkbox']):not([type='radio']),
+.sao-shell select.form-control:focus,
+.sao-shell textarea.form-control:focus,
+.sao-dialog input:focus:not([type='checkbox']):not([type='radio']),
+.sao-dialog select:focus,
+.sao-dialog textarea:focus {
+  border-color: var(--sao-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sao-primary) 12%, transparent);
+  outline: none;
+}
+
+.sao-shell .btn,
+.sao-dialog .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: 2.125rem;
+  padding: 0.3125rem 0.7rem;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.5rem;
+  background: var(--sao-surface);
+  color: var(--sao-text);
+  box-shadow: 0 1px 2px rgb(24 28 55 / 4%);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.sao-shell .btn:hover:not(:disabled),
+.sao-dialog .btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--sao-primary) 38%, var(--sao-border));
+  background: var(--sao-primary-soft);
+  color: var(--sao-primary-strong);
+}
+
+.sao-shell .form-link.btn,
+.sao-dialog .form-link.btn {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sao-shell .form-link.btn:hover:not(:disabled),
+.sao-dialog .form-link.btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--sao-primary-soft);
+  color: var(--sao-text);
+}
+
+.sao-shell .btn-primary,
+.sao-dialog .btn-primary {
+  border-color: transparent;
+  background: var(--sao-primary);
+  color: #fff;
+}
+
+.sao-shell .btn-primary:hover:not(:disabled),
+.sao-dialog .btn-primary:hover:not(:disabled) {
+  background: var(--sao-primary-strong);
+  color: #fff;
+}
+
+.sao-shell .btn:disabled,
+.sao-dialog .btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.sao-shell ::selection {
+  background: color-mix(in srgb, var(--sao-primary) 22%, transparent);
+}
+
+.sao-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sao-border-strong) transparent;
+}
+
+.sao-shell *::-webkit-scrollbar {
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+}
+
+.sao-shell *::-webkit-scrollbar-thumb {
+  border: 0.15rem solid transparent;
+  border-radius: 999px;
+  background: var(--sao-border-strong);
+  background-clip: padding-box;
+}
+
+.sao-shell input[type='checkbox'],
+.sao-shell input[type='radio'],
+.sao-dialog input[type='checkbox'],
+.sao-dialog input[type='radio'] {
+  inline-size: 1rem;
+  block-size: 1rem;
+  cursor: pointer;
+}

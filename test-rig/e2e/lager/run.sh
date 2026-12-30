@@ -77,4 +77,4 @@ if ! "$venv/bin/python" -c 'import json,sys; sys.exit(not sys.argv[1] or json.lo
     exit 1
 fi
 printf 'Lager Tryton ready at http://127.0.0.1:%s (%s)\n' "$port" "$version"
-npm exec -- playwright test --config playwright.e2e.lager.config.ts "$@"
+pnpm exec playwright test --config playwright.e2e.lager.config.ts "$@"

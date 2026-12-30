@@ -29,12 +29,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+      - run: corepack enable
       - uses: actions/configure-pages@v5
         id: pages
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
       - name: Build official Tryton 8.2 demo
-        run: npm run build -- --base="${{ steps.pages.outputs.base_path }}/"
+        run: pnpm run build --base="${{ steps.pages.outputs.base_path }}/"
         env:
           VITE_TRYTON_SERIES: '8.2'
           VITE_TRYTON_DEMO_PROXY_URL: ${{ vars.TRYTON_DEMO_PROXY_URL }}

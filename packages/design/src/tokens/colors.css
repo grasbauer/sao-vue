@@ -1,0 +1,21 @@
+:root {
+  --sao-primary: #18181b;
+  --sao-primary-strong: #09090b;
+  --sao-primary-soft: #f4f4f5;
+  --sao-success: #14966f;
+  --sao-info: #52525b;
+  --sao-warning: #d97706;
+  --sao-danger: #df4655;
+  --sao-text: #09090b;
+  --sao-muted: #71717a;
+  --sao-surface: #fff;
+  --sao-surface-subtle: #fafafa;
+  --sao-background: #f4f4f5;
+  --sao-menu-surface: #f4f4f5;
+  --sao-menu-hover: #f4f4f5;
+  --sao-border: #e4e4e7;
+  --sao-border-strong: #d4d4d8;
+  --sao-focus: #18181b;
+  --sao-selection: #f4f4f5;
+  --sao-selection-border: #18181b;
+}

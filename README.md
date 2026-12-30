@@ -66,7 +66,7 @@ what must pass, not a claim that every Sao workflow is covered.
 
 Pull request CI runs the suites and checks their reports against the catalog.
 To reproduce the release gate, generate the reports as described in the
-[test rig guide](test-rig/README.md), then run `npm run test:matrix:release`.
+[test rig guide](test-rig/README.md), then run `pnpm run test:matrix:release`.
 The matrix command checks existing evidence; it does not run the test suites.
 
 ## Local development and testing
@@ -74,8 +74,9 @@ The matrix command checks existing evidence; it does not run the test suites.
 Use Node.js **24.15 or later in the 24.x series**.
 
 ```sh
-npm ci
-npm run dev
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Vite serves the frontend only. To log in locally, serve the client and the
@@ -85,12 +86,12 @@ routing RPC and session requests to Tryton. The
 rewrite needed when serving under a subpath.
 
 ```sh
-npm test
-npx playwright install --with-deps chromium firefox webkit
-npm run test:browser
-npm run lint
-npm run typecheck
-npm run build
+pnpm test
+pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm run test:browser
+pnpm run lint
+pnpm run typecheck
+pnpm run build
 ```
 
 Unit and browser fixture tests do not require a running Tryton server.

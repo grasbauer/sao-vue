@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "VITE_TRYTON_SERIES=8.2 VITE_TRYTON_BUS_URL=/ npm run build",
+  "buildCommand": "VITE_TRYTON_SERIES=8.2 VITE_TRYTON_BUS_URL=/ pnpm run build",
   "outputDirectory": "dist",
   "functions": {
     "api/tryton.mjs": { "maxDuration": 60 }

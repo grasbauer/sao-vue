@@ -1,0 +1,88 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+.sao-board {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+  inline-size: 100%;
+}
+
+.sao-board-container {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.sao-board-container[data-layout='hpaned'],
+.sao-board-container[data-layout='notebook'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sao-board-container[data-layout='vpaned'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sao-board-action {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--sao-border, #ddd);
+  border-radius: var(--sao-border-radius, 4px);
+  background: var(--sao-panel-bg, #fff);
+}
+
+.sao-board-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+
+.sao-board-view > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sao-board-view > header > [role='status'] {
+  color: var(--sao-muted, #71717a);
+  font-size: 0.875rem;
+}
+
+.sao-board-action > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-block-end: 1px solid var(--sao-border, #ddd);
+}
+
+.sao-board-action > header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sao-board-action > header h3 > span {
+  color: var(--sao-muted, #71717a);
+  font-weight: normal;
+}
+
+.sao-board-action > header > [role='group'] {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.sao-board-action > .panel-body {
+  padding: 0.75rem;
+  min-block-size: 8rem;
+}
+
+.sao-board h4,
+.sao-board-container > span,
+.sao-board > span {
+  min-inline-size: 0;
+}

@@ -1,0 +1,167 @@
+/* This file is part of Tryton. The COPYRIGHT file contains the notices and license terms. */
+
+.sao-csv-dialog {
+  inline-size: min(72rem, calc(100% - 2rem));
+}
+
+.sao-csv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, max-content) minmax(0, 1fr);
+  gap: 1rem;
+  min-block-size: 16rem;
+  padding-inline: 1rem;
+}
+
+.sao-csv-panel {
+  min-inline-size: 0;
+  border: 1px solid var(--sao-border);
+  border-radius: 0.25rem;
+}
+
+.sao-csv-panel h3 {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--sao-border);
+  background: var(--sao-menu-surface);
+  font-size: 1rem;
+}
+
+.sao-csv-panel > div,
+.sao-csv-selected-list {
+  max-block-size: 22rem;
+  min-block-size: 12rem;
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+.sao-csv-field-list,
+.sao-csv-field-list ul,
+.sao-csv-panel[data-panel='templates'] > ul {
+  margin: 0;
+  padding-inline-start: 1rem;
+  list-style: none;
+}
+
+.sao-csv-field-list {
+  padding-inline-start: 0;
+}
+
+.sao-csv-field-list li > div,
+.sao-csv-selected-list > li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: 1.75rem;
+  padding-inline: 0.25rem;
+  border-radius: 0.2rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sao-csv-dialog [data-selected='true'] {
+  background: color-mix(in srgb, var(--sao-primary) 24%, transparent);
+}
+
+.sao-csv-field-list li > div > button[aria-expanded],
+.sao-csv-field-list li > div > span[aria-hidden]:first-child {
+  inline-size: 1.4rem;
+  display: inline-block;
+  min-block-size: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: revert;
+  font: revert;
+  padding: 0;
+  transform: none;
+}
+
+.sao-csv-field-list li > div > button:not([aria-expanded]) {
+  flex: 1;
+  display: inline-block;
+  min-block-size: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: revert;
+  font: revert;
+  padding: 0;
+  text-align: start;
+  transform: none;
+}
+
+.sao-csv-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-inline-size: 9rem;
+}
+
+.sao-csv-panel[data-panel='templates'] {
+  margin-block-start: 0.75rem;
+}
+
+.sao-csv-panel[data-panel='templates'] button {
+  inline-size: 100%;
+  display: inline-block;
+  min-block-size: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: revert;
+  font: revert;
+  padding: 0.25rem;
+  text-align: start;
+  transform: none;
+}
+
+.sao-csv-selected-list {
+  list-style: none;
+}
+
+.sao-csv-selected-list > li > span:first-child {
+  color: var(--sao-muted, #777);
+  letter-spacing: -0.2em;
+  cursor: grab;
+}
+
+.sao-csv-chooser,
+.sao-csv-parameters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+}
+
+.sao-csv-parameters summary {
+  cursor: pointer;
+}
+
+.sao-csv-parameters .sao-dialog-field,
+.sao-csv-chooser .sao-dialog-field {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sao-csv-parameters input[type='text'] {
+  inline-size: 3ch;
+}
+
+.sao-csv-parameters input[type='number'] {
+  inline-size: 7ch;
+}
+
+@media (max-width: 700px) {
+  .sao-csv-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .sao-csv-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

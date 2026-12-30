@@ -115,7 +115,7 @@ function main() {
     await passwordDialog.locator('input').press('Enter')
     await assertAuthenticatedUser(page, 'Sao Demo User', 10000,
       'authenticated shell did not render the fixture user from the pinned backend')
-    const avatar = page.locator('img.sao-user-menu__avatar')
+    const avatar = page.locator("details[data-kind='account'] > summary img:not([data-badge])")
     assert(await avatar.count() === 1, 'authenticated shell did not render the fixture user avatar')
     await avatar.waitFor({ state: 'visible' })
     await expect.poll(() => avatar.evaluate(image => image.complete && image.naturalWidth > 0), {

@@ -14,7 +14,7 @@ const projects = requested?.length
 if (!projects.length) throw new Error('SAO_BROWSER_PROJECTS did not select a browser project')
 
 export default defineConfig({
-  testDir: './tests/browser',
+  testDir: './packages/client/tests/browser',
   testMatch: '**/*.pw.ts',
   reporter: [
     ['list'],
@@ -23,7 +23,7 @@ export default defineConfig({
   use: { baseURL: server },
   projects,
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'pnpm run dev --host 127.0.0.1 --port 4173 --strictPort',
     url: server,
   },
 })
