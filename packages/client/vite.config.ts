@@ -4,8 +4,25 @@ import vue from '@vitejs/plugin-vue'
 import { po } from 'gettext-parser'
 import { defineConfig } from 'vitest/config'
 
+// TRYTON_BACKEND proxies RPC, avatars and the database routes to a Tryton
+// server during development, e.g. TRYTON_BACKEND=https://demo8.2.tryton.org
+const backend = process.env.TRYTON_BACKEND?.replace(/\/$/, '')
+const database = process.env.TRYTON_DATABASE ?? 'demo8.2'
+
 export default defineConfig({
   envDir: fileURLToPath(new URL('../..', import.meta.url)),
+  server: backend === undefined ? {} : {
+    proxy: Object.fromEntries(
+      ['/rpc/', '/avatar/', `/${database}/`]
+        .map(path => [path, {
+          target: backend,
+          changeOrigin: true,
+          // The server validates Origin against Host (CSRF), so it must be
+          // rewritten to the backend origin like changeOrigin rewrites Host.
+          headers: { Origin: backend },
+        }]),
+    ),
+  },
   resolve: {
     alias: {
       // Moment's ESM build and its locale modules must share one module instance.
