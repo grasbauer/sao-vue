@@ -4,6 +4,7 @@ export * from './protocol/errors'
 export * from './protocol/transport'
 
 export * from './data'
+export * from './session'
 
 export * from './domain'
 export * from './domain/pyson'

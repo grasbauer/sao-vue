@@ -3,6 +3,8 @@
 import type { Domain } from '../domain'
 import type { RpcObject, RpcValue } from '../protocol/codec'
 import { createDefaultField } from './field'
+import { Group } from './group'
+import type { GroupInitOptions } from './group'
 import type {
   DataRecordLike,
   DataSession,
@@ -41,6 +43,33 @@ export class Model implements ModelLike {
       }
     }
     return added
+  }
+
+  async fieldsGet(names?: readonly string[]): Promise<string[]> {
+    if (!names && Object.keys(this.fields).length) return []
+    const descriptions = await this.execute<Record<string, FieldDescription>>(
+      'fields_get', names ? [names as unknown as RpcValue] : [],
+    )
+    if (descriptions === null || typeof descriptions !== 'object' || Array.isArray(descriptions)) {
+      return []
+    }
+    return this.addFields(descriptions)
+  }
+
+  group(options: GroupInitOptions = {}): Group {
+    return new Group(this, options)
+  }
+
+  async searchGroup(
+    domain: Domain,
+    options: SearchOptions & { fields?: readonly string[] } = {},
+    groupOptions: GroupInitOptions = {},
+  ): Promise<Group> {
+    const { fields = ['*'] } = options
+    const group = this.group(groupOptions)
+    const records = group.load(await this.search(domain, options))
+    await Promise.all(records.map(record => record.load(fields)))
+    return group
   }
 
   async execute<T = RpcValue>(
@@ -105,5 +134,35 @@ export class Model implements ModelLike {
     const recordIds = records.map(record => record.id)
     const result = await this.execute<number[]>('copy', [recordIds, {}], context)
     return Array.isArray(result) ? result : []
+  }
+
+  async create(values: readonly RpcObject[], context?: RpcObject): Promise<number[]> {
+    if (values.length === 0) return []
+    const result = await this.execute<number[]>('create', [values], context)
+    return Array.isArray(result) ? result : []
+  }
+
+  async write(
+    ids: readonly number[],
+    values: RpcObject,
+    context?: RpcObject,
+  ): Promise<void> {
+    if (ids.length === 0) return
+    await this.execute('write', [ids, values], context)
+  }
+
+  async delete(ids: readonly number[], context?: RpcObject): Promise<void> {
+    if (ids.length === 0) return
+    await this.execute('delete', [ids], context)
+  }
+
+  async defaultGet(
+    fields: readonly string[],
+    context?: RpcObject,
+  ): Promise<Record<string, unknown>> {
+    const result = await this.execute<Record<string, unknown>>(
+      'default_get', [fields as unknown as RpcValue], context)
+    return result !== null && typeof result === 'object' && !Array.isArray(result)
+      ? result : {}
   }
 }

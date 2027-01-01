@@ -392,3 +392,53 @@ describe('Group ownership, context, readonly, and domain contracts', () => {
     ]])
   })
 })
+
+describe('Model.searchGroup', () => {
+  it('searches, instantiates and loads records in one call', async () => {
+    const { session, calls } = createSession(request => {
+      switch (request.method) {
+        case 'model.party.party.search': return [10]
+        case 'model.party.party.read':
+          return [{ id: 10, name: 'Acme', rec_name: 'Acme', _timestamp: 't1' }]
+        default: throw new Error(`Unexpected ${request.method}`)
+      }
+    })
+    const model = new Model('party.party', session)
+    model.addFields({ name: { name: 'name', type: 'char' } })
+
+    const group = await model.searchGroup([['active', '=', true]])
+
+    expect(group.length).toBe(1)
+    expect(group.records[0]!.fieldGet('name')).toBe('Acme')
+    expect(calls.map(call => call.method)).toEqual([
+      'model.party.party.search', 'model.party.party.read',
+    ])
+  })
+})
+
+describe('Model create/write/delete/default_get dispatch', () => {
+  it('sends create, write, delete and default_get RPCs', async () => {
+    const { session, calls } = createSession(request => {
+      switch (request.method) {
+        case 'model.party.party.create': return [31]
+        case 'model.party.party.write': return null
+        case 'model.party.party.delete': return null
+        case 'model.party.party.default_get': return { active: true }
+        default: throw new Error(`Unexpected ${request.method}`)
+      }
+    })
+    const model = new Model('party.party', session)
+
+    expect(await model.create([{ name: 'Neu' }])).toEqual([31])
+    await model.write([31], { name: 'Umbenannt' })
+    await model.delete([31])
+    expect(await model.defaultGet(['active'])).toEqual({ active: true })
+
+    expect(calls.map(call => [call.method, call.params])).toEqual([
+      ['model.party.party.create', [[{ name: 'Neu' }]]],
+      ['model.party.party.write', [[31], { name: 'Umbenannt' }]],
+      ['model.party.party.delete', [[31]]],
+      ['model.party.party.default_get', [['active']]],
+    ])
+  })
+})

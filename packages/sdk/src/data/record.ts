@@ -122,8 +122,15 @@ export class DataRecord implements DataRecordLike {
     await Promise.all(fields.map(field => this.load(field)))
   }
 
-  async load(name: string): Promise<void> {
-    if (this.destroyed || this.isLoaded(name)) return
+  async load(name: string | readonly string[]): Promise<void> {
+    if (Array.isArray(name) && name.includes('*')) name = '*'
+    if (this.destroyed) return
+    const requested = Array.isArray(name)
+      ? name.filter(fname => Object.hasOwn(this.model.fields, fname))
+      : null
+    if (requested) {
+      if (!requested.length || requested.every(fname => this.isLoaded(fname))) return
+    } else if (this.isLoaded(name as string)) return
     if (this.group.hasPendingLoad) {
       await this.group.pendingLoad
       return this.load(name)
@@ -144,8 +151,13 @@ export class DataRecord implements DataRecordLike {
           views.add(view)
         }
       }
+    } else if (requested) {
+      const targets = requested.map(fname => this.model.fields[fname])
+      loading = targets.some(field => (field.description.loading ?? 'eager') === 'lazy')
+        ? 'lazy' : 'eager'
+      views = new Set(targets.flatMap(field => [...field.views]))
     } else {
-      const target = this.model.fields[name]
+      const target = this.model.fields[name as string]
       if (!target) return
       loading = target.description.loading ?? 'eager'
       views = target.views
@@ -168,10 +180,12 @@ export class DataRecord implements DataRecordLike {
 
     const fnames: string[] = []
     for (const [fname, field] of Object.entries(candidateFields)) {
+      if (requested && !requested.includes(fname)) continue
       if (!Object.hasOwn(this.loaded, fname) && (views.size === 0 || viewsMatch(field.views))) {
         fnames.push(fname)
       }
     }
+    if (!fnames.length && requested) return
 
     let relatedReadLimit: number | null = null
     const fnamesToFetch: string[] = fnames.slice()
@@ -207,7 +221,9 @@ export class DataRecord implements DataRecordLike {
       )
       const contextJson = stringifyRpc(context)
       const filterGroup = (record: DataRecord) =>
-        !record.destroyed && record.id >= 0 && !Object.hasOwn(record.loaded, name)
+        !record.destroyed && record.id >= 0 && (requested
+          ? requested.some(fname => !Object.hasOwn(record.loaded, fname))
+          : !Object.hasOwn(record.loaded, name as string))
       const filterParentGroup = (record: DataRecord) =>
         filterGroup(record)
         && !id2record.has(record.id)

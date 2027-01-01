@@ -4,12 +4,15 @@ import type { Domain } from '../domain'
 import type { RpcObject, RpcValue } from '../protocol/codec'
 import type { RpcTransport } from '../protocol/transport'
 import type { ModelAccessProvider } from '../services/metadata'
+import type { Model } from './model'
 
 export interface DataSession extends RpcTransport {
   readonly context: RpcObject
   readonly locale?: RpcObject
   readonly database?: string
   notificationFields?(model: string): readonly string[] | Promise<readonly string[]>
+  // Returns a shared model instance so related groups reuse field metadata.
+  getModel?(name: string): Model
 }
 
 export interface DataConfig {

@@ -875,7 +875,9 @@ export class One2ManyField extends BaseField {
     if (!(record.group instanceof Group)) throw new TypeError('Collection fields require a Group')
     const relation = this.description.relation ?? ''
     const group = new Group(model ?? (relation === record.model.name
-      ? record.group.model : new Model(relation, record.model.session)), {
+      ? record.group.model
+      : record.model.session.getModel?.(relation)
+        ?? new Model(relation, record.model.session)), {
       config: record.group.config,
       modelAccess: record.group.modelAccess,
     })
