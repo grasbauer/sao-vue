@@ -187,7 +187,7 @@
   font-weight: 600;
 }
 
-.sao-form :is(.form-item--stacked, .form-item--inline) > .form-label {
+.sao-form .form-item > .form-label {
   max-inline-size: min(100%, 80ch);
   padding-inline: 0;
   font-size: 0.75rem;

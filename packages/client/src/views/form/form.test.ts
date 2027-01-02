@@ -83,6 +83,7 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
         label_only: { string: 'Label Only' },
         field_only: { string: 'Field Only' },
         hidden: { string: 'Hidden' },
+        detached: { type: 'boolean', string: 'Detached' },
       },
       { name: 'Acme', active: true },
     )
@@ -98,6 +99,8 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
         <field name="field_only"/>
         <label name="hidden" invisible="1"/>
         <field name="hidden" invisible="1"/>
+        <label name="detached" string="Detached:"/>
+        <group col="-1"><field name="detached"/></group>
       </form>
     `, fields)
     const controller = new FormViewController(view, screen)
@@ -129,6 +132,12 @@ describe('FormView layout, conditional states, containers, buttons, links, and f
     expect(isShown(fieldOnly.get('.form-label'))).toBe(false)
     expect(isShown(fieldOnly.get('.form-field'))).toBe(true)
     expect(wrapper.get('.form-item:has(> [data-field-name="hidden"])').classes()).toContain('empty')
+
+    const detached = wrapper.get('.form-item:has(> [data-field-name="detached"])')
+    expect(detached.classes()).not.toContain('empty')
+    const detachedLabels = wrapper.findAll('.form-label').map(node => node.text())
+    expect(detachedLabels).toContain('Detached')
+    expect(detachedLabels).not.toContain('Detached:')
     wrapper.unmount()
   })
 

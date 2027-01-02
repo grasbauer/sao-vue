@@ -90,7 +90,7 @@ const labels = computed(() => new Map(layout.value.cells.flatMap(cell => {
   const state = labelState(cell.label)
   return [[cell.index, {
     ...state,
-    text: cell.node.type === 'field' ? state.text.replace(/:\s*$/, '') : state.text,
+    text: cell.label.attributes.string === '' ? state.text : state.text.replace(/:\s*$/, ''),
     mnemonic: mnemonics.byLabelNode.get(cell.label),
     help: typeof cell.label.attributes.help === 'string' ? cell.label.attributes.help || undefined : undefined,
   }]] as const
