@@ -90,7 +90,7 @@ jobs:
             await page.goto('https://sao-vue.vercel.app/#demo8.2', { timeout: 30_000 })
             await page.getByRole('textbox', { name: 'User name' }).fill('demo')
             await page.getByRole('button', { name: 'Login', exact: true }).click()
-            await expect(page.locator('.sao-user-menu__summary')).toBeVisible({ timeout: 30_000 })
+            await expect(page.locator('details[data-kind="account"] > summary')).toBeVisible({ timeout: 30_000 })
             console.log('Public Tryton demo login passed')
           } finally {
             await browser.close()
