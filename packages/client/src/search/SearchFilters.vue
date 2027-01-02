@@ -225,6 +225,30 @@ defineExpose({ open })
 
 .filters > label {
   overflow-wrap: anywhere;
+  color: var(--sao-muted, #666);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.filters
+  .sao-input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='button']):not([type='submit']) {
+  border: 0;
+  border-block-end: 1px solid var(--sao-border, #e4e4e7);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.filters
+  .sao-input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='button']):not([type='submit']):hover {
+  border-block-end-color: var(--sao-muted, #71717a);
+}
+
+.filters
+  .sao-input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='button']):not([type='submit']):is(:focus, :focus-within) {
+  border-block-end-color: var(--sao-focus, #18181b);
+  box-shadow: inset 0 -1px 0 var(--sao-focus, #18181b);
 }
 
 .actions {
@@ -245,6 +269,11 @@ defineExpose({ open })
   .filters {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
+    row-gap: 2px;
+  }
+
+  .filters > :not(label) {
+    margin-block-end: 0.75rem;
   }
 
   .range--temporal {
