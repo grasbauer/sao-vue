@@ -71,6 +71,21 @@ describe('scan-first inventory counting', () => {
     wrapper.unmount()
   })
 
+  it('shows feedback when a scan matches nothing', async () => {
+    const wrapper = mountInventur()
+    const scan = wrapper.find('input[type="search"]')
+
+    await scan.setValue('NICHTS-DA')
+    await scan.trigger('keydown.enter')
+
+    expect(wrapper.text()).toContain('Keine Position für „NICHTS-DA“ gefunden.')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+    await scan.setValue('ART-1')
+    expect(wrapper.text()).not.toContain('Keine Position für')
+    wrapper.unmount()
+  })
+
   it('does not clear table searches on enter', async () => {
     const wrapper = mountInventur([
       inventoryRow(9, { article: 'ART-10', description: 'Partial article match' }),
@@ -108,6 +123,27 @@ describe('scan-first inventory counting', () => {
     wrapper.unmount()
   })
 
+
+  it('navigates rows with arrow keys and skips text inputs', async () => {
+    const wrapper = mountInventur([
+      inventoryRow(10, { article: 'A1', description: 'Erste Position' }),
+      inventoryRow(11, { article: 'A2', description: 'Zweite Position' }),
+    ])
+
+    expect(wrapper.text()).toContain('Erste Position')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('Zweite Position')
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('Erste Position')
+
+    const search = wrapper.find('input[type="search"]')
+    await search.trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.text()).toContain('Erste Position')
+    wrapper.unmount()
+  })
 
   it('marks the rejected counting input as invalid', () => {
     const wrapper = mount(Inventur, {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, shallowRef, watch } from 'vue'
+/* global window, KeyboardEvent, Element */
+import { computed, onMounted, onUnmounted, reactive, shallowRef, watch } from 'vue'
 import {
   SaoApp,
   SaoButton,
@@ -34,6 +35,7 @@ const search = shallowRef('')
 const tableMode = shallowRef(false)
 const selectedRowId = shallowRef<number | null>(null)
 const scanMatchIds = shallowRef<number[] | null>(null)
+const scanMiss = shallowRef('')
 const drafts = reactive<Record<number, string>>({})
 
 watch(() => props.inventory.rows, rows => {
@@ -78,6 +80,7 @@ const selectedRow = computed(() => {
 
 watch(search, () => {
   scanMatchIds.value = null
+  scanMiss.value = ''
 })
 
 function dateLabel(): string {
@@ -126,6 +129,17 @@ function selectRelative(direction: 1 | -1): void {
   selectedRowId.value = rows[(index + direction + rows.length) % rows.length].id
 }
 
+function onKeydown(event: KeyboardEvent): void {
+  if (tableMode.value || scanChoiceRows.value.length) return
+  if (event.target instanceof Element
+    && event.target.closest('input, textarea, select, [contenteditable]')) return
+  if (event.key === 'ArrowRight') selectRelative(1)
+  else if (event.key === 'ArrowLeft') selectRelative(-1)
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+
 function scanSelect(): void {
   if (tableMode.value) return
   const needle = search.value.trim().toLocaleLowerCase('de-DE')
@@ -141,7 +155,11 @@ function scanSelect(): void {
   const match = exactMatches.length === 1
     ? exactMatches[0]
     : exactMatches.length === 0 && visibleRows.value.length === 1 ? visibleRows.value[0] : null
-  if (!match) return
+  if (!match) {
+    scanMiss.value = `Keine Position für „${search.value.trim()}“ gefunden.`
+    return
+  }
+  scanMiss.value = ''
   activeFilter.value = 'Alle'
   selectedRowId.value = match.id
   scanMatchIds.value = null
@@ -216,8 +234,14 @@ function saveRow(row: InventoryRow): void {
         data-counting
         aria-label="Einzelfassung"
       >
+        <p
+          v-if="scanMiss"
+          role="alert"
+        >
+          {{ scanMiss }}
+        </p>
         <div
-          v-if="scanChoiceRows.length"
+          v-else-if="scanChoiceRows.length"
           data-scan-choice
         >
           <p>Mehrere Positionen gefunden. Bitte Lot wählen.</p>
